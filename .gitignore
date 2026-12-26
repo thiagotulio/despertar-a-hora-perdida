@@ -1,0 +1,14 @@
+# outro projeto, que divide esta pasta
+/forja_lendaria/
+/.claude/
+# gerados
+.godot/
+/exportado/
+*.tmp
+# previas de audio e video na raiz e videos de teste
+/*.wav
+/*.mp3
+/*.mp4
+/capturas_modelos/*.mp4
+# videos feitos no Google Flow: ficam so no PC
+/arte_2d/videos/

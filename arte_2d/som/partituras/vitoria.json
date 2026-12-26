@@ -1,0 +1,30 @@
+{
+ "titulo": "vitoria",
+ "tempos_por_compasso": 4,
+ "repetir": 1,
+ "loop": false,
+ "bpm": 132,
+ "cauda": 1.6,
+ "faixas": [
+  {
+   "instrumento": "trompete",
+   "volume": 92,
+   "reverb": 0.4,
+   "notas": "G4:8t C5:8t E5:8t G5:4 E5:8 G5:8 C6:4 | C6:1"
+  },
+  {
+   "instrumento": "metais",
+   "volume": 80,
+   "notas": "C4+E4+G4:2 F4+A4+C5:4 G4+B4+D5:4 | C4+E4+G4+C5:1"
+  },
+  {
+   "instrumento": "timpano",
+   "volume": 90,
+   "notas": "C3:2 F2:4 G2:4 | C3:1"
+  },
+  {
+   "bateria": "caixa:16 caixa:16 caixa:16 caixa:16 caixa:4 caixa:8 caixa:8 caixa:4 | prato+bumbo:1",
+   "volume": 80
+  }
+ ]
+}

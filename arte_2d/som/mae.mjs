@@ -1,0 +1,14 @@
+// Sons de Chae Mae-hwa: gole na cabaca, petalas que disparam, corte final. Uso: node mae.mjs <pasta>
+import path from "node:path"; import { homedir as casa } from "node:os"; import { pathToFileURL as url } from "node:url";
+const { rng, gravarWav, normalizar, fades, resumo, SR } = await import(url(path.join(process.env.FERRAMENTAS_SOM || path.join(casa(), "ferramentas-som"), "lib/wav.mjs")).href);
+const S = SR || 44100, dir = process.argv[2]; const R = rng(77);
+const buf = (s) => new Float32Array(Math.round(s * S));
+function baque(b, { f0, f1, dur, a = 1, t0 = 0, drive = 1 }) { let ph = 0; const n = dur * S; for (let i = 0; i < n * 5 && i + t0 * S < b.length; i++) { const t = i / S; const f = f1 + (f0 - f1) * Math.exp(-t / (dur * 0.25)); ph += 2 * Math.PI * f / S; b[Math.floor(i + t0 * S)] += Math.tanh(Math.sin(ph) * drive) * a * Math.exp(-t / dur) * Math.min(1, i / 40); } }
+function ruido(b, { fa, fb, dur, a = 1, t0 = 0, q = 1.2, atk = 0.001 }) { let l = 0, bp = 0; for (let i = 0; i + t0 * S < b.length; i++) { const t = i / S; if (t > dur * 6) break; const f = fb + (fa - fb) * Math.exp(-t / dur); const g = 2 * Math.sin(Math.PI * Math.min(f, 9000) / S); const x = R() * 2 - 1; l += g * bp; const h = x - l - bp / q; bp += g * h; b[Math.floor(i + t0 * S)] += bp * a * Math.min(1, t / atk) * Math.exp(-Math.max(0, t - atk) / dur); } }
+function anel(b, { f, dur, a = 1, t0 = 0, par = [1, 2.76, 5.4, 8.9] }) { par.forEach((p, k) => { for (let i = 0; i + t0 * S < b.length; i++) { const t = i / S; b[Math.floor(i + t0 * S)] += Math.sin(2 * Math.PI * f * p * t) * a / (k + 1) * Math.exp(-t * (1 + k * 0.8) / dur) * Math.min(1, i / 30); } }); }
+function eco(b, s, g, n = 3) { const d = Math.round(s * S); for (let k = 0; k < n; k++) for (let i = b.length - 1; i >= d; i--) b[i] += b[i - d] * g * Math.pow(0.6, k); }
+function salva(nome, b, vol = 0.9) { for (let i = 0; i < b.length; i++) b[i] = Math.tanh(b[i] * 1.3); const c = [b]; normalizar(c, vol); fades(c, 0.0005, 0.03); gravarWav(path.join(dir, nome + ".wav"), c); console.log(resumo(nome, c)); }
+let b;
+b = buf(0.95); for (let k = 0; k < 4; k++) { baque(b, { f0: 150 + k * 28, f1: 420 + k * 50, dur: 0.045, a: 0.9, t0: 0.04 + k * 0.17 }); ruido(b, { fa: 900, fb: 500, dur: 0.02, a: 0.4, t0: 0.04 + k * 0.17, q: 3 }); } anel(b, { f: 520, dur: 0.05, a: 0.5, t0: 0.74, par: [1, 1.7, 2.6] }); salva("mae_gole", b, 0.8);
+b = buf(0.7); for (let k = 0; k < 6; k++) ruido(b, { fa: 2500, fb: 7000, dur: 0.03, a: 0.8, t0: k * 0.045, q: 3, atk: 0.03 }); [1175, 1397, 1760, 2093].forEach((f, k) => anel(b, { f, dur: 0.12, a: 0.22, t0: k * 0.05, par: [1, 2.01] })); salva("mae_petalas", b, 0.7);
+b = buf(1.3); ruido(b, { fa: 9000, fb: 1500, dur: 0.1, a: 1.2, q: 2.5 }); anel(b, { f: 1568, dur: 0.5, a: 0.5, par: [1, 1.5, 2.76, 4.1] }); baque(b, { f0: 260, f1: 45, dur: 0.18, a: 1.1, drive: 3 }); eco(b, 0.12, 0.35); salva("mae_corte", b, 0.92);

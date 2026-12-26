@@ -1,0 +1,146 @@
+{
+ "casulo": {
+  "nome": "GU BON-SIK",
+  "prov": "Boa noite, vizinho. Desculpe incomodar, mas já passou das dez. E o senhor pisou na planta do hall.",
+  "resp": "Prometo não fazer barulho. O braço, infelizmente, não prometeu nada.",
+  "sp1": "Braço Comprido",
+  "sp2": "Casca Grossa",
+  "ult": "Reunião de Condomínio",
+  "vit": "Agora, silêncio. O bloco B agradece a compreensão."
+ },
+ "cheol": {
+  "nome": "HAN CHEOL-MIN",
+  "prov": "Boa arma. Quer vender? Não? Então vou ter que testar.",
+  "resp": "Isto aqui é item único. Não encoste na lâmina, custa caro.",
+  "sp1": "Fornalha",
+  "sp2": "Têmpera",
+  "ult": "Obra-Prima",
+  "vit": "A lâmina nem lascou. Já a sua conta do conserto vai ficar alta."
+ },
+ "dami": {
+  "nome": "OH DA-MI",
+  "prov": "Roubar? Eu resgato. Aliás, bonito esse seu relógio. Quer que eu resgate também?",
+  "resp": "Seja breve. Tem um museu inteiro atrás de mim, e eles correm.",
+  "sp1": "Relíquia Surpresa",
+  "sp2": "Gancho",
+  "ult": "Maldição do Faraó",
+  "vit": "Isto pertence a um museu. Você, não: só a sua carteira."
+ },
+ "do": {
+  "nome": "DO KYUNG-MIN",
+  "prov": "Você está atrasado. Uma hora exata, para ser preciso.",
+  "resp": "Tudo que quebra tem conserto. Você só precisa parar quieto.",
+  "sp1": "Corte do Ponteiro",
+  "sp2": "Ponto Parado",
+  "ult": "Meia-Noite em Ponto",
+  "vit": "Terminou exatamente quando eu previ. Com dois segundos de folga."
+ },
+ "elia": {
+  "nome": "ELIA VAERIS",
+  "prov": "Já lutei guerras piores antes de aprender a andar. Pela segunda vez.",
+  "resp": "Seja rápido. Tenho alguém me esperando em casa.",
+  "sp1": "Lança de Gelo",
+  "sp2": "Passo do Raio",
+  "ult": "Quatro Coroas",
+  "vit": "Na outra vida eu levei anos para aprender isso. Leve o tempo que precisar."
+ },
+ "gato": {
+  "nome": "MESTRE BOLOTA",
+  "prov": "Humano. Você está na minha almofada. Todas as almofadas são minhas.",
+  "resp": "Não sou gordo. É pelo. E trovão acumulado.",
+  "sp1": "Bola de Pelo",
+  "sp2": "Soneca Estática",
+  "ult": "Forma Verdadeira",
+  "vit": "Miau. Isso quer dizer: traga o atum e feche a porta ao sair."
+ },
+ "mae": {
+  "nome": "CHAE MAE-HWA",
+  "prov": "O sábio não luta. O sábio aposta uma jarra de vinho de ameixa e depois luta.",
+  "resp": "A flor cai sem pressa, jovem. Já eu estou com pressa: a taverna fecha.",
+  "sp1": "Passo da Pétala",
+  "sp2": "Gole",
+  "ult": "Mil Flores",
+  "vit": "A flor caiu. Você também. Quem paga a jarra?"
+ },
+ "nano": {
+  "nome": "JIN MU-GYEOL",
+  "prov": "Ela analisou a sua guarda e está rindo. Eu pedi para não rir. Ela aumentou o volume.",
+  "resp": "Atualização disponível? Agora não. Eu disse agora NÃO. Desculpe, não era com você.",
+  "sp1": "Enxame",
+  "sp2": "Cópia de Segurança",
+  "ult": "Atualização Total",
+  "vit": "Ela deu nota quatro para a sua luta. Para a minha também. Vamos embora."
+ },
+ "nara": {
+  "nome": "KIM NARA",
+  "prov": "Fique atrás da linha. As minhas sombras não sabem brincar.",
+  "resp": "Sombras, ao trabalho.",
+  "sp1": "Colheita",
+  "sp2": "Sombra Guardiã",
+  "ult": "Ceifadora",
+  "vit": "Descansem. Ele não vai levantar."
+ },
+ "park": {
+  "nome": "PARK TAE-HO",
+  "prov": "Opa. Se quer subir, vai ter que me acompanhar três rounds. Ou dois.",
+  "resp": "Beleza. Vou pegar leve. Mentira, não vou.",
+  "sp1": "Rajada",
+  "sp2": "Gancho Ascendente",
+  "ult": "Último Round",
+  "vit": "Boa luta! Agora levanta, que a sopa é por minha conta."
+ },
+ "rosa": {
+  "nome": "ROSALIND VESPER",
+  "prov": "Eu li até a última página. Você nem aparece no epílogo.",
+  "resp": "Morrer no fim? Já recusei por escrito. Com cópia para o autor.",
+  "sp1": "Flecha de Cortesia",
+  "sp2": "Convite Recusado",
+  "ult": "Final Ruim",
+  "vit": "Virei a página, querido. O seu capítulo acabou."
+ },
+ "ryu": {
+  "nome": "KANG RYU-JIN",
+  "prov": "Fala, chat! Hoje tem convidado surpresa. Ele ainda não sabe, mas vai apanhar ao vivo.",
+  "resp": "Sorria! São doze mil pessoas assistindo. Tá bom, doze. Mas são fiéis.",
+  "sp1": "Drone na Cara",
+  "sp2": "Chuva de Presentes",
+  "ult": "Viralizou",
+  "vit": "Corta! Se inscreve no canal, deixa o like e chama uma ambulância!"
+ },
+ "seo": {
+  "nome": "SEO HA-JUN",
+  "prov": "Você também ouviu o sino? Então é mais rápido do que parece. Prove.",
+  "resp": "Tenho uma entrega. Só saio daqui com a assinatura.",
+  "sp1": "Atalho",
+  "sp2": "Cartas Expressas",
+  "ult": "Cem Ecos",
+  "vit": "Entregue. Assine aqui, por favor. Pode ser deitado mesmo."
+ },
+ "sori": {
+  "nome": "BAEK SO-RI",
+  "prov": "Volte a dormir. O que mora do outro lado do portal acorda quando a cidade acorda.",
+  "resp": "Silêncio. Ainda não é a sua hora.",
+  "sp1": "Badalada",
+  "sp2": "Malho Errante",
+  "ult": "A Décima Terceira",
+  "vit": "Durma. Eu aviso quando for a sua hora."
+ },
+ "theo": {
+  "nome": "THEO GRAHAM",
+  "prov": "Área em obras. Capacete obrigatório, e você está sem o seu.",
+  "resp": "Vamos ao cronograma: eu ganho, você assina, todo mundo almoça.",
+  "sp1": "Muro de Arrimo",
+  "sp2": "Entulho Vivo",
+  "ult": "Obra Pública",
+  "vit": "Demolição concluída antes do prazo. Alguém anote, isso é raro."
+ },
+ "yoon": {
+  "nome": "YOON SEO-AH",
+  "prov": "Ninguém passa por mim sem dizer para onde vai. É assim que se cuida de um farol.",
+  "resp": "A maré já virou. Saia da frente ou venha junto.",
+  "sp1": "Orbe da Maré",
+  "sp2": "Gêiser",
+  "ult": "Facho do Farol",
+  "vit": "A maré leva, a maré traz. Você, ela leva."
+ }
+}

@@ -1,0 +1,12 @@
+1. Mude a voz em vozes_ia.json ou o texto em falas_lutadores.json.
+2. Ligue o gerador: llama-server.exe -m VoxCPM2-Q8_0.gguf -mm mmproj-VoxCPM2-BF16.gguf -ngl 99 --host 127.0.0.1 --port 8123
+   (fica em %USERPROFILE%\models\voxcpm2)
+3. node gera_vozes_ia.mjs <pasta crua> ../assets/audio park     (um ou mais ids, separados por virgula)
+Trocar por gravacao de verdade: basta por o .wav em assets/audio/vozes com o mesmo nome (ex.: park_ult.wav).
+
+NARRADOR (Voz do Sistema)
+- Anuncios rapidos: node gera_anuncios.mjs <pasta crua> ../assets/audio
+  A pasta crua precisa ter narrador_ref_11.wav (feito por gera_vozes_ia.mjs <pasta crua> ../assets/audio narrador).
+  "Raundi" em vozes_ia.json e de proposito: e a pronuncia brasileira de round.
+- Leitura da historia: SO=conversas node gera_vozes_ia.mjs <pasta crua> ../assets/audio narrador
+- MP3: powershell -File para_mp3.ps1 arquivo.wav

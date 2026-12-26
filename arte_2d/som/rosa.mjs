@@ -1,0 +1,14 @@
+// Sons da Rosalind: corda da besta, lustre que se parte e sombrinha que abre. Uso: node rosa.mjs <pasta>
+import path from "node:path"; import { homedir as casa } from "node:os"; import { pathToFileURL as url } from "node:url";
+const { rng, gravarWav, normalizar, fades, resumo, SR } = await import(url(path.join(process.env.FERRAMENTAS_SOM || path.join(casa(), "ferramentas-som"), "lib/wav.mjs")).href);
+const S = SR || 44100, dir = process.argv[2]; const R = rng(77);
+const buf = (s) => new Float32Array(Math.round(s * S));
+function baque(b, { f0, f1, dur, a = 1, t0 = 0, drive = 1 }) { let ph = 0; const n = dur * S; for (let i = 0; i < n * 5 && i + t0 * S < b.length; i++) { const t = i / S; const f = f1 + (f0 - f1) * Math.exp(-t / (dur * 0.25)); ph += 2 * Math.PI * f / S; b[Math.floor(i + t0 * S)] += Math.tanh(Math.sin(ph) * drive) * a * Math.exp(-t / dur) * Math.min(1, i / 40); } }
+function ruido(b, { fa, fb, dur, a = 1, t0 = 0, q = 1.2, atk = 0.001 }) { let l = 0, bp = 0; for (let i = 0; i + t0 * S < b.length; i++) { const t = i / S; if (t > dur * 6) break; const f = fb + (fa - fb) * Math.exp(-t / dur); const g = 2 * Math.sin(Math.PI * Math.min(f, 9000) / S); const x = R() * 2 - 1; l += g * bp; const h = x - l - bp / q; bp += g * h; b[Math.floor(i + t0 * S)] += bp * a * Math.min(1, t / atk) * Math.exp(-Math.max(0, t - atk) / dur); } }
+function anel(b, { f, dur, a = 1, t0 = 0, par = [1, 2.76, 5.4, 8.9] }) { par.forEach((p, k) => { for (let i = 0; i + t0 * S < b.length; i++) { const t = i / S; b[Math.floor(i + t0 * S)] += Math.sin(2 * Math.PI * f * p * t) * a / (k + 1) * Math.exp(-t * (1 + k * 0.8) / dur) * Math.min(1, i / 30); } }); }
+function eco(b, s, g, n = 3) { const d = Math.round(s * S); for (let k = 0; k < n; k++) for (let i = b.length - 1; i >= d; i--) b[i] += b[i - d] * g * Math.pow(0.6, k); }
+function salva(nome, b, vol = 0.9) { for (let i = 0; i < b.length; i++) b[i] = Math.tanh(b[i] * 1.3); const c = [b]; normalizar(c, vol); fades(c, 0.0005, 0.03); gravarWav(path.join(dir, nome + ".wav"), c); console.log(resumo(nome, c)); }
+let b;
+b = buf(0.4); ruido(b, { fa: 6500, fb: 1500, dur: 0.018, a: 1.2, q: 2 }); anel(b, { f: 190, dur: 0.07, a: 0.8, par: [1, 2.02, 3.1, 4.3] }); ruido(b, { fa: 5200, fb: 1600, dur: 0.07, a: 0.6, t0: 0.02, q: 3, atk: 0.02 }); salva("rosa_seta", b, 0.8);
+b = buf(1.9); baque(b, { f0: 180, f1: 36, dur: 0.24, a: 1.1, drive: 3 }); ruido(b, { fa: 8500, fb: 2500, dur: 0.12, a: 1.1, q: 1.2 }); for (let k = 0; k < 26; k++) { const t0 = 0.01 + Math.pow(R(), 1.8) * 1.1; anel(b, { f: 1700 + R() * 3200, dur: 0.05 + R() * 0.1, a: 0.32 * (1 - t0 * 0.6), t0, par: [1, 1.61, 2.7] }); } eco(b, 0.12, 0.25); salva("rosa_cristal", b, 0.92);
+b = buf(0.35); ruido(b, { fa: 500, fb: 2600, dur: 0.05, a: 1, q: 1.6, atk: 0.025 }); baque(b, { f0: 220, f1: 90, dur: 0.05, a: 0.8, t0: 0.03, drive: 2 }); ruido(b, { fa: 5000, fb: 3000, dur: 0.008, a: 0.8, t0: 0.05, q: 4 }); salva("rosa_abre", b, 0.75);

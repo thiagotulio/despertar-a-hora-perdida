@@ -1,0 +1,18 @@
+{
+ "dash": "fwd 5 6 7 8",
+ "jump": "jump 1 2 3 4 5 6 7 8",
+ "hit": "hit 2 3 4",
+ "fall": "fall 2 3 4 5 6",
+ "getup": "fall 7 | block 1",
+ "light1": "light1 1 2 / 3 4 / 6 7 8",
+ "light2": "light2 1 2 / 5 6 / 7 8",
+ "light3": "abre 1 / 2 3 / 7 1",
+ "heavy": "heavy 1 / 2 3 4 / 5 6 7",
+ "air": "air 3+20 / 5+34 6+34 / 7+34",
+ "fwd": "fwd 1 / 2 3 4 / 6 7 8",
+ "low": "low 1 / 2 3 4 / 5 6 7",
+ "special": "special 1 2 3 / 4 5 / 6 7 8",
+ "special2": "abre 1 / 2 3 4 5 6 4 5 6 / 7 1",
+ "throw": "throw 1 / 2 3 4 5 / 7 8",
+ "ult": "ult 1 2 / 3 4 5 6 7 8 /"
+}

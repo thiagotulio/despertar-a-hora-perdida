@@ -1,0 +1,666 @@
+{
+ "yoon": [
+  [
+   "c_seo",
+   "Carteiro, o farol não recebe visitas depois da meia-noite."
+  ],
+  [
+   "r_do",
+   "Ela pisca quando o mar respira. Ajuste o seu relógio."
+  ],
+  [
+   "r_cheol",
+   "É o sal que a mantém acordada. Não toque nela."
+  ],
+  [
+   "r_theo",
+   "São duzentos degraus. Suba todos e depois conversamos."
+  ],
+  [
+   "r_gato",
+   "Não há peixe, gatinho. Só tempestade."
+  ],
+  [
+   "r_sori",
+   "Eu vejo todos os barcos. E vou trazer esse para casa."
+  ],
+  [
+   "c_mae",
+   "Você está cambaleando, mestra. O vento está forte hoje."
+  ],
+  [
+   "c_rosa",
+   "O mar trouxe um livro com o seu nome. A última página está molhada."
+  ],
+  [
+   "c_casulo",
+   "O senhor carrega um monstro. Ele tem medo do escuro?"
+  ],
+  [
+   "c_sori",
+   "A sua badalada apaga o meu farol. Por quê?"
+  ]
+ ],
+ "seo": [
+  [
+   "r_yoon",
+   "Nem encomenda? Está escrito frágil. Não vou garantir nada."
+  ],
+  [
+   "r_park",
+   "Trouxe. Mas o frete é cobrado em rounds."
+  ],
+  [
+   "r_elia",
+   "No meu bairro, a gente toca a campainha e corre."
+  ],
+  [
+   "r_nara",
+   "Diz para elas que eu já estou de saída. Atrás de você."
+  ],
+  [
+   "r_sori",
+   "Então assine aqui. É para você."
+  ],
+  [
+   "c_gato",
+   "Mestre Bolota? Tenho aqui uma caixa de sachês no seu nome."
+  ],
+  [
+   "c_nano",
+   "Pacote para Jin Mu-gyeol: um cabo de três metros."
+  ],
+  [
+   "c_ryu",
+   "Entrega para o Rei da Transmissão. É uma cobrança."
+  ],
+  [
+   "c_dami",
+   "Oh Da-mi? Tenho doze intimações de doze museus para você."
+  ]
+ ],
+ "park": [
+  [
+   "c_seo",
+   "Ha-jun! Trouxe minhas luvas novas? Que bom, vamos estrear."
+  ],
+  [
+   "c_do",
+   "Seu Do! Aquele relógio que o senhor consertou voltou a parar."
+  ],
+  [
+   "r_cheol",
+   "Me faz uma luva, então! Pago quando ganhar um cinturão."
+  ],
+  [
+   "r_theo",
+   "Encosta num tijolo dela e quem vira entulho é você."
+  ],
+  [
+   "r_gato",
+   "Foi mal, Bolota! Te trouxe sopa. Depois da luta, tá?"
+  ],
+  [
+   "r_nano",
+   "Pergunta para ela quanto dá se eu não parar de levantar."
+  ],
+  [
+   "r_sori",
+   "Descansar? Eu só quero saber uma coisa: eu ganhei?"
+  ],
+  [
+   "c_rosa",
+   "Dona, eu não luto com quem está de vestido de festa."
+  ],
+  [
+   "c_casulo",
+   "Seu Bon-sik! O elevador continua quebrado?"
+  ],
+  [
+   "c_sori",
+   "Você desceu da torre? Nossa, está com cara de quem não dorme."
+  ]
+ ],
+ "elia": [
+  [
+   "c_seo",
+   "No meu reino, mensageiros se curvavam antes de falar."
+  ],
+  [
+   "c_do",
+   "Já vi impérios caírem com mais pontualidade do que o senhor."
+  ],
+  [
+   "c_cheol",
+   "Sua espada tem alma. Rara, neste mundo. Quanto quer por ela?"
+  ],
+  [
+   "r_theo",
+   "Já demiti ministros mais úteis do que você."
+  ],
+  [
+   "r_gato",
+   "Talvez você tenha escolhido melhor do que eu."
+  ],
+  [
+   "r_nano",
+   "Ela tem razão. E as duas estão perdendo a paciência."
+  ],
+  [
+   "r_ryu",
+   "Guarde essa coisa, ou eu a congelo na sua mão."
+  ],
+  [
+   "r_sori",
+   "Entendo. Foi com boas intenções que o meu acabou."
+  ],
+  [
+   "c_casulo",
+   "Essa coisa no seu braço já devorou reinos. Eu a reconheço."
+  ],
+  [
+   "c_sori",
+   "Quem decide sozinha pelo povo acaba sozinha. Eu fui assim."
+  ]
+ ],
+ "nara": [
+  [
+   "c_seo",
+   "Os seus ecos fazem barulho. As minhas sombras estão irritadas."
+  ],
+  [
+   "c_do",
+   "O tempo não alcança as sombras."
+  ],
+  [
+   "c_cheol",
+   "Minha foice não quebra. Não preciso de você."
+  ],
+  [
+   "c_theo",
+   "Você construiu em cima do meu portal."
+  ],
+  [
+   "r_gato",
+   "Elas não comem. Mas uma delas ficou com vergonha."
+  ],
+  [
+   "r_nano",
+   "Cento e treze. Olhe para trás."
+  ],
+  [
+   "r_ryu",
+   "Desligue."
+  ],
+  [
+   "r_dami",
+   "Ela escolheu a mim. Experimente segurar."
+  ],
+  [
+   "r_sori",
+   "Então acorde. Ele tem contas a prestar."
+  ],
+  [
+   "c_sori",
+   "Ele acordou. Está comigo agora. Pode parar de tocar."
+  ]
+ ],
+ "sori": [
+  [
+   "c_seo",
+   "Essa carta não devia existir. Eu apaguei a hora em que ela foi escrita."
+  ],
+  [
+   "c_yoon",
+   "Naquela hora veio um barco. Você não devia ter visto."
+  ],
+  [
+   "c_do",
+   "O senhor consertou este sino uma vez. Lembra?"
+  ],
+  [
+   "c_park",
+   "Você lutou sozinho naquela noite. Eu apaguei para você descansar."
+  ],
+  [
+   "c_cheol",
+   "A sua melhor espada toca o sino todas as noites. Obrigada por ela."
+  ],
+  [
+   "c_elia",
+   "Você já viu um mundo acabar. Devia entender o que eu faço."
+  ],
+  [
+   "c_theo",
+   "Cada hora que eu tiro protege as suas paredes."
+  ],
+  [
+   "c_nara",
+   "O que mora no portal sabe o seu nome, Nara. Eu o mantenho dormindo."
+  ],
+  [
+   "c_gato",
+   "Você já foi o trovão mais temido do céu. O que aconteceu?"
+  ],
+  [
+   "c_mae",
+   "Durma, mestra. Quem dorme não sente falta da hora."
+  ],
+  [
+   "c_nano",
+   "Essa voz na sua cabeça. Ela também ouve o que mora no portal."
+  ],
+  [
+   "c_rosa",
+   "Eu apaguei a sua meia-noite. De nada."
+  ],
+  [
+   "c_ryu",
+   "Toda noite eu desligo a sua voz por uma hora. A cidade agradece."
+  ],
+  [
+   "c_casulo",
+   "Ninguém nunca subiu até aqui para reclamar do barulho."
+  ],
+  [
+   "c_dami",
+   "O sino não se rouba. Quem o leva, leva as horas com ele."
+  ],
+  [
+   "r_yoon",
+   "Porque a luz chama. E o que vem não é um barco."
+  ],
+  [
+   "r_park",
+   "Há quarenta noites. Deite-se, Tae-ho. Durma por mim."
+  ],
+  [
+   "r_elia",
+   "E se eu largar a corda, rainha, quem segura o portal?"
+  ],
+  [
+   "r_nara",
+   "Se isso fosse verdade, caçadora, eu já teria silêncio."
+  ]
+ ],
+ "do": [
+  [
+   "c_yoon",
+   "A luz do seu farol pisca meio segundo atrasada. Incomoda."
+  ],
+  [
+   "r_park",
+   "Você deu um soco nele, Tae-ho. De novo."
+  ],
+  [
+   "r_elia",
+   "Impérios não têm garantia, majestade. Meus relógios, sim."
+  ],
+  [
+   "r_nara",
+   "Alcança, menina. Só chega em silêncio."
+  ],
+  [
+   "r_mae",
+   "Abriria agora. É essa a hora que nos roubaram."
+  ],
+  [
+   "r_sori",
+   "Lembro. E ele nunca foi feito para levar as horas embora."
+  ],
+  [
+   "c_nano",
+   "Mil anos de tradição, e você obedece a um relógio que fala."
+  ],
+  [
+   "c_ryu",
+   "Este aparelho está gravando? Está sete segundos atrasado."
+  ],
+  [
+   "c_dami",
+   "Esse relógio que você vende é meu. Fui eu que fiz."
+  ]
+ ],
+ "cheol": [
+  [
+   "c_yoon",
+   "Essa lança tem ferrugem de sal. Deixe comigo, faço um preço."
+  ],
+  [
+   "c_park",
+   "Punho não precisa de ferreiro. Você é péssimo para os negócios."
+  ],
+  [
+   "r_elia",
+   "Finalmente alguém com bom gosto! Mas essa não está à venda."
+  ],
+  [
+   "r_nara",
+   "Toda lâmina quebra, moça. É assim que eu pago o aluguel."
+  ],
+  [
+   "r_mae",
+   "Quatro jarros! E a espada você perdeu no jogo!"
+  ],
+  [
+   "r_rosa",
+   "Nota de rodapé paga direitos? Então eu fico."
+  ],
+  [
+   "r_sori",
+   "De badalo?! Sabe quanto custa o quilo daquele aço?"
+  ],
+  [
+   "c_ryu",
+   "Você me deve um suporte de câmera em aço dobrado."
+  ],
+  [
+   "c_dami",
+   "Uma espada minha apareceu num leilão. Por dez vezes o preço."
+  ]
+ ],
+ "theo": [
+  [
+   "c_yoon",
+   "Um farol sem elevador? Moça, eu tenho um projeto para você."
+  ],
+  [
+   "c_park",
+   "Vou demolir a sua academia. Calma, é para fazer uma maior."
+  ],
+  [
+   "c_elia",
+   "Uma rainha! Perfeito. Preciso de alguém que assine o alvará."
+  ],
+  [
+   "r_nara",
+   "Com varanda! Já viu o preço do metro quadrado das sombras?"
+  ],
+  [
+   "r_mae",
+   "Conserto! Em troca do templo. Brincadeira. Mais ou menos."
+  ],
+  [
+   "r_rosa",
+   "Ninguém nunca leu as letrinhas. Estou com medo e apaixonado."
+  ],
+  [
+   "r_casulo",
+   "Tenho alvará! Está escrito a lápis, mas é alvará."
+  ],
+  [
+   "r_sori",
+   "Cada hora que você tira me custa quarenta sacos de cimento!"
+  ],
+  [
+   "c_dami",
+   "Achei uma tumba na minha obra. Já virou estacionamento."
+  ]
+ ],
+ "gato": [
+  [
+   "c_yoon",
+   "Você cheira a peixe. Isso foi um elogio. Entregue o peixe."
+  ],
+  [
+   "c_park",
+   "Humano barulhento. Você me acordou subindo a escada com esse botijão."
+  ],
+  [
+   "c_elia",
+   "Eu também já fui poderoso, majestade. Hoje tenho uma almofada."
+  ],
+  [
+   "c_nara",
+   "Suas sombras comeram o meu atum."
+  ],
+  [
+   "r_mae",
+   "Eu não sou gatinho. O bolinho é de quê?"
+  ],
+  [
+   "r_rosa",
+   "E você era a vilã. Os dois mal escalados."
+  ],
+  [
+   "r_casulo",
+   "Eu moro no telhado. Quem não aceita você sou eu."
+  ],
+  [
+   "r_seo",
+   "Deixe a caixa. Leve os sachês. Não, espere. Deixe tudo."
+  ],
+  [
+   "r_sori",
+   "O atum aconteceu. E você toca esse sino na hora do jantar."
+  ]
+ ],
+ "mae": [
+  [
+   "c_do",
+   "Relojoeiro! Que horas a taverna abre?"
+  ],
+  [
+   "c_cheol",
+   "Ferreiro, você me deve uma espada. Eu lhe devo três jarros."
+  ],
+  [
+   "c_theo",
+   "O telhado do templo tem um furo. Dizem que você conserta."
+  ],
+  [
+   "c_gato",
+   "Gatinho! Venha cá, a tia Mae-hwa tem um bolinho."
+  ],
+  [
+   "r_nano",
+   "Diga a ela que quem está torto é o chão."
+  ],
+  [
+   "r_ryu",
+   "Primeira lição: segure este jarro. Segunda: não derrube."
+  ],
+  [
+   "r_dami",
+   "Claro. Vazios eles não servem para nada."
+  ],
+  [
+   "r_yoon",
+   "Não é o vento, menina. É a terceira jarra."
+  ],
+  [
+   "r_sori",
+   "Moça, você fechou a taverna. Isso não se perdoa."
+  ]
+ ],
+ "nano": [
+  [
+   "c_park",
+   "A minha IA calculou a sua chance de vitória. Ela pediu para sentar."
+  ],
+  [
+   "c_elia",
+   "Ela diz que você tem duas idades. Eu disse que é falta de educação."
+  ],
+  [
+   "c_nara",
+   "A IA contou cento e doze sombras. Ela quer saber se tem mais."
+  ],
+  [
+   "c_mae",
+   "A IA diz que você está com três graus de inclinação."
+  ],
+  [
+   "r_rosa",
+   "Ela disse que você também é personagem. Eu não disse nada."
+  ],
+  [
+   "r_casulo",
+   "Foi ela. Desculpe. Ela disse que a senha era fraca."
+  ],
+  [
+   "r_seo",
+   "Finalmente! Ela pede isso há mil anos."
+  ],
+  [
+   "r_do",
+   "Ela não é relógio, senhor. Agora ela ficou ofendida."
+  ],
+  [
+   "r_sori",
+   "Ela disse que ouve. E que ele tem péssima conexão."
+  ]
+ ],
+ "rosa": [
+  [
+   "c_cheol",
+   "Você está no capítulo nove, querido. Morre numa nota de rodapé."
+  ],
+  [
+   "c_theo",
+   "Eu li o seu contrato inteiro. Até as letrinhas."
+  ],
+  [
+   "c_gato",
+   "Um gato que fala. No livro, você era só um tapete."
+  ],
+  [
+   "c_nano",
+   "Uma voz na sua cabeça? Que clichê de romance barato."
+  ],
+  [
+   "r_ryu",
+   "Querido, quem narra esta cena sou eu."
+  ],
+  [
+   "r_dami",
+   "Toque nele e descubra o que há dentro da sombrinha."
+  ],
+  [
+   "r_yoon",
+   "Ótimo. Que a tinta escorra toda."
+  ],
+  [
+   "r_park",
+   "Que cavalheiro. Pena que eu luto com quem está de bermuda."
+  ],
+  [
+   "r_sori",
+   "Você roubou a minha cena, querida. Devolva a página."
+  ]
+ ],
+ "ryu": [
+  [
+   "c_elia",
+   "Chat, temos realeza na live! Majestade, manda um beijo!"
+  ],
+  [
+   "c_nara",
+   "Caçadora solitária na área! Fala alguma coisa para o chat!"
+  ],
+  [
+   "c_mae",
+   "Mestra, ensina um golpe para o canal! Valendo mil curtidas!"
+  ],
+  [
+   "c_rosa",
+   "Uma vilã de verdade! Chat, quem acha que ela perde digita um!"
+  ],
+  [
+   "r_casulo",
+   "Seu Bon-sik! Chat, disfarça. Finge que é gravação."
+  ],
+  [
+   "r_seo",
+   "Devolve ao remetente! Diz que eu mudei de beco!"
+  ],
+  [
+   "r_do",
+   "É o atraso da live, mestre! O senhor já apanhou no futuro!"
+  ],
+  [
+   "r_cheol",
+   "Paguei em divulgação! Três pessoas perguntaram de você!"
+  ],
+  [
+   "r_sori",
+   "Então era você! Chat, achamos quem derruba a live!"
+  ]
+ ],
+ "casulo": [
+  [
+   "c_theo",
+   "Obra depois das dez, senhor Graham? O regimento é claro."
+  ],
+  [
+   "c_gato",
+   "O condomínio não aceita animais, seu Bolota."
+  ],
+  [
+   "c_nano",
+   "O wi-fi do bloco B sumiu desde que você chegou, rapaz."
+  ],
+  [
+   "c_ryu",
+   "Senhor Ryu-jin. Sobre o aluguel, e sobre o barulho."
+  ],
+  [
+   "r_dami",
+   "É do condomínio, moça. E está parafusado. No meu braço."
+  ],
+  [
+   "r_yoon",
+   "Tem. Por isso eu deixo a luz do corredor acesa."
+  ],
+  [
+   "r_park",
+   "Continua. Mas a sua panturrilha está uma beleza, meu filho."
+  ],
+  [
+   "r_elia",
+   "Aqui ela só rega as plantas, senhora. É um recomeço."
+  ],
+  [
+   "r_sori",
+   "Há sempre uma primeira vez. Assine a advertência, por favor."
+  ]
+ ],
+ "dami": [
+  [
+   "c_nara",
+   "Essa foice é do século doze. Eu tenho um comprador ótimo."
+  ],
+  [
+   "c_mae",
+   "Esses jarros são da dinastia Joseon. Você bebe neles?"
+  ],
+  [
+   "c_rosa",
+   "Esse colar é autêntico. Que pena, eu ia ser sua amiga."
+  ],
+  [
+   "c_casulo",
+   "Boa noite. Estou só vendo o quadro do hall. E medindo."
+  ],
+  [
+   "r_seo",
+   "Ela viajou. Eu sou a irmã gêmea. Bonita a sua bolsa."
+  ],
+  [
+   "r_do",
+   "Então o senhor pode confirmar que é antigo!"
+  ],
+  [
+   "r_cheol",
+   "Viu? Eu valorizo o artista. Fico só com noventa por cento."
+  ],
+  [
+   "r_theo",
+   "Estacionamento?! Isso, sim, é crime contra o patrimônio!"
+  ],
+  [
+   "r_sori",
+   "Ótimo argumento de venda. Vou pôr no anúncio."
+  ]
+ ]
+}

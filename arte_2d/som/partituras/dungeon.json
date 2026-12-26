@@ -1,0 +1,47 @@
+{
+ "titulo": "dungeon",
+ "tempos_por_compasso": 4,
+ "repetir": 1,
+ "loop": true,
+ "bpm": 132,
+ "faixas": [
+  {
+   "instrumento": "coro",
+   "volume": 96,
+   "reverb": 0.8,
+   "notas": "C4:2 D#4:4 G4:4 | G#4:4. G4:8 D#4:2 | C5:2 G#4:4 D#4:4 | F4:4. D4:8 A#3:2 | C4:2 D#4:4 G4:4 | C5:4. A#4:8 G4:2 | G#4:4 C5:4 F5:4 D#5:4 | D5:2 B4:2 | D#5:2 C5:4 G#4:4 | F5:2 D5:4 A#4:4 | G5:4. F5:8 D#5:4 C5:4 | D#5:2 A#4:2 | C5:4 G#4:4 F4:4 G#4:4 | F5:4. D#5:8 C#5:2 | D5:4 G5:4 F5:4 D5:4 | B4:2 G4:2 | -:1 -:1 -:1 -:1 -:1 -:1 -:1 -:1 | D#5:2 C5:4 G#4:4 | F5:2 D5:4 A#4:4 | G5:4. F5:8 D#5:4 C5:4 | D#5:2 A#4:2 | C5:4 G#4:4 F4:4 G#4:4 | F5:4. D#5:8 C#5:2 | D5:4 G5:4 F5:4 D5:4 | B4:2 G4:2"
+  },
+  {
+   "instrumento": "guitarra_distorcida",
+   "volume": 74,
+   "notas": "C2:8 C2:16 C2:16 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | C2:8 C2:16 C2:16 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | G#2:8 G#2:16 G#2:16 G#2:8 G#2:8 A2:8 G#2:8 D#3:8 D3:8 | A#2:8 A#2:16 A#2:16 A#2:8 A#2:8 B2:8 A#2:8 F3:8 E3:8 | C2:8 C2:16 C2:16 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | C2:8 C2:16 C2:16 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | F2:8 F2:16 F2:16 F2:8 F2:8 F#2:8 F2:8 C3:8 B2:8 | G2:8 G2:16 G2:16 G2:8 G2:8 G#2:8 G2:8 D3:8 C#3:8 | G#2:8 G#2:16 G#2:16 G#2:8 G#2:8 A2:8 G#2:8 D#3:8 D3:8 | A#2:8 A#2:16 A#2:16 A#2:8 A#2:8 B2:8 A#2:8 F3:8 E3:8 | C2:8 C2:16 C2:16 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | D#2:8 D#2:16 D#2:16 D#2:8 D#2:8 E2:8 D#2:8 A#2:8 A2:8 | F2:8 F2:16 F2:16 F2:8 F2:8 F#2:8 F2:8 C3:8 B2:8 | C#2:8 C#2:16 C#2:16 C#2:8 C#2:8 D2:8 C#2:8 G#2:8 G2:8 | G2:8 G2:16 G2:16 G2:8 G2:8 G#2:8 G2:8 D3:8 C#3:8 | G2:8 G2:16 G2:16 G2:8 G2:8 G#2:8 G2:8 D3:8 C#3:8 | C2:8 C2:16 C2:16 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | C2:8 C2:16 C2:16 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | G#2:8 G#2:16 G#2:16 G#2:8 G#2:8 A2:8 G#2:8 D#3:8 D3:8 | A#2:8 A#2:16 A#2:16 A#2:8 A#2:8 B2:8 A#2:8 F3:8 E3:8 | C2:8 C2:16 C2:16 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | C2:8 C2:16 C2:16 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | F2:8 F2:16 F2:16 F2:8 F2:8 F#2:8 F2:8 C3:8 B2:8 | G2:8 G2:16 G2:16 G2:8 G2:8 G#2:8 G2:8 D3:8 C#3:8 | G#2:8 G#2:16 G#2:16 G#2:8 G#2:8 A2:8 G#2:8 D#3:8 D3:8 | A#2:8 A#2:16 A#2:16 A#2:8 A#2:8 B2:8 A#2:8 F3:8 E3:8 | C2:8 C2:16 C2:16 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | D#2:8 D#2:16 D#2:16 D#2:8 D#2:8 E2:8 D#2:8 A#2:8 A2:8 | F2:8 F2:16 F2:16 F2:8 F2:8 F#2:8 F2:8 C3:8 B2:8 | C#2:8 C#2:16 C#2:16 C#2:8 C#2:8 D2:8 C#2:8 G#2:8 G2:8 | G2:8 G2:16 G2:16 G2:8 G2:8 G#2:8 G2:8 D3:8 C#3:8 | G2:8 G2:16 G2:16 G2:8 G2:8 G#2:8 G2:8 D3:8 C#3:8"
+  },
+  {
+   "instrumento": "trombone",
+   "volume": 88,
+   "pan": 0.2,
+   "notas": "-:1 -:1 -:1 -:1 -:1 -:1 -:1 -:1 -:1 -:1 -:1 -:1 -:1 -:1 -:1 -:1 C4:2 D#4:4 G4:4 | G#4:4. G4:8 D#4:2 | C5:2 G#4:4 D#4:4 | F4:4. D4:8 A#3:2 | C4:2 D#4:4 G4:4 | C5:4. A#4:8 G4:2 | G#4:4 C5:4 F5:4 D#5:4 | D5:2 B4:2 | -:1 -:1 -:1 -:1 -:1 -:1 -:1 -:1"
+  },
+  {
+   "instrumento": "cordas_tremolo",
+   "volume": 70,
+   "reverb": 0.5,
+   "acordes": "Cm:1 | Cm:1 | Ab:1 | Bb:1 | Cm:1 | Cm:1 | Fm:1 | G:1 | Ab:1 | Bb:1 | Cm:1 | Eb:1 | Fm:1 | Db:1 | G:1 | G:1 | Cm:1 | Cm:1 | Ab:1 | Bb:1 | Cm:1 | Cm:1 | Fm:1 | G:1 | Ab:1 | Bb:1 | Cm:1 | Eb:1 | Fm:1 | Db:1 | G:1 | G:1",
+   "oitava": 4
+  },
+  {
+   "instrumento": "baixo_palheta",
+   "volume": 88,
+   "notas": "C2:8 C2:8 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | C2:8 C2:8 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | G#2:8 G#2:8 G#2:8 G#2:8 A2:8 G#2:8 D#3:8 D3:8 | A#2:8 A#2:8 A#2:8 A#2:8 B2:8 A#2:8 F3:8 E3:8 | C2:8 C2:8 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | C2:8 C2:8 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | F2:8 F2:8 F2:8 F2:8 F#2:8 F2:8 C3:8 B2:8 | G2:8 G2:8 G2:8 G2:8 G#2:8 G2:8 D3:8 C#3:8 | G#2:8 G#2:8 G#2:8 G#2:8 A2:8 G#2:8 D#3:8 D3:8 | A#2:8 A#2:8 A#2:8 A#2:8 B2:8 A#2:8 F3:8 E3:8 | C2:8 C2:8 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | D#2:8 D#2:8 D#2:8 D#2:8 E2:8 D#2:8 A#2:8 A2:8 | F2:8 F2:8 F2:8 F2:8 F#2:8 F2:8 C3:8 B2:8 | C#2:8 C#2:8 C#2:8 C#2:8 D2:8 C#2:8 G#2:8 G2:8 | G2:8 G2:8 G2:8 G2:8 G#2:8 G2:8 D3:8 C#3:8 | G2:8 G2:8 G2:8 G2:8 G#2:8 G2:8 D3:8 C#3:8 | C2:8 C2:8 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | C2:8 C2:8 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | G#2:8 G#2:8 G#2:8 G#2:8 A2:8 G#2:8 D#3:8 D3:8 | A#2:8 A#2:8 A#2:8 A#2:8 B2:8 A#2:8 F3:8 E3:8 | C2:8 C2:8 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | C2:8 C2:8 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | F2:8 F2:8 F2:8 F2:8 F#2:8 F2:8 C3:8 B2:8 | G2:8 G2:8 G2:8 G2:8 G#2:8 G2:8 D3:8 C#3:8 | G#2:8 G#2:8 G#2:8 G#2:8 A2:8 G#2:8 D#3:8 D3:8 | A#2:8 A#2:8 A#2:8 A#2:8 B2:8 A#2:8 F3:8 E3:8 | C2:8 C2:8 C2:8 C2:8 C#2:8 C2:8 G2:8 F#2:8 | D#2:8 D#2:8 D#2:8 D#2:8 E2:8 D#2:8 A#2:8 A2:8 | F2:8 F2:8 F2:8 F2:8 F#2:8 F2:8 C3:8 B2:8 | C#2:8 C#2:8 C#2:8 C#2:8 D2:8 C#2:8 G#2:8 G2:8 | G2:8 G2:8 G2:8 G2:8 G#2:8 G2:8 D3:8 C#3:8 | G2:8 G2:8 G2:8 G2:8 G#2:8 G2:8 D3:8 C#3:8"
+  },
+  {
+   "instrumento": "taiko",
+   "volume": 92,
+   "notas": "C2:4 C2:8 C2:8 C2:4 G2:8 G2:8 | C2:4 C2:8 C2:8 C2:4 G2:8 G2:8 | G#2:4 G#2:8 G#2:8 G#2:4 D#3:8 D#3:8 | A#2:4 A#2:8 A#2:8 A#2:4 F3:8 F3:8 | C2:4 C2:8 C2:8 C2:4 G2:8 G2:8 | C2:4 C2:8 C2:8 C2:4 G2:8 G2:8 | F2:4 F2:8 F2:8 F2:4 C3:8 C3:8 | G2:4 G2:8 G2:8 G2:4 D3:8 D3:8 | G#2:4 G#2:8 G#2:8 G#2:4 D#3:8 D#3:8 | A#2:4 A#2:8 A#2:8 A#2:4 F3:8 F3:8 | C2:4 C2:8 C2:8 C2:4 G2:8 G2:8 | D#2:4 D#2:8 D#2:8 D#2:4 A#2:8 A#2:8 | F2:4 F2:8 F2:8 F2:4 C3:8 C3:8 | C#2:4 C#2:8 C#2:8 C#2:4 G#2:8 G#2:8 | G2:4 G2:8 G2:8 G2:4 D3:8 D3:8 | G2:4 G2:8 G2:8 G2:4 D3:8 D3:8 | C2:4 C2:8 C2:8 C2:4 G2:8 G2:8 | C2:4 C2:8 C2:8 C2:4 G2:8 G2:8 | G#2:4 G#2:8 G#2:8 G#2:4 D#3:8 D#3:8 | A#2:4 A#2:8 A#2:8 A#2:4 F3:8 F3:8 | C2:4 C2:8 C2:8 C2:4 G2:8 G2:8 | C2:4 C2:8 C2:8 C2:4 G2:8 G2:8 | F2:4 F2:8 F2:8 F2:4 C3:8 C3:8 | G2:4 G2:8 G2:8 G2:4 D3:8 D3:8 | G#2:4 G#2:8 G#2:8 G#2:4 D#3:8 D#3:8 | A#2:4 A#2:8 A#2:8 A#2:4 F3:8 F3:8 | C2:4 C2:8 C2:8 C2:4 G2:8 G2:8 | D#2:4 D#2:8 D#2:8 D#2:4 A#2:8 A#2:8 | F2:4 F2:8 F2:8 F2:4 C3:8 C3:8 | C#2:4 C#2:8 C#2:8 C#2:4 G#2:8 G#2:8 | G2:4 G2:8 G2:8 G2:4 D3:8 D3:8 | G2:4 G2:8 G2:8 G2:4 D3:8 D3:8"
+  },
+  {
+   "bateria": "bumbo:8 chimbal:8 bumbo:8 chimbal:8 caixa:8 chimbal:8 bumbo:8 chimbal:8 bumbo:8 chimbal:8 bumbo:8 chimbal:8 caixa:8 chimbal:8 bumbo:8 chimbal:8 bumbo:8 chimbal:8 bumbo:8 chimbal:8 caixa:8 chimbal:8 bumbo:8 chimbal:8 bumbo:8 chimbal:8 bumbo:8 chimbal:8 caixa:8 chimbal:8 bumbo:8 chimbal:8 bumbo:8 chimbal:8 bumbo:8 chimbal:8 caixa:8 chimbal:8 bumbo:8 chimbal:8 bumbo:8 chimbal:8 bumbo:8 chimbal:8 caixa:8 chimbal:8 bumbo:8 chimbal:8 bumbo:8 chimbal:8 bumbo:8 chimbal:8 caixa:8 chimbal:8 bumbo:8 chimbal:8 bumbo:16 bumbo:16 bumbo:8 tom_grave:8 tom_grave:8 caixa:8 tom_medio:8 tom_grave:8 prato_chines:8",
+   "volume": 88
+  }
+ ]
+}

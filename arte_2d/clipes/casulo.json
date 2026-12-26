@@ -1,0 +1,21 @@
+{
+ "torso": 58,
+ "dash": "fwd 5 6 7 8",
+ "block": "block 3 4 5",
+ "jump": "jump 1 2 3 4 5 6 7 8",
+ "hit": "hit 4 5 6",
+ "fall": "fall 1 2 3 4 5 6",
+ "getup": "fall 7 | light3 7",
+ "win": "win 1 2 3 4 5 6 7 8",
+ "light1": "light1 2 3 / 5 / 6 7",
+ "light2": "light2 2 3 / 4 5 / 6 7",
+ "light3": "light3 1 2 3 / 4 5 / 6 7",
+ "heavy": "heavy 1 2 / 3 4 5 / 6 7",
+ "fwd": "fwd2 1 2 / 3 4 5 / 6 | light2 7",
+ "low": "low 1 2 / 3 4 / 5 6 7",
+ "air": "air 2+45 / 4+45 5+40 6+35 / 7+30",
+ "special": "special 1 / 2 3 4 5 6 / 8 | block 2",
+ "special2": "special2 2 3 / 4 5 6 5 6 7 / 8 | block 2",
+ "throw": "throw 1 / 2 3 4 / 5 6 7",
+ "ult": "ult 1 2 3 / 4 / 5 6 7 8 7 8 7 8 7 8 | ultf 1 1 1 2 4 5 6 | light3 7 7"
+}
