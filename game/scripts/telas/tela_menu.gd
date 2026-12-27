@@ -10,6 +10,7 @@ const ITENS := [
 	["A TORRE", Modo.TORRE, ["nara"], "sombras", "Suba andar por andar com a mesma vida. A cada vitória, escolha uma bênção. Até onde você chega?"],
 	["FENDA DO DIA", Modo.FENDA, ["elia"], "dungeon", "Três lutas com uma regra que muda todo dia, igual para todo mundo. Feche a fenda, some pontos e volte amanhã."],
 	["TORNEIO", Modo.TORNEIO, ["yoon"], "belfry", "Oito lutadores numa chave: quartas, semifinal e final. Um ou dois jogadores atrás da mesma taça."],
+	["EQUIPE 3 CONTRA 3", Modo.EQUIPE, ["park", "nara"], "forja", "Três lutadores de cada lado, um round por luta. Quem vence fica em pé e enfrenta o próximo."],
 	["DESAFIOS DE COMBO", Modo.DESAFIOS, ["mae"], "ameixeiras", "Oito combos com cada lutador, do mais fácil ao mais longo. O jogo mostra como se faz."],
 	["TREINO", Modo.TREINO, ["cheol"], "forja", "Sem relógio. O boneco defende, luta ou repete o que você grava, com os dados de cada golpe."],
 	["CPU VS CPU", Modo.CPU_CPU, ["ryu"], "estudio", "Sente e assista: a máquina controla os dois, sorteados na hora."],
@@ -19,7 +20,7 @@ const ITENS := [
 	["COMO JOGAR", -1, ["elia"], "coroas", "Os botões, a defesa, a mana e os golpes de cada lutador."],
 	["SAIR", -3, ["gato"], "telhado", "Bolota fica cuidando do campanário. Seu progresso é salvo ao sair."],
 ]
-const MODOS := 9  # os primeiros sao modos de jogo; o resto e utilidade
+const MODOS := 10  # os primeiros sao modos de jogo; o resto e utilidade
 static var idx := 0
 
 var bts: Array = []
@@ -57,7 +58,7 @@ func abrir() -> void:
 			y += 14.0
 		var grande := i < MODOS
 		# a lista acompanha a borda inclinada do fundo
-		var b := MenuPecas.botao(palco, m, ITENS[i][0], Rect2(70, y, 540 - (y - 164.0) * 0.16 if grande else 400.0, 47 if grande else 37), 31 if grande else 24)
+		var b := MenuPecas.botao(palco, m, ITENS[i][0], Rect2(70, y, 540 - (y - 164.0) * 0.16 if grande else 400.0, 42 if grande else 37), 29 if grande else 24)
 		if not grande:
 			b.apagado = MenuPecas.FRACO
 		b.apontou.connect(_vai.bind(i))
@@ -66,7 +67,7 @@ func abrir() -> void:
 		if b.escolhido:
 			b.t = 1.0
 		bts.append(b)
-		y += 50.0 if grande else 40.0
+		y += 45.0 if grande else 40.0
 	m.ctl.dicas(palco, [["dir", "escolhe"], ["ok", "confirma"], ["back", "volta"]], 838)
 	_mostra()
 
@@ -174,6 +175,8 @@ func _dados(cod: int) -> Dictionary:
 				if Torneio.titulos(m, id) > Torneio.titulos(m, melhor):
 					melhor = id
 			t = "%s   •   Quem mais venceu: %s (%d)" % [Torneio.conta(tot), _lut(melhor).name, Torneio.titulos(m, melhor)] if tot > 0 else "A taça ainda não tem dono"
+		Modo.EQUIPE:
+			t = "1 ou 2 jogadores   •   Dificuldade: %s" % Roster.DIFFS[m.diff].name.to_lower()
 		5:
 			var feitos := 0
 			for l in Roster.LIST:

@@ -1,6 +1,6 @@
 # Despertar: A Hora Perdida
 
-Jogo de luta 2.5D inspirado em manhwas, feito em Godot 4.7.2. São 16 lutadores e 17 arenas, com História, Torre, Fenda do Dia, Torneio, Desafios, Treino e luta para dois jogadores. Funciona com teclado e com controle de Xbox ou PlayStation.
+Jogo de luta 2.5D inspirado em manhwas, feito em Godot 4.7.2. São 16 lutadores e 17 arenas, com História, Torre, Fenda do Dia, Torneio, Equipe 3 contra 3, Desafios, Treino e luta para dois jogadores. Funciona com teclado e com controle de Xbox ou PlayStation.
 
 ## Como abrir
 
@@ -23,7 +23,7 @@ Roda tudo sem janela e sai com erro se algo falhar (no Windows, use o Git Bash).
 | `testa_luta` | Regras da luta, uma prova por defeito já corrigido |
 | `testa_luta --fuzz semente lutas` | Botões ao acaso, à procura de estados travados e lutas sem fim |
 | `testa_reforco` | Habilidades reforçadas dos 16 lutadores |
-| `testa_mistura` | Torneio, roupas, pausa e saída no meio dos golpes |
+| `testa_mistura` | Torneio, equipe, final verdadeiro, roupas, pausa e saída no meio dos golpes |
 | `testa_replay` | Replay do nocaute final |
 | `testa_dados` | Saves estragados, opções erradas e memória |
 
@@ -38,7 +38,7 @@ Ao reorganizar o código, rode `impressao_golpes.gd` antes e depois: se as duas 
 | `fighter.gd`, `ai.gd`, `golpes.gd` | Lutador, CPU e tabela de golpes |
 | `lutadores/` | Habilidades de cada lutador |
 | `camera_luta.gd`, `letreiros.gd`, `sons.gd` | Câmera, avisos e som |
-| `historia.gd`, `torre.gd`, `fenda.gd`, `torneio.gd`, `treino.gd` | Modos de jogo |
+| `historia.gd`, `torre.gd`, `fenda.gd`, `torneio.gd`, `equipe.gd`, `treino.gd` | Modos de jogo |
 | `automacao.gd` | Capturas e testes pela linha de comando |
 | `telas/` | Menus |
 

@@ -12,4 +12,5 @@ enum {
 	TUTORIAL,
 	TORNEIO,
 	FENDA,       ## Fenda do Dia: tres lutas sorteadas pela data
+	EQUIPE,      ## equipes de tres contra tres, um round por luta
 }

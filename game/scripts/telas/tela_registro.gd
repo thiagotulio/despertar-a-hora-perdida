@@ -265,7 +265,9 @@ func _dossie() -> void:
 		m.lbl(palco, "???", 40, Vector2(514, 284), claro, HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
 		m.lbl(palco, "[ SISTEMA ]  Acesso negado. Termine a história com qualquer lutador para abrir esta ficha.", 26, Vector2(514, 350), MenuPecas.TEXTO, HORIZONTAL_ALIGNMENT_LEFT, 980)
 		return
-	m.lbl(palco, x.name, 38, Vector2(514, 280), claro, HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
+	var nome: Label = m.lbl(palco, x.name, 38, Vector2(514, 280), claro, HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
+	if m.historia.vistos.has(x.id):  # viu o final verdadeiro
+		m.lbl(palco, "• HORA PERDIDA", 18, Vector2(532 + nome.get_minimum_size().x, 298), OURO, HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
 	m.lbl(palco, x.title, 24, Vector2(1000, 282), Color.WHITE, HORIZONTAL_ALIGNMENT_RIGHT, 502)
 	m.lbl(palco, x.rank, 18, Vector2(1000, 312), MenuPecas.FRACO, HORIZONTAL_ALIGNMENT_RIGHT, 502, true)
 	MenuPecas.retangulo(palco, Rect2(514, 342, 988, 2), Color(cor, 0.45))

@@ -343,7 +343,7 @@ func _usou(dev: int) -> void:
 
 ## Dois jogadores escolhendo ou lutando agora.
 func dupla() -> bool:
-	return (m.game_mode == Modo.DOIS or m.torneio and m.torneio.n == 2) and m.mode in ["select", "stage", "fight", "results"]
+	return (m.game_mode == Modo.DOIS or m.torneio and m.torneio.n == 2 or m.equipe and m.equipe.n == 2) and m.mode in ["select", "stage", "fight", "results"]
 
 
 ## Controle do jogador p nas partidas de dois, ou TECLADO.

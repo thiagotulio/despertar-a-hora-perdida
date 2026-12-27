@@ -37,7 +37,7 @@ func abrir() -> void:
 		_lutador(palco, p)
 	_placar(palco)
 	for i in opts.size():
-		var b := MenuPecas.botao(palco, m, "Recomeçar a Torre" if i == 1 and m.game_mode == Modo.TORRE else "Recomeçar a fenda" if i == 1 and m.fenda else "Sair para a chave" if i == 4 and m.game_mode == Modo.TORNEIO else opts[i], Rect2(450, 386 + i * passo, 700, passo - 4), 30)
+		var b := MenuPecas.botao(palco, m, "Recomeçar a Torre" if i == 1 and m.game_mode == Modo.TORRE else "Recomeçar a fenda" if i == 1 and m.fenda else "Recomeçar o confronto" if i == 1 and m.equipe else "Sair para a chave" if i == 4 and m.game_mode == Modo.TORNEIO else opts[i], Rect2(450, 386 + i * passo, 700, passo - 4), 30)
 		b.apontou.connect(_vai.bind(i))
 		b.clicou.connect(func() -> void: clique = i)
 		b.escolhido = i == idx
@@ -95,6 +95,10 @@ func _placar(palco: Control) -> void:
 		cima = "Luta"
 		meio = "%d/%d" % [m.fenda.etapa + 1, Fenda.LUTAS]
 		baixo = "fenda do dia"
+	elif m.equipe:
+		cima = "Restam"
+		meio = "%d – %d" % [m.equipe.resta(0), m.equipe.resta(1)]
+		baixo = "equipe 3 x 3"
 	elif m.game_mode == Modo.TORNEIO:
 		baixo = Torneio.FASES[m.torneio.fase].to_lower()
 	elif m.game_mode == Modo.HISTORIA:
@@ -162,6 +166,8 @@ func _entra() -> void:
 			elif m.fenda:
 				m.sai_da_luta(false)
 				m.comeca_fenda()
+			elif m.equipe:
+				m.equipe.recomeca()
 			else:
 				m.reinicia_luta()
 		2:
@@ -170,5 +176,5 @@ func _entra() -> void:
 		3:
 			lembra = idx
 			m.go_help(m.go_pause)
-		4: perg = MenuPecas.pergunta(raiz, m, "SAIR DA LUTA?", "Esta luta não vale e você volta para a chave." if m.game_mode == Modo.TORNEIO else "Esta luta termina aqui e você volta para a seleção.", "Sair", "Não")
+		4: perg = MenuPecas.pergunta(raiz, m, "SAIR DA LUTA?", "Esta luta não vale e você volta para a chave." if m.game_mode == Modo.TORNEIO else "O confronto termina aqui e você volta para a escolha das equipes." if m.equipe else "Esta luta termina aqui e você volta para a seleção.", "Sair", "Não")
 		5: perg = MenuPecas.pergunta(raiz, m, "SAIR DA LUTA?", "Esta luta termina aqui e você volta para o menu principal.", "Sair", "Não")

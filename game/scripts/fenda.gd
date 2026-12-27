@@ -136,6 +136,11 @@ func limite() -> float:
 
 func arma(h: Fighter, r: Fighter) -> void:
 	r.max_hp *= VIDA[etapa]
+	arma_regra(h, r)
+
+
+## So o que a regra muda nos lutadores (a Historia tambem usa).
+func arma_regra(h: Fighter, r: Fighter) -> void:
 	for f: Fighter in [h, r]:
 		f.data = f.data.duplicate()
 		if vale("vento"):

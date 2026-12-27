@@ -35,6 +35,7 @@ var torre_rec := {}   # lutador -> andares vencidos
 var torneio: Torneio = null  # modo torneio; existe desde a selecao
 var torneio_rec := {}  # lutador -> titulos
 var fenda: Fenda = null  # modo Fenda do Dia
+var equipe: Equipe = null  # modo Equipe 3 contra 3; existe desde a entrada
 var fenda_rec := {}      # dia, pontos, seq, fechadas, ultimo, recorde (veja Fenda.le)
 var est := [{}, {}]   # numeros da luta, por lado
 var diff := 1
@@ -405,6 +406,7 @@ func go_title() -> void:
 
 func go_mode() -> void:
 	torneio = null
+	equipe = null
 	paused = false
 	play_music("menu")
 	abre(TelaMenu.new(), "mode")
@@ -422,6 +424,8 @@ func escolhe_modo(g: int) -> void:
 		go_stage()
 	elif g == Modo.TORNEIO:
 		abre(TelaTorneio.new(), "torneio")
+	elif g == Modo.EQUIPE:
+		abre(TelaEquipe.new(), "equipe")
 	else:
 		go_select()
 
@@ -476,6 +480,9 @@ func go_select() -> void:
 	clear_hud()
 	if stage_root == null:
 		load_stage(0)
+	if game_mode == Modo.EQUIPE:
+		abre(TelaEquipeMonta.new(), "select")
+		return
 	abre(TelaSelecao.new(), "select")
 
 
@@ -514,6 +521,7 @@ func _load_progress() -> void:
 	fenda_rec = Fenda.le(cf.get_value("jogo", "fenda", {}))
 	torneio_rec = Torneio.le(cf.get_value("jogo", "torneios", {}))
 	cor_pref = Torneio.le_numeros(cf.get_value("jogo", "cores", {}), Cores.TOTAL - 1)
+	historia.vistos = FinalVerdadeiro.le(cf.get_value("jogo", "verdadeiro", {}))
 
 
 func _save_progress() -> void:
@@ -528,6 +536,7 @@ func _save_progress() -> void:
 	cf.set_value("jogo", "fenda", fenda_rec)
 	cf.set_value("jogo", "torneios", torneio_rec)
 	cf.set_value("jogo", "cores", cor_pref)
+	cf.set_value("jogo", "verdadeiro", historia.vistos)
 	conq.grava(cf)
 	if not Arquivo.grava(cf, "user://%sprogresso.cfg" % perfil) and not avisou_save:
 		avisou_save = true  # uma vez por sessao
@@ -616,7 +625,7 @@ func _process(delta: float) -> void:
 			"ending":
 				if n.ok or n.back:
 					sfx("menu_ok")
-					go_title()
+					historia.sai_do_final()
 			"stage":
 				if n.dir != Vector2i.ZERO:
 					stage_idx = grid_move(stage_idx, Roster.STAGES.size(), n.dir.x, n.dir.y)
@@ -684,7 +693,7 @@ func comeca_fenda() -> void:
 
 ## Rounds para vencer a luta.
 func alvo() -> int:
-	return 1 if game_mode in [Modo.TORRE, Modo.FENDA] else 2
+	return 1 if game_mode in [Modo.TORRE, Modo.FENDA, Modo.EQUIPE] else 2
 
 
 # ================================================================== partida
@@ -696,6 +705,8 @@ func start_match() -> void:
 		torre = null
 	if game_mode != Modo.FENDA:
 		fenda = null
+	if game_mode != Modo.EQUIPE:
+		equipe = null
 	Engine.time_scale = base_speed
 	clear_menu()
 	clear_fighters()
@@ -712,6 +723,8 @@ func start_match() -> void:
 		b.controller = FighterAI.new(Roster.DIFFS[diff].level if game_mode in [Modo.CPU, Modo.HISTORIA] else torre.nivel() if game_mode == Modo.TORRE else fenda.nivel() if fenda else 0.7)
 	if game_mode == Modo.TORNEIO:
 		torneio.arma(a, b)
+	elif equipe:
+		equipe.arma(a, b)
 	if training():
 		dummy_mode = 0
 		b.dummy = true
@@ -720,6 +733,8 @@ func start_match() -> void:
 		train_hits = 0
 	if game_mode == Modo.HISTORIA and sel[1] == Roster.BOSS:
 		b.max_hp = 1250.0
+	if game_mode == Modo.HISTORIA:
+		historia.arma(a, b)
 	fighters = [a, b]
 	vozes.cala()
 	vozes.prepara([a.data.id, b.data.id])
@@ -752,6 +767,10 @@ func start_round() -> void:
 		torre.entra(fighters[0], fighters[1])
 	elif fenda:
 		fenda.entra()
+	elif equipe:
+		equipe.entra()
+	if game_mode == Modo.HISTORIA:
+		historia.entra()
 	limpa_golpes()
 	var opp_name: String = fighters[1].data.name
 	if game_mode == Modo.TORRE:
@@ -759,6 +778,8 @@ func start_round() -> void:
 		show_system("[ TORRE ]  Andar %d" % torre.andar, g + "Derrote %s." % opp_name, 2.2, Color(1.0, 0.45, 0.35) if g != "" else CYAN)
 	elif fenda:
 		show_system("[ FENDA ]  %s" % ("Guardião" if fenda.guardiao() else "Luta %d de %d" % [fenda.etapa + 1, Fenda.LUTAS]), "%s\nDerrote %s." % [fenda.nomes(), opp_name], 1.5, fenda.regra[4])
+	elif equipe:
+		equipe.aviso()
 	elif not game_mode in [Modo.DESAFIOS, Modo.TUTORIAL]:  # no desafio ja ha a janela do combo
 		show_system("[ MISSÃO ]  Round %d" % round_num, "Derrote %s." % opp_name if game_mode in [Modo.CPU, Modo.HISTORIA] else "Complete a sequência" if game_mode == Modo.DESAFIOS else "Treino livre" if game_mode == Modo.TREINO else "%s  vs  %s" % [fighters[0].data.name, opp_name])
 	sfx("system")
@@ -789,6 +810,8 @@ func despausa() -> void:
 
 func reinicia_luta() -> void:
 	paused = false
+	if game_mode == Modo.HISTORIA:
+		historia.caiu()
 	start_match()
 
 
@@ -850,8 +873,8 @@ func _physics_process(delta: float) -> void:
 		"intro":
 			if round_t > 0.25 and round_t - delta <= 0.25:
 				if not game_mode in [Modo.DESAFIOS, Modo.TUTORIAL]:  # nos desafios, taparia a sequencia de botoes
-					announce("ANDAR %d" % torre.andar if game_mode == Modo.TORRE else ("GUARDIÃO" if fenda.guardiao() else "LUTA %d" % (fenda.etapa + 1)) if fenda else "ROUND FINAL" if round_final() else "ROUND %d" % round_num, Color.WHITE, 322.0, 0.72)
-					if not game_mode in [Modo.TORRE, Modo.FENDA]:
+					announce("ANDAR %d" % torre.andar if game_mode == Modo.TORRE else ("GUARDIÃO" if fenda.guardiao() else "LUTA %d" % (fenda.etapa + 1)) if fenda else equipe.titulo() if equipe else "ROUND FINAL" if round_final() else "ROUND %d" % round_num, Color.WHITE, 322.0, 0.72)
+					if not game_mode in [Modo.TORRE, Modo.FENDA, Modo.EQUIPE]:
 						sfx("voz_final" if round_final() else "voz_round%d" % round_num, 3.0, 0.0)
 				sfx("gong", -6.0, 0.0)
 			if round_t > 1.7 and round_t - delta <= 1.7:
@@ -867,6 +890,8 @@ func _physics_process(delta: float) -> void:
 				timer -= delta
 			if fenda:
 				fenda.tick(delta)
+			if game_mode == Modo.HISTORIA:
+				historia.tick(delta)
 			for i in 2:
 				var f: Fighter = fighters[i]
 				if f.dummy:
@@ -988,6 +1013,9 @@ func _after_ko() -> void:
 		sfx("system")
 		vozes.fala([[match_winner.data.id, "vence"]])
 		return
+	if equipe:
+		equipe.empatou()
+		return
 	round_num += 1
 	start_round()
 
@@ -1009,6 +1037,9 @@ func _back_to_select() -> void:
 
 func go_results() -> void:
 	if pagina.mostra():  # volta por aqui quando a pagina fecha
+		return
+	if equipe:
+		equipe.terminou()
 		return
 	play_music("vitoria")
 	conq.fim_luta()
@@ -1093,6 +1124,10 @@ func build_hud() -> void:
 	if fenda:
 		MenuPecas.retangulo(hud, Rect2(620, 129, 360, 32), Color(MenuPecas.TINTA, 0.8))
 		lbl(hud, fenda.nomes(), 20, Vector2(600, 131), fenda.regra[4].lerp(Color.WHITE, 0.5), HORIZONTAL_ALIGNMENT_CENTER, 400, true)
+	if equipe:
+		hud.add_child(HudEquipe.new(equipe))
+	if game_mode == Modo.HISTORIA:
+		historia.placar_hud()
 	if game_mode == Modo.TREINO:
 		treino = Treino.new()
 		hud.add_child(treino)

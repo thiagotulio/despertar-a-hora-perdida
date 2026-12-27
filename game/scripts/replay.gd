@@ -50,7 +50,7 @@ func _notification(o: int) -> void:
 func vale() -> bool:
 	if not m.aj.v("replay") or m.fighters.size() < 2:
 		return false
-	if not (m.game_mode in [Modo.CPU, Modo.DOIS, Modo.CPU_CPU, Modo.HISTORIA, Modo.TORNEIO] or m.game_mode == Modo.TORRE and m.torre and m.torre.guardiao() or m.fenda and m.fenda.guardiao()):
+	if not (m.game_mode in [Modo.CPU, Modo.DOIS, Modo.CPU_CPU, Modo.HISTORIA, Modo.TORNEIO] or m.game_mode == Modo.TORRE and m.torre and m.torre.guardiao() or m.fenda and m.fenda.guardiao() or m.equipe and m.equipe.decide()):
 		return false
 	return pedido or m.auto_mode == "" and m.is_physics_processing()  # sem fisica propria: testes passo a passo
 

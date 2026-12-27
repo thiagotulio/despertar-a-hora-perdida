@@ -37,9 +37,9 @@ func _init(jogo: Jogo) -> void:
 	sorte.randomize()
 
 
-## Esta luta pode ter pagina? Fora: treino, desafios, tutorial, torre e os modos automaticos de teste.
+## Esta luta pode ter pagina? No modo equipe, so a que fecha o confronto. Fora: treino, desafios, tutorial, torre e os modos automaticos de teste.
 func vale() -> bool:
-	return m.auto_mode == "" and m.fighters.size() == 2 and m.game_mode in MODOS and m.is_physics_processing()
+	return m.auto_mode == "" and m.fighters.size() == 2 and (m.game_mode in MODOS or m.equipe and m.equipe.decide()) and m.is_physics_processing()
 
 
 func foto(vaga: String) -> Texture2D:

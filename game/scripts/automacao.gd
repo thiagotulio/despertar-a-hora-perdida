@@ -16,7 +16,7 @@ var am_mode := ""
 var am_shot := false
 
 
-const MODOS := ["--autofight", "--posetest", "--menus", "--showcase", "--historia", "--torre", "--fenda", "--torneio", "--treino", "--filme", "--video", "--desafios", "--alinhar"]
+const MODOS := ["--autofight", "--posetest", "--menus", "--showcase", "--historia", "--torre", "--fenda", "--equipe", "--torneio", "--treino", "--filme", "--video", "--desafios", "--alinhar"]
 
 
 func _init(jogo: Jogo) -> void:
@@ -89,7 +89,7 @@ func comeca(args: PackedStringArray) -> void:
 			m.sel = [indice(args, "--sel", randi() % n, n), indice(args, "--sel", randi() % n, n, 2)]
 			m.stage_idx = indice(args, "--stage", randi() % Roster.STAGES.size(), Roster.STAGES.size())
 			m.start_match()
-		"--historia", "--torre", "--fenda", "--torneio", "--treino", "--filme", "--desafios", "--alinhar": _auto_start(args)
+		"--historia", "--torre", "--fenda", "--equipe", "--torneio", "--treino", "--filme", "--desafios", "--alinhar": _auto_start(args)
 		_: m.go_title()
 	if "--roteiro" in args:
 		var rt := Roteiro.new()
@@ -182,7 +182,7 @@ func _auto_step(delta: float) -> void:
 			auto_idx = 2
 			m.get_tree().quit()
 		return
-	if m.auto_mode in ["--historia", "--torneio", "--treino", "--desafios", "--torre", "--fenda"]:
+	if m.auto_mode in ["--historia", "--torneio", "--treino", "--desafios", "--torre", "--fenda", "--equipe"]:
 		_auto_modes(delta)
 		return
 	if m.auto_mode == "--video":
@@ -286,6 +286,14 @@ func _auto_start(args: PackedStringArray) -> void:
 		"--fenda":  # oito fendas, uma data para cada
 			m.sel = [hero, 0]
 			m.comeca_fenda()
+		"--equipe":  # um confronto inteiro: --sel e os dois seguintes contra tres sorteados
+			m.game_mode = Modo.EQUIPE
+			m.equipe = Equipe.new(m)
+			m.equipe.times[0] = [hero, (hero + 1) % n, (hero + 2) % n]
+			m.equipe.roupas[0] = [0, 0, 0]
+			m.equipe.sorteia()
+			m.stage_idx = Roster.HOME[hero]
+			m.equipe.recomeca()
 		"--treino":
 			m.game_mode = Modo.TREINO
 			m.sel = [hero, 1]
@@ -388,7 +396,11 @@ func _auto_modes(delta: float) -> void:
 			if am_t > 1.8 * m.base_speed:
 				m.start_match()
 		"results":
-			if m.auto_mode == "--torneio":
+			if m.equipe:
+				var e: Equipe = m.equipe
+				print("EQUIPE %s x %s -> venceu %d, restaram %d, lutas=%d empates=%d derrubou=%s" % [e.nomes(0), e.nomes(1), e.vencedor + 1, e.resta(e.vencedor), e.lutas, e.empates, e.derrubou])
+				m.get_tree().quit()
+			elif m.auto_mode == "--torneio":
 				print("LUTA %s x %s -> %s (%d-%d)" % [m.fighters[0].data.id, m.fighters[1].data.id, m.match_winner.data.id, m.fighters[0].rounds_won, m.fighters[1].rounds_won])
 				print("REGRAS perdidas=%d agarroes=%d rupturas=%d subidas=%d paredes=%d contras=%d despertares=%d" % [m.perfects, m.throws, m.bursts, m.chases, m.walls, m.contras, m.despertares])
 				m.contras = 0
@@ -410,7 +422,13 @@ func _auto_modes(delta: float) -> void:
 		"ending":
 			if am_t > 1.5 * m.base_speed and not am_shot:
 				am_shot = true
-				_save_shot("final_%d.png" % m.sel[0])
+				_save_shot("final_%d%s.png" % [m.sel[0], "_verdadeiro" if m.historia.vistos.has(Roster.LIST[m.sel[0]].id) else ""])
 			if am_t > 2.2 * m.base_speed:
+				if m.historia.falta:
+					print("FINAL VERDADEIRO ", Roster.LIST[m.sel[0]].id)
+					m.historia.sai_do_final()
+					am_t = 0.0
+					am_shot = false
+					return
 				print("HISTORIA COMPLETA ", Roster.LIST[m.sel[0]].id)
 				m.get_tree().quit()

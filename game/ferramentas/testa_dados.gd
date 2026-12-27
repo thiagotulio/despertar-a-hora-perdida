@@ -10,6 +10,7 @@ func _initialize() -> void:
 	root.add_child(m)
 	await process_frame
 	saves()
+	final_verdadeiro()
 	arquivo()
 	opcoes()
 	await memoria()
@@ -99,3 +100,41 @@ func memoria() -> void:
 				var q := b.get_pixel(x, y)
 				ok = ok and is_equal_approx(p.a, q.a) and (p.a == 0.0 or p.is_equal_approx(q))
 		confere("rosto de %s igual ao atlas" % d.id, ok, "" if ok else "rode ferramentas/gera_rostos.gd")
+
+
+## Textos do final verdadeiro e o que o save pode trazer no lugar da lista de quem ja viu.
+func final_verdadeiro() -> void:
+	var ruim := ""
+	var vistas := {}
+	for d in Roster.LIST:
+		var t: Array = FinalVerdadeiro.TEXTOS.get(d.id, [])
+		if t.size() != 3 or not Historia.REGRA.has(d.id):
+			ruim += " %s incompleto" % d.id
+			continue
+		for i in 3:
+			if t[i] == "" or t[i].length() > [110, 110, 260][i] or vistas.has(t[i]) or "—" in t[i] or "–" in t[i]:
+				ruim += " %s[%d] %d" % [d.id, i, t[i].length()]
+			vistas[t[i]] = true
+	confere("final verdadeiro: 16 lutadores, textos completos e no tamanho", ruim == "" and FinalVerdadeiro.TEXTOS.size() == 16, ruim)
+	var antes := m.perfil
+	m.perfil = "dados_"
+	var bons := true
+	for lixo in [null, 7, "texto", ["seo"], {"seo": 1, "nao_existe": true, 3: true, "do": "sim", "park": false}]:
+		var cf := ConfigFile.new()
+		cf.set_value("jogo", "verdadeiro", lixo)
+		cf.save("user://dados_progresso.cfg")
+		m._load_progress()
+		bons = bons and m.historia.vistos.is_empty()
+	confere("lista estragada de finais vistos vira vazia", bons)
+	m.historia.vistos = {"seo": true, "sori": true}
+	m._save_progress()
+	m.historia.vistos = {}
+	m._load_progress()
+	confere("quem viu o final verdadeiro fica no progresso", m.historia.vistos == {"seo": true, "sori": true}, str(m.historia.vistos))
+	DirAccess.remove_absolute("user://dados_progresso.cfg")
+	var velho := ConfigFile.new()
+	velho.set_value("jogo", "sineira", true)
+	velho.save("user://dados_progresso.cfg")
+	m._load_progress()
+	confere("save antigo abre sem a lista", m.boss_unlocked and m.historia.vistos.is_empty())
+	m.perfil = antes

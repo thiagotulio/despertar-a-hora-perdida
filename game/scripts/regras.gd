@@ -44,6 +44,8 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 		dmg *= Roster.DIFFS[m.diff].dmg if att.pid == 1 else 1.0
 	if m.game_mode == Modo.TORNEIO:
 		dmg *= m.torneio.dano(att)
+	elif m.equipe:
+		dmg *= m.equipe.dano(att)
 	var kb: float = mv.get("last_kb", mv.kb) if last else mv.kb
 	var launch: float = mv.get("last_launch", mv.launch) if last else mv.launch
 	var hit_y := def.position.y + 1.2

@@ -107,12 +107,12 @@ func _notification(q: int) -> void:
 
 ## Luta que entra no registro: gente no comando do lado 1, sem treino e sem modo automatico.
 func vale() -> bool:
-	return m.auto_mode == "" and m.game_mode in [Modo.CPU, Modo.DOIS, Modo.HISTORIA, Modo.TORRE, Modo.TORNEIO, Modo.FENDA] and m.fighters.size() == 2 and m.fighters[0].controller == null
+	return m.auto_mode == "" and m.game_mode in [Modo.CPU, Modo.DOIS, Modo.HISTORIA, Modo.TORRE, Modo.TORNEIO, Modo.FENDA, Modo.EQUIPE] and m.fighters.size() == 2 and m.fighters[0].controller == null
 
 
-## Gente dos dois lados: o modo de dois jogadores, ou os dois na final do torneio.
+## Gente dos dois lados: o modo de dois jogadores, os dois na final do torneio, ou duas equipes.
 func sofa() -> bool:
-	return m.game_mode == Modo.DOIS or m.game_mode == Modo.TORNEIO and m.fighters[1].controller == null
+	return m.game_mode == Modo.DOIS or m.game_mode in [Modo.TORNEIO, Modo.EQUIPE] and m.fighters[1].controller == null
 
 
 func _process(delta: float) -> void:
@@ -174,7 +174,7 @@ func fim_luta() -> void:
 		d.seq_max = maxi(d.seq_max, d.seq)
 		if m.game_mode == Modo.TORRE:
 			d.torre = maxi(d.torre, m.torre.andar)
-		elif m.diff >= 2 and m.game_mode != Modo.FENDA:
+		elif m.diff >= 2 and not m.game_mode in [Modo.FENDA, Modo.EQUIPE]:
 			d.marcas["dificil"] = true
 		if b.rounds_won > 0:
 			d.marcas["virada"] = true
