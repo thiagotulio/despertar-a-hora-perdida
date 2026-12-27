@@ -225,3 +225,4 @@ func _guarda() -> void:
 		c.fechadas = c.get("fechadas", 0) + 1
 		c.ultimo = dia
 	m._save_progress()
+	m.conq.avalia()

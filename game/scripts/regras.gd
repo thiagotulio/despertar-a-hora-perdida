@@ -3,6 +3,7 @@ extends RefCounted
 ## Regras da luta: dano, defesa, contra-golpe, agarrao, parede, Ruptura e Despertar.
 
 const DESGASTE := 0.25   # quanto da forca do golpe vira desgaste na defesa
+const COMBO_MAX := 24     # golpes seguidos: este derruba, e ate cair ninguem mais acerta (a suprema escapa do limite)
 const TONTO := 0.95      # segundos aberto depois que a defesa quebra
 
 var m: Jogo
@@ -93,6 +94,8 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 		dmg = m.torre.ajusta(att, def, dmg, mv.get("cost", 0.0) > 0.0)
 	if m.fenda:
 		dmg = m.fenda.ajusta(att, def, dmg)
+	elif m.contrato:
+		dmg = m.contrato.ajusta(att, def, dmg, mv)
 	var e: Dictionary = m.est[att.pid]
 	e.neste = dmg if def.combo_taken == 0 else e.neste + dmg
 	e.dano += minf(dmg, def.hp)
@@ -160,6 +163,11 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 		def.vel.x = dir * kb
 		if mv.get("pull", false):  # traz o rival ate a frente de quem puxou
 			def.vel.x = -dir * minf(11.0, sqrt(22.0 * maxf(0.0, absf(def.position.x - att.position.x) - 1.2)))
+	if def.combo_taken >= COMBO_MAX and def.hp > 0.0 and mv.get("cost", 0.0) < 100.0:
+		def.set_state(Estado.LAUNCHED)
+		def.vel = Vector3(dir * 3.0, 4.0, 0)
+		def.wall_ok = false
+		def.invuln = 1.2
 	var big: bool = mv.get("hitstop", 0.06) >= 0.1 or last and mv.get("hits", 1) > 1
 	m.hitstop = mv.get("hitstop", 0.06)
 	if contra:
@@ -180,7 +188,7 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 func _desgasta(def: Fighter, forca: float) -> bool:
 	if m.game_mode in [Modo.DESAFIOS, Modo.TUTORIAL]:
 		return false
-	def.guarda += forca * DESGASTE * (m.fenda.desgaste() if m.fenda else 1.0)
+	def.guarda += forca * DESGASTE * (m.fenda.desgaste() if m.fenda else m.contrato.desgaste() if m.contrato else 1.0)
 	def.guarda_t = 1.1
 	return def.guarda >= Fighter.GUARDA_MAX
 
@@ -188,6 +196,7 @@ func _desgasta(def: Fighter, forca: float) -> bool:
 ## Defesa quebrada: quem so se tranca fica aberto por quase um segundo.
 func _quebra_defesa(att: Fighter, def: Fighter, at: Vector3, dir: int) -> void:
 	m.quebras += 1
+	m.conq.conta("quebras", att)
 	def.guarda = 0.0
 	def.guard_t = 9.0
 	def.stun = TONTO
@@ -270,6 +279,7 @@ func throw_escape(att: Fighter, def: Fighter) -> void:
 ## Pulo que persegue o rival lancado pelo golpe forte: abre o combo no ar.
 func chase(f: Fighter) -> void:
 	m.chases += 1
+	m.conq.conta("pulos", f)
 	f.set_state(Estado.JUMP)
 	f.air_attack_used = false
 	f.vel = Vector3(f.facing * 3.0, 11.0, 0)

@@ -170,6 +170,8 @@ func _acerta(ultimo: bool) -> String:
 	var res: String = game.apply_hit(dono, opp, mv, ultimo, d if d != 0 else facing)
 	if opp.hp <= 0.0:
 		dono.invuln = maxf(dono.invuln, 0.1)  # neste mesmo passo nada mais derruba o dono
+		if pid == 0 and game.conq.vale():
+			game.conq.marca("assist")
 	return res
 
 

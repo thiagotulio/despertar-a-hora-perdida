@@ -10,8 +10,21 @@ float cor_faixa(float x, float de, float ate) {
 	return (de <= 0.0 ? 1.0 : smoothstep(de - SUAVE, de + SUAVE, x)) * (ate >= 1.0 ? 1.0 : 1.0 - smoothstep(ate - SUAVE, ate + SUAVE, x));
 }
 
+// Quinta cor (cor_n = -1): o corpo todo em tons escuros e frios, claros em azul de gelo e enfeites vivos em ciano.
+vec3 reflexo(vec3 c) {
+	float l = dot(c, vec3(0.3, 0.59, 0.11));
+	vec3 g = mix(vec3(0.03, 0.03, 0.09), vec3(0.13, 0.15, 0.36), smoothstep(0.0, 0.35, l));
+	g = mix(g, vec3(0.27, 0.43, 0.70), smoothstep(0.35, 0.68, l));
+	g = mix(g, vec3(0.80, 0.96, 1.0), smoothstep(0.68, 0.97, l));
+	float v = max(c.r, max(c.g, c.b));
+	float s = (v - min(c.r, min(c.g, c.b))) / max(v, 0.0001);
+	g = mix(g, vec3(0.25, 0.92, 1.0), smoothstep(0.62, 0.85, s) * smoothstep(0.55, 0.9, v) * 0.6);
+	return mix(g, c, 0.1);
+}
+
 vec3 veste(vec3 c) {
 	if (cor_n == 0) { return c; }
+	if (cor_n < 0) { return reflexo(c); }
 	float v = max(c.r, max(c.g, c.b));
 	float d = v - min(c.r, min(c.g, c.b));
 	float s = d / max(v, 0.0001);

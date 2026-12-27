@@ -129,7 +129,8 @@ func _lado(p: int) -> void:
 
 
 func _amostras(no: Control, p: int, id: String, o: Vector2) -> void:
-	for k in Cores.TOTAL:
+	var total := Cores.total(m, id)
+	for k in total:
 		var q := Rect2(o + Vector2(k * 26 + 3, 0), Vector2(20, 20))
 		MenuPecas.retangulo(no, q.grow(3), Color.WHITE if k == m.cor[p] else Color(0, 0, 0, 0.7))
 		var c := MenuPecas.retangulo(no, q, Cores.amostra(id, k))
@@ -137,7 +138,7 @@ func _amostras(no: Control, p: int, id: String, o: Vector2) -> void:
 		c.gui_input.connect(func(ev: InputEvent) -> void:
 			if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
 				veste = [p, k])
-	m.lbl(no, Cores.nome(id, m.cor[p]), 18, o + Vector2(Cores.TOTAL * 26 + 8, -3), MenuPecas.TEXTO)
+	m.lbl(no, Cores.nome(id, m.cor[p]), 18, o + Vector2(total * 26 + 8, -3), MenuPecas.TEXTO)
 
 
 func _anda(i: int, d: Vector2i) -> int:
@@ -160,7 +161,7 @@ func _vai(p: int, i: int) -> void:
 func _veste(p: int, passo: int) -> void:
 	if cheia(p):
 		return
-	m.cor[p] = posmod(m.cor[p] + passo, Cores.TOTAL)
+	m.cor[p] = posmod(m.cor[p] + passo, Cores.total(m, Roster.LIST[cur[p]].id))
 	if p == 0:
 		m.cor_pref[Roster.LIST[cur[0]].id] = m.cor[0]
 	m.sfx("menu_move", -6.0)

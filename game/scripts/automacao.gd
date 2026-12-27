@@ -16,7 +16,7 @@ var am_mode := ""
 var am_shot := false
 
 
-const MODOS := ["--autofight", "--posetest", "--menus", "--showcase", "--historia", "--torre", "--fenda", "--equipe", "--torneio", "--treino", "--filme", "--video", "--desafios", "--alinhar"]
+const MODOS := ["--autofight", "--posetest", "--menus", "--showcase", "--historia", "--torre", "--fenda", "--equipe", "--torneio", "--treino", "--filme", "--video", "--desafios", "--contratos", "--alinhar"]
 
 
 func _init(jogo: Jogo) -> void:
@@ -89,7 +89,7 @@ func comeca(args: PackedStringArray) -> void:
 			m.sel = [indice(args, "--sel", randi() % n, n), indice(args, "--sel", randi() % n, n, 2)]
 			m.stage_idx = indice(args, "--stage", randi() % Roster.STAGES.size(), Roster.STAGES.size())
 			m.start_match()
-		"--historia", "--torre", "--fenda", "--equipe", "--torneio", "--treino", "--filme", "--desafios", "--alinhar": _auto_start(args)
+		"--historia", "--torre", "--fenda", "--equipe", "--torneio", "--treino", "--filme", "--desafios", "--contratos", "--alinhar": _auto_start(args)
 		_: m.go_title()
 	if "--roteiro" in args:
 		var rt := Roteiro.new()
@@ -182,7 +182,7 @@ func _auto_step(delta: float) -> void:
 			auto_idx = 2
 			m.get_tree().quit()
 		return
-	if m.auto_mode in ["--historia", "--torneio", "--treino", "--desafios", "--torre", "--fenda", "--equipe"]:
+	if m.auto_mode in ["--historia", "--torneio", "--treino", "--desafios", "--torre", "--fenda", "--equipe", "--contratos"]:
 		_auto_modes(delta)
 		return
 	if m.auto_mode == "--video":
@@ -294,6 +294,12 @@ func _auto_start(args: PackedStringArray) -> void:
 			m.equipe.sorteia()
 			m.stage_idx = Roster.HOME[hero]
 			m.equipe.recomeca()
+		"--contratos":  # os 24, com a CPU no lugar do jogador; --parte k n divide
+			m.contrato = Contratos.new(m)
+			for i in ContratosLista.LISTA.size():
+				if i % part.y == part.x:
+					tour.append(i)
+			_contrato()
 		"--treino":
 			m.game_mode = Modo.TREINO
 			m.sel = [hero, 1]
@@ -326,6 +332,18 @@ func _auto_start(args: PackedStringArray) -> void:
 					k += 1
 			m.sel = tour[0]
 			m.start_match()
+
+
+func _contrato() -> void:
+	if tour.is_empty():
+		m.get_tree().quit()
+		return
+	var i: int = tour.pop_front()
+	m.contrato.idx = i
+	m.contrato.c = ContratosLista.LISTA[i]
+	var c: Dictionary = m.contrato.c
+	m.sel[0] = Contratos.lutador(c.h if c.h != "" else c.cpu)
+	m.contrato.lutar()
 
 
 func _auto_modes(delta: float) -> void:
@@ -396,7 +414,12 @@ func _auto_modes(delta: float) -> void:
 			if am_t > 1.8 * m.base_speed:
 				m.start_match()
 		"results":
-			if m.equipe:
+			if m.contrato:
+				var k: Contratos = m.contrato
+				var l: Array = (k.c.base + [k.c.extra, k.c.dificil]).map(func(q: Array) -> String: return "%s=%d(%s%d)" % [q[0], k.medida(q[0]), q[1], q[2]])
+				print("CONTRATO %s %s %s x %s: %s estrelas=%d vida=%d tempo=%d combo=%d  %s" % [k.c.id, k.c.nome, m.fighters[0].data.id, "+".join(k.c.r), "cumpriu" if k.ganhou > 0 else "FALHOU", k.ganhou, k.medida("vida"), k.medida("tempo"), k.medida("combo"), " ".join(l)])
+				_contrato()
+			elif m.equipe:
 				var e: Equipe = m.equipe
 				print("EQUIPE %s x %s -> venceu %d, restaram %d, lutas=%d empates=%d derrubou=%s ajudas=%s" % [e.nomes(0), e.nomes(1), e.vencedor + 1, e.resta(e.vencedor), e.lutas, e.empates, e.derrubou, e.ajudas])
 				m.get_tree().quit()

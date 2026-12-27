@@ -82,7 +82,37 @@ func passa(n := 1) -> void:
 		m._physics_process(DT)
 
 
+## Emenda fraco, fraco, forte sem pular, no chao e em quem ja voa, enquanto der.
+class Teima extends Comando:
+	func get_input(f, _g, _dt) -> Dictionary:
+		if f.state == Estado.ATTACK and not f.move_connected:
+			return {}
+		return {"heavy": true} if f.state == Estado.ATTACK and f.move_name == "light2" else {"light": true, "x": float(f.facing)}
+
+
 # ------------------------------------------------------------ provas
+
+func t_combo_tem_fim() -> void:
+	var ruim := ""
+	var maior := 0
+	for id in Roster.LIST.size():
+		for canto in [false, true]:
+			var l := luta(id, 15, 0.9)
+			if canto:
+				l[0].position.x = 8.0
+				l[1].position.x = 8.9
+			l[0].controller = Teima.new()
+			var solto := 0  # passos em que o rival pode agir, depois do primeiro golpe
+			for q in 60 * 14:
+				l[1].hp = l[1].max_hp
+				passa()
+				solto += int(m.est[0].combo > 0 and l[1].state in [Estado.DOWN, Estado.GETUP, Estado.IDLE])
+			maior = maxi(maior, m.est[0].combo)
+			if m.est[0].combo > Regras.COMBO_MAX or solto == 0:
+				ruim += " %s%s:%d" % [l[0].data.id, " canto" if canto else "", m.est[0].combo]
+	confere("nenhum combo sem mana passa do limite", ruim == "", "maior %d%s" % [maior, ruim])
+
+
 
 func t_troca() -> void:
 	for id in [0, 3, 4, 10]:

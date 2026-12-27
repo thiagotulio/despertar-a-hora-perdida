@@ -50,7 +50,7 @@ void fragment() {
 	// rastros e laminas: claros e da cor do lutador
 	float same = dot(normalize(c + 0.001), normalize(glow_color + 0.001));
 	float glow = smoothstep(0.93, 0.985, same) * smoothstep(0.72, 0.9, hi) * smoothstep(0.35, 0.6, hi - lo);
-	if (cor_n > 0) {  // cor alternativa: a conta e em sRGB
+	if (cor_n != 0) {  // cor alternativa: a conta e em sRGB
 		vec3 g = mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 		g = veste(g);
 		g = mix(g / 12.92, pow((g + 0.055) / 1.055, vec3(2.4)), step(0.04045, g));
@@ -60,6 +60,10 @@ void fragment() {
 	float ground = mix(0.72, 1.0, smoothstep(0.0, 0.45, 1.0 - uv.y));
 	vec3 lit = c * tint * ground + rim_color * rim * rim_amount * (0.35 + c);
 	lit = mix(lit, c * 1.35, glow);
+	if (cor_n < 0) {  // reflexo: fio de luz fria em toda a volta, para nao sumir no escuro
+		float borda = 1.0 - min(min(alpha_at(px + vec2(2.0, 0.0)), alpha_at(px - vec2(2.0, 0.0))), min(alpha_at(px + vec2(0.0, 2.0)), alpha_at(px - vec2(0.0, 2.0))));
+		lit = mix(lit, vec3(0.30, 0.72, 1.0), borda * 0.75);
+	}
 	lit += glow_color * aura * (open_side + up) * 0.28;
 	lit = mix(lit, vec3(1.05), flash * (1.0 - nanquim));
 	lit = mix(lit, glow_color * (0.25 + hi * 1.1 + (open_side + up) * 0.9), ghost);

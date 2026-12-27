@@ -11,6 +11,7 @@ func _initialize() -> void:
 	await process_frame
 	saves()
 	final_verdadeiro()
+	conquistas_novas()
 	arquivo()
 	opcoes()
 	await memoria()
@@ -100,6 +101,78 @@ func memoria() -> void:
 				var q := b.get_pixel(x, y)
 				ok = ok and is_equal_approx(p.a, q.a) and (p.a == 0.0 or p.is_equal_approx(q))
 		confere("rosto de %s igual ao atlas" % d.id, ok, "" if ok else "rode ferramentas/gera_rostos.gd")
+
+
+## Conquistas da Fenda, da Equipe, da guarda e do final verdadeiro, e a roupa Reflexo.
+func conquistas_novas() -> void:
+	var q := m.conq
+	var antes := m.perfil
+	m.perfil = "dados_"
+	var velho := ConfigFile.new()  # registro de antes: sem os campos novos
+	velho.set_value("registro", "vitorias", 3)
+	velho.set_value("registro", "marcas", {})
+	velho.save("user://dados_progresso.cfg")
+	q.carrega()
+	confere("registro antigo abre com os campos novos zerados", q.d.quebras == 0 and q.d.equipes == 0 and q.d.vitorias == 3)
+	var ruim := ConfigFile.new()
+	ruim.set_value("registro", "quebras", "muitas")
+	ruim.set_value("registro", "equipes", [1])
+	ruim.set_value("jogo", "fenda", {"fechadas": "x", "recorde": [2], "seq": {}, "ultimo": 7})
+	ruim.set_value("jogo", "cores", {"seo": 99, "do": -3, "park": "x"})
+	ruim.save("user://dados_progresso.cfg")
+	q.carrega()
+	m._load_progress()
+	q.fila.clear()
+	var n := q.avalia()
+	confere("registro estragado vira zero e nao da conquista nova", q.d.quebras == 0 and q.d.equipes == 0 and n == 0, str(q.d.feitas.keys()))
+	var novas := {"fenda1": ["fenda", "fechadas", 1], "fenda_s": ["fenda", "recorde", 6800], "fenda7": ["fenda", "seq", 7], "quebra10": ["d", "quebras", 10],
+		"equipe1": ["d", "equipes", 1], "solo3": ["marca", "solo", 1], "assist": ["marca", "assist", 1], "verdade1": ["vistos", "", 1], "verdade16": ["vistos", "", 16]}
+	var erro := ""
+	for id in novas:
+		var x: Array = novas[id]
+		q.d = Conquistas.PADRAO.duplicate(true)
+		for passo in [x[2] - 1, x[2]]:
+			m.fenda_rec = {"ultimo": Fenda.hoje()}
+			m.historia.vistos = {}
+			match x[0]:
+				"fenda": m.fenda_rec[x[1]] = passo
+				"d": q.d[x[1]] = passo
+				"marca":
+					if passo > 0:
+						q.d.marcas[x[1]] = true
+				"vistos":
+					for i in passo:
+						m.historia.vistos[Roster.LIST[i].id] = true
+			q.avalia()
+			if q.d.feitas.has(id) != (passo == x[2]):
+				erro += " %s em %d" % [id, passo]
+		q.fila.clear()
+		if q.avalia() != 0 or not q.fila.is_empty():
+			erro += " %s repetiu" % id
+	confere("cada conquista nova dispara na meta, e uma vez so", erro == "", erro)
+	m.historia.vistos = {}
+	var presa := ""
+	m.sel = [0, 0]
+	m.cor_pref = {"seo": Cores.REFLEXO}
+	if m.cor_de(0) != 0 or Cores.total(m, "seo") != 4:
+		presa = "liberada sem ver"
+	m.historia.vistos = {"seo": true}
+	if m.cor_de(0) != Cores.REFLEXO or Cores.total(m, "seo") != 5 or Cores.total(m, "do") != 4 or m.cor_de(1) != 0:
+		presa += " nao liberou so ele"
+	confere("roupa Reflexo: so para quem viu o final verdadeiro", presa == "", presa)
+	var feio := ""
+	for d in Roster.LIST:
+		var r := Cores.regras(d.id, Cores.REFLEXO)
+		var p := Cores.pinta(Color(0.9, 0.2, 0.1, 0.5), r)
+		if r.n != -1 or p.b <= p.r or p.a != 0.5 or Cores.nome(d.id, Cores.REFLEXO) != "Reflexo":
+			feio += " " + d.id
+	confere("roupa Reflexo: fria e com nome nos 16", feio == "", feio)
+	q.d = Conquistas.PADRAO.duplicate(true)
+	q.fila.clear()
+	m.historia.vistos = {}
+	m.fenda_rec = {}
+	m.cor_pref = {}
+	m.perfil = antes
 
 
 ## Textos do final verdadeiro e o que o save pode trazer no lugar da lista de quem ja viu.

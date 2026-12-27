@@ -70,6 +70,10 @@ func entra() -> void:
 		regra.entra()
 
 
+func limite() -> float:
+	return regra.limite() if regra else m.ROUND_TIME
+
+
 func tick(dt: float) -> void:
 	if regra:
 		regra.tick(dt)
@@ -194,9 +198,14 @@ func go_verdadeiro() -> void:
 	m.vozes.cala()
 	m.clear_menu()
 	var d: Dictionary = Roster.LIST[m.sel[0]]
+	var novo: bool = not vistos.has(d.id)
 	vistos[d.id] = true
 	m._save_progress()
+	m.conq.avalia()
 	var cor: Color = d.color.lerp(Color.WHITE, 0.4)
 	m.lbl(m.menu_ui, "FIM VERDADEIRO", 80, Vector2(0, 40), cor, HORIZONTAL_ALIGNMENT_CENTER, 1600, true)
 	m.sys_window(m.menu_ui, "[ SISTEMA ] A hora perdida", FinalVerdadeiro.TEXTOS[d.id][2], Vector2(400, 600), 800, d.color)
+	if novo:
+		MenuPecas.retangulo(m.menu_ui, Rect2(520, 142, 560, 36), Color(MenuPecas.TINTA, 0.8))
+		m.lbl(m.menu_ui, "Roupa Reflexo liberada para %s." % d.name, 22, Vector2(0, 144), Color(0.66, 0.88, 1.0), HORIZONTAL_ALIGNMENT_CENTER, 1600, true)
 	m.ctl.dicas(m.menu_ui, [["ok", "volta ao título"]], 856)

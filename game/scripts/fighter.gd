@@ -399,6 +399,7 @@ func _livre(dt: float, ix: float) -> void:
 		vel.y = JUMP_V
 		vel.x = ix * veloz() * 0.85
 		set_state(Estado.JUMP)
+		game.conq.conta("pulos", self)
 		game.sfx("jump", -10.0, 0.2)
 	elif inp.get("block", false):
 		set_state(Estado.BLOCK)

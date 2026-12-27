@@ -3,6 +3,8 @@ class_name Cores
 ## Quem pinta e shaders/cores.gdshaderinc; pinta() aqui faz a mesma conta para os retratos pequenos.
 
 const TOTAL := 4
+## Quinta cor, "Reflexo": so para quem viu o final verdadeiro do lutador. Nao tem faixas: o corpo inteiro vira reflexo (n = -1).
+const REFLEXO := TOTAL
 const SUAVE := 0.035   # beirada macia das faixas, para nao serrilhar
 
 ## Faixas do desenho original que mudam: [tom de, tom ate (graus, pode dar a volta), saturacao de, ate, brilho de, ate].
@@ -46,7 +48,14 @@ const LISTA := {
 }
 
 
+## Quantas cores o jogador pode escolher neste lutador.
+static func total(m: Jogo, id: String) -> int:
+	return TOTAL + int(m.historia.vistos.has(id))
+
+
 static func nome(id: String, k: int) -> String:
+	if k == REFLEXO:
+		return "Reflexo"
 	return "Original" if k <= 0 else LISTA[id][k - 1][0]
 
 
@@ -55,6 +64,8 @@ const BASE := {"seo": "3a8a60", "yoon": "24508c", "do": "7a2136", "park": "c02a3
 
 
 static func amostra(id: String, k: int) -> Color:
+	if k == REFLEXO:
+		return Color("5fa8e0")
 	var c := Color(BASE[id])
 	if k > 0:
 		var r: Array = LISTA[id][k - 1][1][0]
@@ -64,6 +75,11 @@ static func amostra(id: String, k: int) -> Color:
 
 ## Regras de uma cor no formato do shader: a = faixa de tom e saturacao, b = brilho e destino, c = somas.
 static func regras(id: String, k: int) -> Dictionary:
+	if k == REFLEXO:
+		k = 0
+		var r := regras(id, k)
+		r.n = -1
+		return r
 	var a := PackedVector4Array()
 	var b := PackedVector4Array()
 	var c := PackedVector4Array()
@@ -108,7 +124,21 @@ static func _faixa(x: float, de: float, ate: float) -> float:
 	return (1.0 if de <= 0.0 else smoothstep(de - SUAVE, de + SUAVE, x)) * (1.0 if ate >= 1.0 else 1.0 - smoothstep(ate - SUAVE, ate + SUAVE, x))
 
 
+## A mesma conta de reflexo() no shader.
+static func _reflexo(p: Color) -> Color:
+	var l := p.r * 0.3 + p.g * 0.59 + p.b * 0.11
+	var g := Color(0.03, 0.03, 0.09).lerp(Color(0.13, 0.15, 0.36), smoothstep(0.0, 0.35, l))
+	g = g.lerp(Color(0.27, 0.43, 0.70), smoothstep(0.35, 0.68, l))
+	g = g.lerp(Color(0.80, 0.96, 1.0), smoothstep(0.68, 0.97, l))
+	g = g.lerp(Color(0.25, 0.92, 1.0), smoothstep(0.62, 0.85, p.s) * smoothstep(0.55, 0.9, p.v) * 0.6)
+	g = g.lerp(p, 0.1)
+	g.a = p.a
+	return g
+
+
 static func pinta(p: Color, r: Dictionary) -> Color:
+	if r.n < 0:
+		return _reflexo(p)
 	for i in r.n:
 		var a: Vector4 = r.a[i]
 		var b: Vector4 = r.b[i]

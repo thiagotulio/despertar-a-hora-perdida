@@ -48,7 +48,7 @@ func _arena(p: int) -> String:
 
 ## So um lutador para escolher (historia, desafios e Torre)?
 func _um() -> bool:
-	return m.game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO, Modo.FENDA]
+	return m.game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO, Modo.FENDA, Modo.CONTRATO]
 
 
 ## De quem e o cursor do comando geral agora.
@@ -173,9 +173,10 @@ func _lado(p: int) -> void:
 ## Nome da cor da roupa e um quadradinho por cor, na faixa logo acima da ficha.
 func _amostras(no: Control, p: int) -> void:
 	var id: String = _d(p).id
-	var w := Cores.TOTAL * 26.0
+	var total := Cores.total(m, id)
+	var w := total * 26.0
 	var x0: float = X[p] + W - 16 - w if p == 0 else X[p] + 16
-	for k in Cores.TOTAL:
+	for k in total:
 		var q := Rect2(x0 + k * 26, 515, 22, 22)
 		MenuPecas.retangulo(no, q.grow(3), Color.WHITE if k == m.cor[p] else Color(0, 0, 0, 0.7))
 		var c := MenuPecas.retangulo(no, q, Cores.amostra(id, k))
@@ -209,6 +210,9 @@ func _missao(no: Control) -> void:
 		Modo.TORRE:
 			tit = "A TORRE"
 			corpo = "Um round por andar, e a vida não volta inteira. A cada vitória, escolha uma bênção e suba.\n\nA cada cinco andares há um guardião."
+		Modo.CONTRATO:
+			tit = "CONTRATO " + m.contrato.codigo()
+			corpo = m.contrato.c.nome + "\n\n" + ".\n".join(Contratos.metas(m.contrato.c)) + "."
 		Modo.FENDA:
 			var hoje := Fenda.hoje()
 			var pts := Fenda.pontos_de(m.fenda_rec, hoje)
@@ -280,9 +284,10 @@ func _trava(p: int) -> void:
 func _veste(p: int, passo: int) -> void:
 	if cur[p] == n or m.sel_locked[p]:
 		return
-	m.cor[p] = posmod(m.cor[p] + passo, Cores.TOTAL)
+	var total := Cores.total(m, _d(p).id)
+	m.cor[p] = posmod(m.cor[p] + passo, total)
 	if p == 1 and m.sel[0] == m.sel[1] and m.cor[1] == m.cor[0]:
-		m.cor[1] = posmod(m.cor[1] + passo, Cores.TOTAL)
+		m.cor[1] = posmod(m.cor[1] + passo, total)
 	if p == 0:
 		m.cor_pref[_d(0).id] = m.cor[0]
 	m.sfx("menu_move", -6.0)
@@ -318,6 +323,10 @@ func tick(delta: float) -> void:
 			for q in 2:
 				_lado(q)
 			_marca()
+		elif m.contrato:
+			m.contrato.abre_lista()
+		elif m.game_mode == Modo.DESAFIOS:
+			m.escolhe_modo(Modo.DESAFIOS)
 		else:
 			m.go_mode()
 		return

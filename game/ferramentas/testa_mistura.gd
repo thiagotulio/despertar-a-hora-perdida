@@ -199,7 +199,7 @@ func t_historia_sem_cair() -> void:
 			continue
 		m.start_match()
 		var b: Fighter = m.fighters[1]
-		if b.data.id != Roster.LIST[hero].id or b.cor == m.fighters[0].cor or b.desperto_t <= 0.0 or b.max_hp <= m.fighters[0].data.hp or b.data.name != "REFLEXO" or Roster.LIST[hero].name == "REFLEXO":
+		if b.data.id != Roster.LIST[hero].id or b.cor != Cores.REFLEXO or b.cor == m.fighters[0].cor or b.desperto_t <= 0.0 or b.max_hp <= m.fighters[0].data.hp or b.data.name != "REFLEXO" or Roster.LIST[hero].name == "REFLEXO":
 			ruim += " %d reflexo errado" % hero
 		_fim_da_luta(true)
 		if not (m.mode == "ending" and m.historia.falta):
@@ -452,6 +452,101 @@ func _nav_mem(t: TelaRegistro, x: int, y: int, ok := false) -> void:
 	t.mem.nav({"dir": Vector2i(x, y), "ok": ok})
 
 
+## Roupa Reflexo nas telas de escolha: presa nao aparece, liberada entra no ciclo so daquele lutador.
+func t_reflexo() -> void:
+	var vistos: Dictionary = m.historia.vistos
+	var ruim := ""
+	for liberada in [false, true]:
+		m.historia.vistos = {"seo": true} if liberada else {}
+		m.cor_pref = {"seo": Cores.REFLEXO}
+		var quer := Cores.REFLEXO if liberada else 0
+		for modo in [Modo.CPU, Modo.DOIS, Modo.TORNEIO, Modo.TORRE, Modo.HISTORIA]:
+			m.sel = [0, 1]
+			m.cor = [0, 0]
+			m.cor_pref = {"seo": Cores.REFLEXO}
+			m.go_mode()
+			m.escolhe_modo(modo)
+			if not m.tela is TelaSelecao:  # o torneio pergunta antes quantos jogam
+				m.tela.clique = 0
+				m.tela.tick(DT)
+			var s: TelaSelecao = m.tela
+			s._vai(0, 1)
+			s._vai(0, 0)
+			if m.cor[0] != quer:
+				ruim += " %d entra com %d" % [modo, m.cor[0]]
+			var visto := {}
+			for i in 6:
+				s._veste(0, 1)
+				visto[m.cor[0]] = true
+			s._vai(0, 1)
+			for i in 6:
+				s._veste(0, 1)
+				visto[10 + m.cor[0]] = true
+			if visto.has(Cores.REFLEXO) != liberada or visto.has(10 + Cores.REFLEXO):
+				ruim += " %d selecao %s" % [modo, str(visto.keys())]
+		m.cor_pref = {"seo": Cores.REFLEXO}
+		m.go_mode()
+		m.escolhe_modo(Modo.EQUIPE)
+		m.tela.clique = 0
+		m.tela.tick(DT)
+		var t: TelaEquipeMonta = m.tela
+		t._vai(0, 1)
+		t._vai(0, 0)
+		var equipe := {}
+		for i in 6:
+			t._veste(0, 1)
+			equipe[m.cor[0]] = true
+		if equipe.has(Cores.REFLEXO) != liberada:
+			ruim += " equipe %s" % str(equipe.keys())
+	m.go_mode()
+	m.cor = [Cores.REFLEXO, 0]
+	var l := luta(0, 0, 2.0)
+	if l[0].cor != Cores.REFLEXO or l[1].cor == Cores.REFLEXO:
+		ruim += " iguais %d e %d" % [l[0].cor, l[1].cor]
+	confere("reflexo: so aparece em selecao e equipe para quem liberou", ruim == "", ruim)
+	m.historia.vistos = vistos
+	m.cor_pref = {}
+	m.cor = [0, 0]
+
+
+## Conquistas dos ganchos de luta: ajuda que derruba, confronto vencido e um so derrubando os tres.
+func t_premios() -> void:
+	var antes: Dictionary = m.conq.d
+	m.conq.d = Conquistas.PADRAO.duplicate(true)
+	var e := _equipe(1)
+	m.fighters[0].meter = 30.0
+	m.fighters[0].position.x = -1.0
+	m.fighters[1].position.x = 1.0
+	m.fighters[1].hp = 5.0
+	var a := _pede(m.fighters[0])
+	m.fighters[0].controller = null  # vale() so conta gente no comando
+	for i in 40:
+		passa()
+	confere("premios: derrubar com a ajuda", m.fighters[1].hp <= 0.0 and m.conq.d.feitas.has("assist"), "%.0f %s" % [m.fighters[1].hp, a.fase])
+	for caso in [[0, [3, 0, 0], true, true], [0, [2, 1, 0], true, false], [1, [3, 0, 0], false, false]]:
+		m.conq.d = Conquistas.PADRAO.duplicate(true)
+		e = _equipe(1)
+		m.fighters[0].controller = null
+		e.vencedor = caso[0]
+		e.derrubou[0] = caso[1]
+		m.conq.confronto(e)
+		confere("premios: confronto %s" % str(caso), m.conq.d.feitas.has("equipe1") == caso[2] and m.conq.d.feitas.has("solo3") == caso[3])
+	m.conq.d = Conquistas.PADRAO.duplicate(true)
+	e = _equipe(2)
+	m.fighters[0].controller = null
+	e.vencedor = 0
+	e.derrubou[0] = [3, 0, 0]
+	m.conq.confronto(e)
+	confere("premios: entre amigos nao conta", m.conq.d.equipes == 0 and m.conq.d.feitas.is_empty())
+	e = _equipe(1)
+	m.fighters[0].controller = null
+	m.regras._quebra_defesa(m.fighters[0], m.fighters[1], Vector3.ZERO, 1)
+	confere("premios: quebra de defesa vai para os numeros da luta", m.est[0].get("quebras", 0) == 1)
+	m.conq.d = antes
+	m.conq.fila.clear()
+	m.go_mode()
+
+
 func t_memorias() -> void:
 	var finais: Array = m.conq.d.finais
 	var vistos: Dictionary = m.historia.vistos
@@ -671,3 +766,215 @@ func _aciona(p: int, dev: int, baixo: int, toques: Array, nome: String) -> Strin
 	c._muda(dev, baixo, false)
 	c.novos_l.clear()
 	return "" if meu and not outro else " %s do jogador %d" % [nome, p + 1]
+
+
+## Acaba a luta com estas vidas, passando pelo main, ate mudar de tela ou de luta. O lado 1 continua sendo gente.
+func _decide(va: float, vb: float, dono_nulo := true) -> void:
+	m.round_state = "fight"
+	var f: Array = m.fighters.duplicate()
+	f[1].controller = Mao.new()
+	f[0].controller = null if dono_nulo else Mao.new()
+	for x in f:
+		x.set_state(Estado.IDLE)
+	f[0].hp = f[0].max_hp * va
+	f[1].hp = f[1].max_hp * vb
+	for i in 60 * 14:
+		passa()
+		if i % 4 == 0:
+			await process_frame
+		if m.mode != "fight" or m.fighters.is_empty() or m.fighters[0] != f[0]:
+			return
+
+
+func _do_disco(k: String) -> Variant:
+	var cf := ConfigFile.new()
+	cf.load("user://%sprogresso.cfg" % m.perfil)
+	return cf.get_value(Conquistas.SECAO, k, 0)
+
+
+## Conquistas pelo caminho de verdade: o main acaba as lutas, conta uma vez so e grava.
+func t_premios_no_main() -> void:
+	var antes: Array = [m.conq.d, m.fenda_rec]
+	m.conq.d = Conquistas.PADRAO.duplicate(true)
+	m.fenda_rec = {}
+	m.go_mode()
+	m.sel = [0, 1]
+	m.comeca_fenda()
+	for k in 3:
+		m.fenda.lutar()
+		await _decide(1.0, 0.0)
+	await _quadros(120)
+	confere("main: fechar a fenda conta uma vez e da a conquista", m.fenda_rec.get("fechadas", 0) == 1 and m.conq.d.feitas.has("fenda1") and m.conq.d.vitorias == 3 and _do_disco("feitas").has("fenda1"), str(m.fenda_rec))
+	m.comeca_fenda()  # outra vez no mesmo dia
+	for k in 3:
+		m.fenda.lutar()
+		await _decide(1.0, 0.0)
+	confere("main: a segunda fenda do dia nao conta de novo", m.fenda_rec.fechadas == 1 and m.fenda_rec.seq == 1)
+	m.conq.d = Conquistas.PADRAO.duplicate(true)
+	for vez in 2:
+		var e := _equipe(1)
+		for k in 3:
+			m.round_state = "fight"
+			m.regras._quebra_defesa(m.fighters[0], m.fighters[1], Vector3.ZERO, 1)
+			await _decide(1.0, 0.0)
+		confere("main: confronto %d vencido conta uma vez" % vez, m.mode == "results" and e.vencedor == 0 and m.conq.d.equipes == vez + 1 and m.conq.d.vitorias == 3 * vez + 3 and m.conq.d.feitas.has("equipe1") and m.conq.d.feitas.has("solo3"), str(m.conq.d.equipes))
+		confere("main: e ja esta no disco", _do_disco("equipes") == vez + 1, str(_do_disco("equipes")))
+		m.conq.na_luta = false  # com a pagina de manhwa no meio, ninguem mais grava depois
+		m.equipe.vencedor = 0
+		m.conq.confronto(e)
+		confere("main: o confronto se grava sozinho", _do_disco("equipes") == m.conq.d.equipes, str(_do_disco("equipes")))
+		m.conq.d.equipes -= 1
+		await _quadros(200)
+		confere("main: as quebras de cada luta somam", m.conq.d.quebras == 3 * vez + 3 and m.conq.d.equipes == vez + 1, str(m.conq.d.quebras))
+	m.conq.d = antes[0]
+	m.fenda_rec = antes[1]
+	m.conq.fila.clear()
+	m.go_mode()
+
+
+## Entra num modo pelo caminho dele, com So-ri fora e o heroi 0, e devolve o retrato da luta.
+func _entra_em(modo: int, cor := 0) -> String:
+	m.go_mode()
+	m.escolhe_modo({-1: Modo.HISTORIA, Modo.CONTRATO: Modo.DESAFIOS}.get(modo, modo))
+	m.sel = [0, 1]
+	m.cor = [cor, 0]
+	m.stage_idx = 0
+	match modo:
+		Modo.EQUIPE:
+			m.equipe = Equipe.new(m, 2)
+			m.equipe.times = [[0, 1, 2], [0, 1, 2]]
+			m.equipe.roupas = [[cor, 0, 0], [cor, 0, 0]]
+			m.equipe.recomeca()
+		Modo.CONTRATO:
+			m.contrato = Contratos.new(m)
+			m.contrato.idx = 11
+			m.contrato.c = ContratosLista.LISTA[11]
+			m.contrato.lutar()
+		Modo.FENDA:
+			m.fenda = Fenda.new(m, "2026-01-05")
+			m.fenda.lutar()
+		Modo.TORNEIO:
+			m.torneio = Torneio.new(m, 1)
+			seed(5)
+			m.torneio.comeca()
+			m.torneio.luta = m.torneio.vagas.find(0) / 2
+			m.torneio.lutar()
+		Modo.TORRE:
+			seed(5)
+			m.comeca_torre()
+		Modo.HISTORIA:
+			m.start_story()
+			m.start_match()
+		-1:  # o capitulo secreto
+			m.game_mode = Modo.HISTORIA
+			m.start_story()
+			m.story_foes = [0]
+			m.start_match()
+		_:
+			m.start_match()
+	var r := "%d alvo%d t%.0f" % [m.game_mode, m.alvo(), m.timer]
+	for x in [m.torre, m.fenda, m.equipe, m.contrato, m.torneio, m.trial]:
+		r += " 1" if x else " 0"
+	for f in m.fighters:
+		r += " [%s cor%d vida%.0f/%.0f mana%.0f vel%.1f grav%.1f desp%.0f %s filhos%d]" % [f.data.name, f.cor, f.hp, f.max_hp, f.meter, f.data.speed, f.grav, f.desperto_t, "cpu%.2f" % f.controller.level if f.controller is FighterAI else "gente", f.get_child_count()]
+	return r
+
+
+const ORDEM := [Modo.CPU, Modo.DOIS, Modo.HISTORIA, Modo.TREINO, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO, Modo.FENDA, Modo.EQUIPE, Modo.CONTRATO, -1]
+
+func t_ordem_dos_modos() -> void:
+	var vistos: Dictionary = m.historia.vistos
+	m.historia.vistos = {"seo": true}
+	var so := {}
+	for x in ORDEM:
+		so[x] = _entra_em(x)
+	var ruim := ""
+	var k := 0
+	for a in ORDEM.filter(func(x): return not x in [Modo.CPU, Modo.DOIS, Modo.TREINO]):
+		for b in ORDEM:
+			k += 1
+			_entra_em(a, Cores.REFLEXO)
+			await _quadros(130 if k % 7 == 0 else 6)
+			m.go_pause()
+			match k % 4:
+				0: m.sai_da_luta(true)
+				1: m.sai_da_luta(false)
+				2:
+					m.reinicia_luta()
+					m.sai_da_luta(true)
+				3: m.reinicia_luta()
+			await process_frame
+			var r := _entra_em(b)
+			if r != so[b]:
+				ruim += "\n  %d -> %d\n    %s\n    %s" % [a, b, so[b], r]
+	confere("trocar de modo em qualquer ordem nao deixa resto", ruim == "", ruim.left(1500))
+	# a roupa Reflexo contra si mesmo, em cada modo
+	ruim = ""
+	for x in ORDEM:
+		_entra_em(x, Cores.REFLEXO)
+		var f: Array = m.fighters
+		if f[0].cor != (0 if x == -1 else Cores.REFLEXO) or f[0].data.id == f[1].data.id and f[0].cor == f[1].cor:
+			ruim += " %d: %d e %d" % [x, f[0].cor, f[1].cor]
+	confere("a roupa Reflexo chega a cada modo, e iguais nunca se vestem igual", ruim == "", ruim)
+	# abandonar o capitulo secreto
+	_entra_em(-1)
+	m.go_title()
+	confere("sair do capitulo secreto nao veste o titulo de reflexo", m.title_fighters.all(func(f): return f.cor == 0), str(m.title_fighters.map(func(f): return f.cor)))
+	# o relogio do placar enche com o limite da regra do capitulo
+	ruim = ""
+	for h in [2, 0]:
+		m.go_mode()
+		m.escolhe_modo(Modo.HISTORIA)
+		m.sel = [h, 0]
+		m.start_story()
+		m.story_step = Historia.CAP_REGRA
+		m.go_dialog()
+		m.start_match()
+		if m.historia.limite() != m.timer or m.timer != (30.0 if h == 2 else m.ROUND_TIME):
+			ruim += " %d: %.0f de %.0f" % [h, m.timer, m.historia.limite()]
+	confere("o relogio do capitulo com regra comeca cheio", ruim == "", ruim)
+	m.historia.vistos = vistos
+	m.go_mode()
+
+
+## Empate (relogio e nocaute duplo) nos modos de um round: ninguem fica preso.
+func t_empates() -> void:
+	var ruim := ""
+	for x in [Modo.TORRE, Modo.FENDA, Modo.EQUIPE, Modo.CONTRATO]:
+		for duplo in [false, true]:
+			_entra_em(x)
+			var f0: Fighter = m.fighters[0]
+			if not duplo:
+				m.timer = 0.01
+			await _decide(0.0 if duplo else 0.5, 0.0 if duplo else 0.5, false)
+			var ok: bool = m.match_winner == null and m.round_state == "intro" and m.fighters[0].hp > 0.0 if x != Modo.CONTRATO else m.mode == "results" and m.contrato.ganhou == 0
+			if x == Modo.EQUIPE:
+				ok = ok and m.equipe.atual == [1, 1]
+			elif x != Modo.CONTRATO:
+				ok = m.fighters[0] == f0 and m.mode == "fight" and m.round_num > 1
+			if not ok:
+				ruim += " %d%s: %s %s round %d" % [x, " duplo" if duplo else "", m.mode, m.round_state, m.round_num]
+	confere("empate no tempo e nocaute duplo nos modos de um round", ruim == "", ruim)
+	m.go_mode()
+
+
+func t_segredos() -> void:
+	var solta: bool = m.boss_unlocked
+	m.contratos_rec = {}
+	for d in ContratosLista.LISTA:
+		if d.rank < 3:
+			m.contratos_rec[d.id] = 3
+	for livre in [false, true]:
+		m.boss_unlocked = livre
+		m.contrato = Contratos.new(m)
+		Contratos.aberto = 18
+		m.contrato.abre_lista()
+		var nome := false
+		for l in m.tela.raiz.find_children("*", "Label", true, false):
+			nome = nome or "SO-RI" in l.text.to_upper()
+		var pretos: int = m.tela.raiz.find_children("*", "TextureRect", true, false).filter(func(x): return x.modulate.r < 0.1).size()
+		confere("contratos: So-ri %s" % ("aparece depois de liberada" if livre else "fica em segredo"), nome == livre and pretos == (0 if livre else 3), "%s %d" % [nome, pretos])
+	m.boss_unlocked = solta
+	m.contratos_rec = {}
+	Contratos.aberto = 0
+	m.go_mode()

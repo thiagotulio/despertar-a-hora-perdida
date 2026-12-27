@@ -228,7 +228,7 @@ func _desperta(p: int, f: Fighter) -> void:
 func _relogio() -> void:
 	var c := Vector2(800, 64)
 	var infinito: bool = m.training()
-	var resta := 1.0 if infinito else clampf(m.timer / (m.fenda.limite() if m.fenda else m.ROUND_TIME), 0.0, 1.0)
+	var resta := 1.0 if infinito else clampf(m.timer / (m.fenda.limite() if m.fenda else m.contrato.limite() if m.contrato else m.historia.limite() if m.game_mode == Modo.HISTORIA else m.ROUND_TIME), 0.0, 1.0)
 	var aperto: bool = not infinito and m.timer <= 10.0
 	var cor: Color = SANGUE.lerp(OURO, 0.5 + 0.5 * sin(m.clock * 9.0)) if aperto else m.CYAN
 	var hexa := func(r: float) -> PackedVector2Array:

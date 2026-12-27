@@ -42,9 +42,18 @@ const LISTA := [
 	["finais", "SS", "Li Até os Comentários", "Veja a história final dos 16 lutadores.", "finais", 16],
 	["gato", "D", "Pago em Sachês", "Vença 5 lutas com Mestre Bolota. Não é gordo, é pelo.", "gato", 5, true],
 	["sino", "E", "Volte a Dormir", "Perca para a Sineira. Ela avisou.", "sino", 1, true],
+	["fenda1", "D", "Voltei Antes da Janta", "Feche a Fenda do Dia pela primeira vez. Amanhã abre outra, claro.", "fendas", 1],
+	["fenda_s", "A", "Print ou Não Aconteceu", "Tire rank S na Fenda do Dia. A guilda vai pedir prova.", "fenda_pts", 6800],
+	["fenda7", "A", "Login Diário", "Feche a Fenda 7 dias seguidos. O SISTEMA não paga bônus.", "fenda_dias", 7],
+	["equipe1", "D", "Trabalho em Grupo", "Vença um confronto 3 contra 3. Desta vez, os três fizeram.", "equipes", 1],
+	["solo3", "B", "O Grupo Sou Eu", "Vença um 3 contra 3 em que um só lutador derrube os três.", "solo", 1],
+	["assist", "C", "Agradeço aos Envolvidos", "Derrube um rival com o golpe do companheiro que você chamou.", "assist", 1],
+	["quebra10", "C", "Abre, É o Protagonista", "Quebre a defesa do rival 10 vezes.", "quebras", 10],
+	["verdade1", "B", "Precisamos Conversar", "Veja um final verdadeiro. O reflexo também tinha coisas a dizer.", "verdadeiros", 1],
+	["verdade16", "SS", "Alta da Terapia", "Veja o final verdadeiro dos 16 lutadores.", "verdadeiros", 16],
 ]
 const PADRAO := {"lutas": 0, "vitorias": 0, "derrotas": 0, "duelos": 0, "perfeitas": 0, "seq": 0, "seq_max": 0, "combo": 0, "combo_com": "", "tempo": 0.0,
-	"golpes": 0, "horas": 0, "contras": 0, "supremas": 0, "agarroes": 0, "rupturas": 0, "paredes": 0, "torre": 0,
+	"golpes": 0, "horas": 0, "contras": 0, "supremas": 0, "agarroes": 0, "rupturas": 0, "paredes": 0, "torre": 0, "quebras": 0, "equipes": 0,
 	"lut": {}, "arenas": {}, "finais": [], "marcas": {}, "feitas": {}}
 
 var m: Jogo
@@ -163,7 +172,7 @@ func fim_luta() -> void:
 	d.horas += e.perfeitas
 	d.contras += e.contras
 	d.supremas += e.supremas
-	for k in ["agarroes", "rupturas", "paredes"]:
+	for k in ["agarroes", "rupturas", "paredes", "quebras"]:
 		d[k] += e.get(k, 0)
 	var l := _lut(a.data.id)
 	l.l += 1
@@ -189,6 +198,17 @@ func fim_luta() -> void:
 			d.marcas["sino"] = true
 	avalia()
 	m._save_progress()
+
+
+## Fim de um confronto 3 contra 3: so conta contra a CPU, com o lado 1 vencendo.
+func confronto(e: Equipe) -> void:
+	if e.n != 1 or e.vencedor != 0 or not vale():
+		return
+	d.equipes += 1
+	if e.derrubou[0].max() >= Equipe.TAM:
+		d.marcas["solo"] = true
+	avalia()
+	m._save_progress()  # fim_luta gravou antes de o confronto contar
 
 
 func fim_historia() -> void:
@@ -231,6 +251,14 @@ func medida(k: String) -> int:
 			for id in m.torre_rec:
 				n = maxi(n, m.torre_rec[id])
 			return n
+		"fendas":
+			return m.fenda_rec.get("fechadas", 0)
+		"fenda_pts":
+			return m.fenda_rec.get("recorde", 0)
+		"fenda_dias":
+			return Fenda.sequencia(m.fenda_rec, Fenda.hoje())
+		"verdadeiros":
+			return m.historia.vistos.size()
 		"titulos":
 			return Torneio.total(m)
 		"tacas":

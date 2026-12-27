@@ -36,6 +36,8 @@ var torneio: Torneio = null  # modo torneio; existe desde a selecao
 var torneio_rec := {}  # lutador -> titulos
 var fenda: Fenda = null  # modo Fenda do Dia
 var equipe: Equipe = null  # modo Equipe 3 contra 3; existe desde a entrada
+var contrato: Contratos = null  # modo Contratos; existe desde a lista
+var contratos_rec := {}  # contrato -> estrelas
 var fenda_rec := {}      # dia, pontos, seq, fechadas, ultimo, recorde (veja Fenda.le)
 var est := [{}, {}]   # numeros da luta, por lado
 var diff := 1
@@ -252,6 +254,8 @@ func make_fighter(idx: int, p: int) -> Fighter:
 	if p == 1 and sel[0] == sel[1] and c == cor[0]:  # iguais: o segundo troca de roupa, so nesta luta
 		c = (cor[0] + 1) % Cores.TOTAL
 	f.cor = c if mode != "title" else 0
+	if mode != "title" and game_mode == Modo.HISTORIA and historia.secreto():  # o reflexo veste a quinta cor, e o heroi nunca a mesma
+		f.cor = Cores.REFLEXO if p == 1 else f.cor % Cores.REFLEXO
 	f.setup(self, Roster.LIST[idx], p)
 	return f
 
@@ -407,6 +411,7 @@ func go_title() -> void:
 func go_mode() -> void:
 	torneio = null
 	equipe = null
+	contrato = null
 	paused = false
 	play_music("menu")
 	abre(TelaMenu.new(), "mode")
@@ -426,6 +431,8 @@ func escolhe_modo(g: int) -> void:
 		abre(TelaTorneio.new(), "torneio")
 	elif g == Modo.EQUIPE:
 		abre(TelaEquipe.new(), "equipe")
+	elif g == Modo.DESAFIOS:
+		abre(TelaDesafios.new(), "desafios")
 	else:
 		go_select()
 
@@ -473,7 +480,7 @@ func go_select() -> void:
 	fenda = null
 	if torneio:
 		torneio.na_selecao()
-	sel_locked = [false, game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO, Modo.FENDA]]
+	sel_locked = [false, game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO, Modo.FENDA, Modo.CONTRATO]]
 	sel = [sel[0] % n_play(), sel[1] % n_play()]
 	cor = [cor_de(0), 0]
 	clear_fighters()
@@ -502,7 +509,9 @@ func grid_move(i: int, n: int, dx: int, dy: int) -> int:
 
 ## Cor que o jogador deixou neste lutador; o lado 2 so herda a dele em 2 jogadores.
 func cor_de(p: int) -> int:
-	return clampi(int(cor_pref.get(Roster.LIST[sel[p]].id, 0)), 0, Cores.TOTAL - 1) if p == 0 else 0
+	var id: String = Roster.LIST[sel[p]].id
+	var k := int(cor_pref.get(id, 0)) if p == 0 else 0
+	return k if k >= 0 and k < Cores.total(self, id) else 0
 
 
 func n_play() -> int:
@@ -518,9 +527,10 @@ func _load_progress() -> void:
 	diff = clampi(int(dif), 0, Roster.DIFFS.size() - 1) if dif is int or dif is float else 1
 	trials_done = Desafios.le(cf.get_value("jogo", "desafios", {}))
 	torre_rec = Torneio.le_numeros(cf.get_value("jogo", "torre", {}), 1 << 30)
+	contratos_rec = Contratos.le(cf.get_value("jogo", "contratos", {}))
 	fenda_rec = Fenda.le(cf.get_value("jogo", "fenda", {}))
 	torneio_rec = Torneio.le(cf.get_value("jogo", "torneios", {}))
-	cor_pref = Torneio.le_numeros(cf.get_value("jogo", "cores", {}), Cores.TOTAL - 1)
+	cor_pref = Torneio.le_numeros(cf.get_value("jogo", "cores", {}), Cores.REFLEXO)
 	historia.vistos = FinalVerdadeiro.le(cf.get_value("jogo", "verdadeiro", {}))
 
 
@@ -534,6 +544,7 @@ func _save_progress() -> void:
 	cf.set_value("jogo", "desafios", trials_done)
 	cf.set_value("jogo", "torre", torre_rec)
 	cf.set_value("jogo", "fenda", fenda_rec)
+	cf.set_value("jogo", "contratos", contratos_rec)
 	cf.set_value("jogo", "torneios", torneio_rec)
 	cf.set_value("jogo", "cores", cor_pref)
 	cf.set_value("jogo", "verdadeiro", historia.vistos)
@@ -666,6 +677,7 @@ func selecao_ok() -> void:
 			start_match()
 		Modo.TORRE: comeca_torre()
 		Modo.FENDA: comeca_fenda()
+		Modo.CONTRATO: contrato.lutar()
 		Modo.CPU, Modo.HISTORIA: go_diff()
 		_: go_stage()
 
@@ -693,7 +705,7 @@ func comeca_fenda() -> void:
 
 ## Rounds para vencer a luta.
 func alvo() -> int:
-	return 1 if game_mode in [Modo.TORRE, Modo.FENDA, Modo.EQUIPE] else 2
+	return 1 if game_mode in [Modo.TORRE, Modo.FENDA, Modo.EQUIPE, Modo.CONTRATO] else 2
 
 
 # ================================================================== partida
@@ -707,6 +719,8 @@ func start_match() -> void:
 		fenda = null
 	if game_mode != Modo.EQUIPE:
 		equipe = null
+	if game_mode != Modo.CONTRATO:
+		contrato = null
 	Engine.time_scale = base_speed
 	clear_menu()
 	clear_fighters()
@@ -717,7 +731,7 @@ func start_match() -> void:
 	b.opp = a
 	if game_mode == Modo.CPU_CPU:
 		a.controller = FighterAI.new(0.7)
-	elif auto_mode in ["--historia", "--torre", "--fenda"]:
+	elif auto_mode in ["--historia", "--torre", "--fenda", "--contratos"]:
 		a.controller = FighterAI.new(1.0)
 	if game_mode != Modo.DOIS:
 		b.controller = FighterAI.new(Roster.DIFFS[diff].level if game_mode in [Modo.CPU, Modo.HISTORIA] else torre.nivel() if game_mode == Modo.TORRE else fenda.nivel() if fenda else 0.7)
@@ -742,6 +756,8 @@ func start_match() -> void:
 		torre.arma(a, b)
 	elif fenda:
 		fenda.arma(a, b)
+	elif contrato:
+		contrato.arma(a, b)
 	for p in 2:
 		est[p] = {"dano": 0.0, "golpes": 0, "combo": 0, "perfeitas": 0, "supremas": 0, "contras": 0, "neste": 0.0}
 	hitstop = 0.0
@@ -767,6 +783,8 @@ func start_round() -> void:
 		torre.entra(fighters[0], fighters[1])
 	elif fenda:
 		fenda.entra()
+	elif contrato:
+		contrato.entra()
 	elif equipe:
 		equipe.entra()
 	if game_mode == Modo.HISTORIA:
@@ -780,6 +798,8 @@ func start_round() -> void:
 		show_system("[ FENDA ]  %s" % ("Guardião" if fenda.guardiao() else "Luta %d de %d" % [fenda.etapa + 1, Fenda.LUTAS]), "%s\nDerrote %s." % [fenda.nomes(), opp_name], 1.5, fenda.regra[4])
 	elif equipe:
 		equipe.aviso()
+	elif contrato:
+		contrato.aviso()
 	elif not game_mode in [Modo.DESAFIOS, Modo.TUTORIAL]:  # no desafio ja ha a janela do combo
 		show_system("[ MISSÃO ]  Round %d" % round_num, "Derrote %s." % opp_name if game_mode in [Modo.CPU, Modo.HISTORIA] else "Complete a sequência" if game_mode == Modo.DESAFIOS else "Treino livre" if game_mode == Modo.TREINO else "%s  vs  %s" % [fighters[0].data.name, opp_name])
 	sfx("system")
@@ -812,6 +832,8 @@ func reinicia_luta() -> void:
 	paused = false
 	if game_mode == Modo.HISTORIA:
 		historia.caiu()
+	elif contrato:
+		contrato.zera()
 	start_match()
 
 
@@ -873,8 +895,8 @@ func _physics_process(delta: float) -> void:
 		"intro":
 			if round_t > 0.25 and round_t - delta <= 0.25:
 				if not game_mode in [Modo.DESAFIOS, Modo.TUTORIAL]:  # nos desafios, taparia a sequencia de botoes
-					announce("ANDAR %d" % torre.andar if game_mode == Modo.TORRE else ("GUARDIÃO" if fenda.guardiao() else "LUTA %d" % (fenda.etapa + 1)) if fenda else equipe.titulo() if equipe else "ROUND FINAL" if round_final() else "ROUND %d" % round_num, Color.WHITE, 322.0, 0.72)
-					if not game_mode in [Modo.TORRE, Modo.FENDA, Modo.EQUIPE]:
+					announce("ANDAR %d" % torre.andar if game_mode == Modo.TORRE else ("GUARDIÃO" if fenda.guardiao() else "LUTA %d" % (fenda.etapa + 1)) if fenda else equipe.titulo() if equipe else contrato.titulo() if contrato else "ROUND FINAL" if round_final() else "ROUND %d" % round_num, Color.WHITE, 322.0, 0.72)
+					if not game_mode in [Modo.TORRE, Modo.FENDA, Modo.EQUIPE, Modo.CONTRATO]:
 						sfx("voz_final" if round_final() else "voz_round%d" % round_num, 3.0, 0.0)
 				sfx("gong", -6.0, 0.0)
 			if round_t > 1.7 and round_t - delta <= 1.7:
@@ -890,6 +912,8 @@ func _physics_process(delta: float) -> void:
 				timer -= delta
 			if fenda:
 				fenda.tick(delta)
+			elif contrato:
+				contrato.tick(delta)
 			if game_mode == Modo.HISTORIA:
 				historia.tick(delta)
 			for i in 2:
@@ -910,7 +934,7 @@ func _physics_process(delta: float) -> void:
 				trial.tick(delta)
 			if aula:
 				aula.tick(delta)
-			if timer <= 0.0:
+			if timer <= 0.0 and round_state == "fight":
 				timer = 0.0
 				_time_over()
 		"ko":
@@ -981,6 +1005,8 @@ func _on_ko(f: Fighter) -> void:
 
 
 func _time_over() -> void:
+	if contrato and contrato.tempo_acabou():
+		return
 	round_state = "ko"
 	round_t = 1.3
 	for x in fighters:
@@ -1011,12 +1037,15 @@ func _after_ko() -> void:
 		if match_winner.data.id == "gato":
 			sfx("miau", 0.0)
 		match_winner.facing = 1 if match_winner.position.x < 0.0 else -1
-		announce(match_winner.data.name + " VENCE!", match_winner.data.color, 668.0)
+		announce(contrato.frase() if contrato else match_winner.data.name + " VENCE!", match_winner.data.color, 668.0)
 		sfx("system")
 		vozes.fala([[match_winner.data.id, "vence"]])
 		return
 	if equipe:
 		equipe.empatou()
+		return
+	if contrato:  # os dois cairam, ou o tempo acabou empatado
+		contrato.encerra(false)
 		return
 	round_num += 1
 	start_round()
@@ -1033,6 +1062,8 @@ func _back_to_select() -> void:
 		go_mode()
 	elif game_mode == Modo.TORNEIO:
 		torneio.abre_chave()
+	elif contrato:
+		contrato.abre_lista()
 	else:
 		go_select()
 
@@ -1042,6 +1073,9 @@ func go_results() -> void:
 		return
 	if equipe:
 		equipe.terminou()
+		return
+	if contrato:
+		contrato.terminou()
 		return
 	play_music("vitoria")
 	conq.fim_luta()
@@ -1128,6 +1162,8 @@ func build_hud() -> void:
 		lbl(hud, fenda.nomes(), 20, Vector2(600, 131), fenda.regra[4].lerp(Color.WHITE, 0.5), HORIZONTAL_ALIGNMENT_CENTER, 400, true)
 	if equipe:
 		hud.add_child(HudEquipe.new(equipe))
+	if contrato:
+		hud.add_child(HudContrato.new(contrato))
 	if game_mode == Modo.HISTORIA:
 		historia.placar_hud()
 	if game_mode == Modo.TREINO:

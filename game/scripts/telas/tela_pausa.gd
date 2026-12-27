@@ -36,8 +36,10 @@ func abrir() -> void:
 	for p in 2:
 		_lutador(palco, p)
 	_placar(palco)
+	if m.contrato:
+		_contrato(palco)
 	for i in opts.size():
-		var b := MenuPecas.botao(palco, m, "Recomeçar a Torre" if i == 1 and m.game_mode == Modo.TORRE else "Recomeçar a fenda" if i == 1 and m.fenda else "Recomeçar o confronto" if i == 1 and m.equipe else "Sair para a chave" if i == 4 and m.game_mode == Modo.TORNEIO else opts[i], Rect2(450, 386 + i * passo, 700, passo - 4), 30)
+		var b := MenuPecas.botao(palco, m, "Recomeçar a Torre" if i == 1 and m.game_mode == Modo.TORRE else "Recomeçar a fenda" if i == 1 and m.fenda else "Recomeçar o confronto" if i == 1 and m.equipe else "Recomeçar o contrato" if i == 1 and m.contrato else "Sair para os contratos" if i == 4 and m.contrato else "Sair para a chave" if i == 4 and m.game_mode == Modo.TORNEIO else opts[i], Rect2(450, 386 + i * passo, 700, passo - 4), 30)
 		b.apontou.connect(_vai.bind(i))
 		b.clicou.connect(func() -> void: clique = i)
 		b.escolhido = i == idx
@@ -70,6 +72,15 @@ func _lutador(palco: Control, p: int) -> void:
 	MenuPecas.barra(palco, Rect2(tx, 298, 150, 12), frac, cor)
 
 
+## As metas, ao lado da janela.
+func _contrato(palco: Control) -> void:
+	var c: Contratos = m.contrato
+	MenuPecas.painel(palco, Rect2(1216, 84, 368, 470), ContratosLista.RANKS[c.c.rank][2], 0.9)
+	m.lbl(palco, c.c.nome, 27, Vector2(1238, 98), Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 326, true)
+	TelaContratos.metas(palco, m, c.c, Rect2(1236, 180, 330, 306), 0)
+	m.lbl(palco, c.progresso(), 20, Vector2(1238, 492), Contratos.OURO, HORIZONTAL_ALIGNMENT_LEFT, 326)
+
+
 ## Meio da janela: rounds, ou o que vale no treino e nos desafios.
 func _placar(palco: Control) -> void:
 	var cima := "Round %d" % m.round_num
@@ -95,6 +106,10 @@ func _placar(palco: Control) -> void:
 		cima = "Luta"
 		meio = "%d/%d" % [m.fenda.etapa + 1, Fenda.LUTAS]
 		baixo = "fenda do dia"
+	elif m.contrato:
+		cima = "Contrato"
+		meio = m.contrato.codigo()
+		baixo = "rival %d de %d" % [m.contrato.etapa + 1, m.contrato.c.r.size()] if m.contrato.c.r.size() > 1 else "um round"
 	elif m.equipe:
 		cima = "Restam"
 		meio = "%d – %d" % [m.equipe.resta(0), m.equipe.resta(1)]
@@ -176,5 +191,5 @@ func _entra() -> void:
 		3:
 			lembra = idx
 			m.go_help(m.go_pause)
-		4: perg = MenuPecas.pergunta(raiz, m, "SAIR DA LUTA?", "Esta luta não vale e você volta para a chave." if m.game_mode == Modo.TORNEIO else "O confronto termina aqui e você volta para a escolha das equipes." if m.equipe else "Esta luta termina aqui e você volta para a seleção.", "Sair", "Não")
+		4: perg = MenuPecas.pergunta(raiz, m, "SAIR DA LUTA?", "Esta luta não vale e você volta para a chave." if m.game_mode == Modo.TORNEIO else "O confronto termina aqui e você volta para a escolha das equipes." if m.equipe else "Esta tentativa não vale e você volta para a lista de contratos." if m.contrato else "Esta luta termina aqui e você volta para a seleção.", "Sair", "Não")
 		5: perg = MenuPecas.pergunta(raiz, m, "SAIR DA LUTA?", "Esta luta termina aqui e você volta para o menu principal.", "Sair", "Não")

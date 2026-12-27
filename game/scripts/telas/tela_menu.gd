@@ -11,7 +11,7 @@ const ITENS := [
 	["FENDA DO DIA", Modo.FENDA, ["elia"], "dungeon", "Três lutas com uma regra que muda todo dia, igual para todo mundo. Feche a fenda, some pontos e volte amanhã."],
 	["TORNEIO", Modo.TORNEIO, ["yoon"], "belfry", "Oito lutadores numa chave: quartas, semifinal e final. Um ou dois jogadores atrás da mesma taça."],
 	["EQUIPE 3 CONTRA 3", Modo.EQUIPE, ["park", "nara"], "forja", "Três lutadores de cada lado, um round por luta. Quem vence fica em pé e enfrenta o próximo."],
-	["DESAFIOS DE COMBO", Modo.DESAFIOS, ["mae"], "ameixeiras", "Oito combos com cada lutador, do mais fácil ao mais longo. O jogo mostra como se faz."],
+	["DESAFIOS", Modo.DESAFIOS, ["mae"], "ameixeiras", "Combos com cada lutador, do mais fácil ao mais longo, e contratos da guilda: lutas curtas com condição e estrelas."],
 	["TREINO", Modo.TREINO, ["cheol"], "forja", "Sem relógio. O boneco defende, luta ou repete o que você grava, com os dados de cada golpe."],
 	["CPU VS CPU", Modo.CPU_CPU, ["ryu"], "estudio", "Sente e assista: a máquina controla os dois, sorteados na hora."],
 	["REGISTRO", -4, ["dami"], "tumba", "Conquistas, seus números e o dossiê de cada lutador. O SISTEMA anota tudo, até as derrotas."],
@@ -185,7 +185,7 @@ func _dados(cod: int) -> Dictionary:
 						feitos += 1
 			var total := Desafios.LIST.size() * Roster.LIST.size()
 			frac = feitos / float(total)
-			t = "%d de %d concluídos" % [feitos, total]
+			t = "%d de %d combos   •   %d de %d estrelas" % [feitos, total, Contratos.total(m.contratos_rec), ContratosLista.LISTA.size() * 3]
 		-4:
 			frac = m.conq.d.feitas.size() / float(Conquistas.LISTA.size())
 			t = "%d de %d conquistas" % [m.conq.d.feitas.size(), Conquistas.LISTA.size()]

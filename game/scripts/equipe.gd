@@ -180,6 +180,7 @@ func _sai(lados: Array) -> void:
 		_escala()
 		m.start_match()
 		return
+	m.conq.confronto(self)
 	m.round_state = "over"  # no empate o main ainda contaria o fim do round
 	m.play_music("vitoria")
 	m.abre(TelaEquipeFim.new(), "results")

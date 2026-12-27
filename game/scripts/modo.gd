@@ -13,4 +13,5 @@ enum {
 	TORNEIO,
 	FENDA,       ## Fenda do Dia: tres lutas sorteadas pela data
 	EQUIPE,      ## equipes de tres contra tres, um round por luta
+	CONTRATO,    ## contratos da guilda: lutas curtas com uma condicao (scripts/contratos.gd)
 }
