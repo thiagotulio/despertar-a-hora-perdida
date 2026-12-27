@@ -26,7 +26,7 @@ const DICAS := [
 	["COMBO NO AR", "up", "Depois do forte, pule e bata fraco, fraco, forte. O último joga na parede."],
 	["RUPTURA", "throw", "Apanhando, aperte agarrar para sair do combo. Custa 2 barras."],
 	["DESPERTAR", "desperta", "Com menos de 35% da vida, uma vez por luta: 10 segundos mais forte e mais rápido."],
-	["CONTRA-GOLPE", "heavy", "Acerte o rival no meio do golpe dele: 25% a mais de dano."],
+	["CONTRAGOLPE", "heavy", "Acerte o rival no meio do golpe dele: 25% a mais de dano."],
 	["LEVANTAR", "down", "Caiu? Defenda para levantar na hora, ou segure um lado para sair rolando."],
 	["AGARRÃO", "throw", "Passa pela defesa. Para escapar, agarre de volta na hora."],
 	["AVANÇO E RECUO", "dash", "O recuo desvia no começo. O avanço emenda em ataque. Na Equipe, baixo + avanço pede ajuda."],

@@ -16,7 +16,7 @@ const LISTA := [
 	["perf1", "D", "Nem Amassou a Roupa", "Vença um round sem perder vida.", "perfeitas", 1],
 	["virada", "D", "Flashback Motivacional", "Perca um round, lembre do seu treino e vença a luta.", "virada", 1],
 	["agarra", "D", "Abraço Não Solicitado", "Acerte 25 agarrões.", "agarroes", 25],
-	["contra", "D", "Interrompi Seu Monólogo", "Acerte 25 contra-golpes: bata no meio do golpe do rival.", "contras", 25],
+	["contra", "D", "Interrompi Seu Monólogo", "Acerte 25 contragolpes: bata no meio do golpe do rival.", "contras", 25],
 	["parede", "D", "Reforma Sem Alvará", "Jogue o rival na parede 20 vezes.", "paredes", 20],
 	["desafios", "C", "Decorou, Mas com Estilo", "Complete sete desafios de combo de um lutador.", "desafios", 7],
 	["ruptura", "C", "Me Solta, Sou o Protagonista", "Use a Ruptura 10 vezes para sair de combos.", "rupturas", 10],
@@ -151,7 +151,7 @@ func ko(f: Fighter) -> void:
 
 
 func fim_luta() -> void:
-	if not vale() or m.match_winner == null:
+	if not vale() or m.match_winner == null and not m.equipe:  # na Equipe a luta pode empatar: conta, sem vitoria nem derrota
 		return
 	var a: Fighter = m.fighters[0]
 	var b: Fighter = m.fighters[1]
@@ -191,7 +191,7 @@ func fim_luta() -> void:
 			d.marcas["desperto"] = true
 		if a.hp <= a.max_hp * 0.05:
 			d.marcas["fio"] = true
-	else:
+	elif m.match_winner:
 		d.derrotas += 1
 		d.seq = 0
 		if b.data.id == "sori":

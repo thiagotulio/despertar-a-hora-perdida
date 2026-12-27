@@ -141,6 +141,7 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 		m.hitstop = 0.07
 		m.fx.spark(spark_pos, Color(1, 0.9, 0.6), dir, true)
 		m.golpe_som.toca("defesa_forte", 1.5)
+		def.combo_taken = 0  # ninguem ficou preso: o proximo golpe abre outro combo
 		return "hit"
 	if def.hp <= 0.0:
 		def.set_state(Estado.LAUNCHED)
@@ -174,7 +175,7 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 		m.hitstop += 0.06
 		m.fx.spark(spark_pos, HudLuta.OURO, 0, true)
 		m.sfx("contra", 0.0, 0.05)
-		m._tag(att.pid, "CONTRA-GOLPE!")
+		m._tag(att.pid, "CONTRAGOLPE!")
 	m.shake(0.18 if big or contra else 0.07)
 	m._vibra(def, "forte" if big else "leve")
 	if big:

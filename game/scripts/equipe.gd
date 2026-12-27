@@ -153,6 +153,7 @@ func terminou() -> void:
 
 ## Fim de uma luta sem vencedor.
 func empatou() -> void:
+	m.conq.fim_luta()  # antes de a proxima luta zerar os numeros
 	lutas += 1
 	empates += 1
 	if resta(0) == 1 and resta(1) == 1:

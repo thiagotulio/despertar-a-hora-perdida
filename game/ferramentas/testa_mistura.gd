@@ -362,6 +362,34 @@ func t_equipe_empate() -> void:
 	m.go_mode()
 
 
+## Luta empatada: os numeros entram no registro uma vez, sem vitoria nem derrota.
+func t_equipe_empate_registro() -> void:
+	var antes: Dictionary = m.conq.d
+	for gente in [1, 2]:
+		for ultima in [false, true]:  # no meio do confronto, e a que acaba com ele
+			var e := _equipe(gente)
+			m.conq.d = Conquistas.PADRAO.duplicate(true)
+			m.conq.d.seq = 3
+			if ultima:
+				e.atual = [0, 2]
+			m.fighters[0].controller = null
+			if gente == 2:
+				m.fighters[1].controller = null
+			m.est[0].merge({"golpes": 7, "perfeitas": 2, "contras": 1, "supremas": 1, "quebras": 2, "agarroes": 3, "combo": 5}, true)
+			var id: String = m.fighters[0].data.id
+			m.round_state = "ko"
+			m.round_t = 2.7
+			for i in 150:  # passa pelo main: se contasse duas vezes, apareceria aqui
+				passa()
+			var d: Dictionary = m.conq.d
+			var x := 1 if gente == 1 else 0  # entre amigos os golpes nao entram, como nas outras lutas
+			confere("equipe: empate entra no registro (%d jogador, %s)" % [gente, "ultima" if ultima else "meio"], e.empates == 1 and d.lutas == 1 and d.duelos == 1 - x and d.lut[id] == {"l": 1, "v": 0} and d.combo == 5 \
+				and [d.golpes, d.horas, d.contras, d.supremas, d.quebras, d.agarroes] == [7 * x, 2 * x, x, x, 2 * x, 3 * x], str(d))
+			confere("equipe: empate nao e vitoria nem derrota (%d, %s)" % [gente, ultima], d.vitorias == 0 and d.derrotas == 0 and d.seq == 3 and d.seq_max == 0)
+	m.conq.d = antes
+	m.go_mode()
+
+
 func t_equipe_pausa() -> void:
 	var ruim := ""
 	for quando in [5, 40, 90]:

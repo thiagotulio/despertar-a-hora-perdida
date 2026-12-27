@@ -59,7 +59,7 @@ func _numeros(palco: Control) -> void:
 		m.lbl(palco, f.data.name, 25, Vector2(788 if p == 0 else 1130, 294), f.data.color.lerp(Color.WHITE, 0.35), al, 306, true)
 	m.lbl(palco, "%d – %d" % [m.fighters[0].rounds_won, m.fighters[1].rounds_won], 40, Vector2(r.position.x, 282), Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, true)
 	var e: Array = m.est
-	var l := [["Dano causado", "dano"], ["Golpes certos", "golpes"], ["Maior combo", "combo"], ["Horas Perdidas", "perfeitas"], ["Contra-golpes", "contras"], ["Supremas", "supremas"]]
+	var l := [["Dano causado", "dano"], ["Golpes certos", "golpes"], ["Maior combo", "combo"], ["Horas Perdidas", "perfeitas"], ["Contragolpes", "contras"], ["Supremas", "supremas"]]
 	for i in l.size():
 		var y := 352.0 + i * 42.0
 		var a := float(e[0][l[i][1]])

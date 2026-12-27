@@ -18,7 +18,7 @@ const TEXTO := {
 	"combo": ["", "Faça um combo de %d golpes", "Combo"],
 	"agarroes": ["Acerte um agarrão", "Acerte %d agarrões", "Agarrões"],
 	"perfeitas": ["Faça uma Hora Perdida", "Faça %d Horas Perdidas", "Horas Perdidas"],
-	"contras": ["Acerte um contra-golpe", "Acerte %d contra-golpes", "Contra-golpes"],
+	"contras": ["Acerte um contragolpe", "Acerte %d contragolpes", "Contragolpes"],
 	"paredes": ["Jogue o rival na parede", "Jogue o rival na parede %d vezes", "Paredes"],
 	"quebras": ["Quebre a defesa do rival", "Quebre a defesa do rival %d vezes", "Defesas quebradas"],
 	"desperto": ["Use o Despertar", "", "Despertar"],

@@ -114,6 +114,24 @@ func t_combo_tem_fim() -> void:
 
 
 
+## Golpe absorvido pela couraca nao prende ninguem: nao pode abrir nem somar combo.
+func t_couraca_sem_combo() -> void:
+	var l := luta(13, 0, 1.0)
+	l[0].start_move("special2")
+	var golpe := {"dmg": 20.0, "kb": 1.0, "stun": 0.2, "launch": 0.0}
+	for i in 3:
+		m.regras.apply_hit(l[1], l[0], golpe, true, -1)
+	var na: bool = l[0].state == Estado.ATTACK and l[0].hp < l[0].max_hp
+	for i in 180:
+		passa()
+		if l[0].state == Estado.IDLE:
+			break
+	confere("couraca: ao voltar a agir nao ha combo guardado", na and l[0].state == Estado.IDLE and l[0].combo_taken == 0, "%s %d" % [l[0].state, l[0].combo_taken])
+	l[0].invuln = 0.0
+	m.regras.apply_hit(l[1], l[0], golpe, true, -1)
+	confere("couraca: o golpe seguinte abre um combo novo", l[0].combo_taken == 1 and m.est[1].combo == 1 and is_equal_approx(m.est[1].neste, 20.0 * l[1].data.power), "%d, %d, %.1f" % [l[0].combo_taken, m.est[1].combo, m.est[1].neste])
+
+
 func t_troca() -> void:
 	for id in [0, 3, 4, 10]:
 		var l := luta(id, id, 0.9)

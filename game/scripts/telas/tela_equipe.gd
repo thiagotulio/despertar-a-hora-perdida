@@ -8,7 +8,7 @@ const REGRAS := [
 	["Três por equipe", "A ordem da escolha é a ordem de entrada."],
 	["Um round por luta", "Quem perde sai, e o próximo entra na hora."],
 	["Quem vence fica", "Com a vida e a mana que sobraram. Vencer rápido cura mais."],
-	["Peça ajuda", "O próximo da equipe salta, bate e sai. Custa 1 barra, a cada 8 segundos."],
+	["Peça ajuda", "O próximo da equipe salta, bate e sai. Custa 1 barra e recarrega em 8 s."],
 	["Quem entra depois", "Chega com uma barra de mana."],
 	["Empatou?", "Os dois saem. Entre os dois últimos, há desempate."],
 ]
