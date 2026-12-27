@@ -446,3 +446,228 @@ func t_equipe_escolha() -> void:
 	f = m.fighters
 	confere("equipe: contra a CPU", m.equipe == e and f[0].controller == null and f[1].controller != null and f[0].data.id == Roster.LIST[3].id)
 	m.go_mode()
+
+
+func _nav_mem(t: TelaRegistro, x: int, y: int, ok := false) -> void:
+	t.mem.nav({"dir": Vector2i(x, y), "ok": ok})
+
+
+func t_memorias() -> void:
+	var finais: Array = m.conq.d.finais
+	var vistos: Dictionary = m.historia.vistos
+	var chefe: bool = m.boss_unlocked
+	for caso in ["vazio", "alguns", "tudo"]:
+		m.conq.d.finais = []
+		m.historia.vistos = {}
+		m.boss_unlocked = caso == "tudo"
+		for i in (0 if caso == "vazio" else 5 if caso == "alguns" else 16):
+			m.conq.d.finais.append(Roster.LIST[i].id)
+			if caso == "tudo" or i == 1:
+				m.historia.vistos[Roster.LIST[i].id] = true
+		TelaRegistro.aba = 3
+		AbaMemorias.lado = 0
+		AbaMemorias.quem = 0
+		AbaMemorias.faixa = 0
+		m.go_mode()
+		m.abre(TelaRegistro.new(), "options")
+		var t: TelaRegistro = m.tela
+		var abertos := 0
+		for i in 16:
+			abertos += int(t.mem.abriu(AbaMemorias.quem))
+			if i % 8 < 7:
+				_nav_mem(t, 1, 0)
+			elif i < 15:
+				_nav_mem(t, 0, 1)
+				for k in 7:
+					_nav_mem(t, -1, 0)
+		confere("memorias %s: passa pelos 16 finais" % caso, abertos == {"vazio": 0, "alguns": 5, "tudo": 16}[caso] and AbaMemorias.quem == 15, str(abertos))
+		_nav_mem(t, 1, 0)
+		var ruim := ""
+		for i in AbaMemorias.MUSICAS.size():
+			var n: String = AbaMemorias.MUSICAS[i][0]
+			_nav_mem(t, 0, 0, true)
+			if m.music_name != n or m.music.stream == null or t.mem.origem(n) == "":
+				ruim += " toca " + n
+			_nav_mem(t, 0, 0, true)
+			if m.music_name != "menu":
+				ruim += " para " + n
+			_nav_mem(t, 0, 1)
+		confere("memorias %s: cada musica toca e para" % caso, ruim == "" and AbaMemorias.lado == 1 and AbaMemorias.faixa == 0, ruim)
+		_nav_mem(t, 0, 1)
+		_nav_mem(t, 0, 0, true)
+		t._vai_aba(0)
+		var fora: String = m.music_name
+		t._vai_aba(3)
+		_nav_mem(t, 0, 0, true)
+		m.go_mode()
+		confere("memorias %s: trocar de aba ou sair volta a musica do menu" % caso, fora == "menu" and m.music_name == "menu", fora + " " + m.music_name)
+		await _quadros(3)
+	m.conq.d.finais = finais
+	m.historia.vistos = vistos
+	m.boss_unlocked = chefe
+	TelaRegistro.aba = 0
+
+
+## O jogador 1 pede ajuda agora. Devolve o companheiro (ou null).
+func _pede(f: Fighter) -> Ajuda:
+	f.controller.l[f.controller.n + 1] = {"ajuda": true, "block": true, "dash": 1}
+	passa()
+	return m.equipe.ajuda[f.pid]
+
+
+func t_ajuda() -> void:
+	var e := _equipe(1)
+	var f: Array = m.fighters
+	var a := _pede(f[0])
+	confere("ajuda: sem mana nao vem", a.fase == "" and e.ajudas == [0, 0] and f[0].meter == 0.0 and f[0].state != Estado.DASH)
+	for p in 2:
+		f[p].meter = 60.0
+	f[0].position.x = -1.2
+	f[1].position.x = 1.2
+	a = _pede(f[0])
+	confere("ajuda: custa uma barra e traz o seguinte", a.fase == "entra" and a.visible and is_equal_approx(f[0].meter, 35.0) and a.data.id == Roster.LIST[1].id and e.ajudas == [1, 0] and m.fighters.size() == 2 and f[0].state != Estado.DASH)
+	var veio := a.recarga
+	await _quadros(100)
+	confere("ajuda: acerta com 60% da forca e sai", f[1].hp < f[1].max_hp and f[1].max_hp - f[1].hp < 82 * 0.6 * 1.3 and a.fase == "" and not a.visible, "%.1f" % (f[1].max_hp - f[1].hp))
+	_pede(f[0])
+	confere("ajuda: recarrega em 8 segundos", a.fase == "" and e.ajudas == [1, 0] and is_equal_approx(veio, 8.0) and a.recarga > 5.0)
+	a.recarga = 0.02
+	await _quadros(4)
+	f[0].set_state(Estado.HITSTUN)
+	f[0].stun = 1.0
+	_pede(f[0])
+	await _quadros(20)
+	confere("ajuda: apanhando nao vale", a.fase == "" and e.ajudas == [1, 0])
+	f[0].set_state(Estado.IDLE)
+	f[0].start_move("light1")
+	_pede(f[0])
+	confere("ajuda: atacando nao vale", a.fase == "")
+	await _quadros(60)
+	# dos dois lados, e defendida
+	f[0].position.x = -1.2
+	f[1].position.x = 1.2
+	f[0].hp = f[0].max_hp
+	f[0].controller.sempre = {"block": true}
+	await _quadros(30)
+	a = _pede(f[1])
+	confere("ajuda: o lado direito tambem chama", a.fase == "entra" and a.facing == -1 and a.data.id == Roster.LIST[4].id and e.ajudas == [1, 1])
+	await _quadros(100)
+	confere("ajuda: da para defender", f[0].hp < f[0].max_hp and f[0].hp > f[0].max_hp * 0.98, "%.1f" % (f[0].max_hp - f[0].hp))
+	m.go_mode()
+
+
+func t_ajuda_todos() -> void:
+	var ruim := ""
+	for i in 16:
+		var d := (i + 1) % 16
+		var e := _equipe(1, [d, i, (i + 2) % 16], [3 if d != 3 and i != 3 else 5, 6, 7])
+		m.fighters[0].meter = 100.0
+		m.fighters[0].position.x = -1.0
+		m.fighters[1].position.x = 1.0
+		_pede(m.fighters[0])
+		await _quadros(130)
+		var tirou: float = m.fighters[1].max_hp - m.fighters[1].hp
+		if e.ajudas[0] != 1 or tirou < 20.0 or tirou > 85.0 or e.ajuda[0].fase != "":
+			ruim += " %s %.0f" % [Roster.LIST[i].id, tirou]
+	confere("ajuda: os 16 acertam, com dano moderado", ruim == "", ruim)
+	m.go_mode()
+
+
+func t_ajuda_ko() -> void:
+	var e := _equipe(1)
+	var f: Array = m.fighters
+	f[0].meter = 30.0
+	f[0].hp = 5.0
+	f[1].hp = 3.0
+	f[0].position.x = -1.0
+	f[1].position.x = 1.0
+	var a := _pede(f[0])
+	await _quadros(60)
+	confere("ajuda: o nocaute vale para quem esta em campo", m.round_state == "ko" and f[1].hp <= 0.0 and f[0].hp > 0.0 and f[0].rounds_won == 1 and f[1].rounds_won == 0)
+	for i in 900:
+		passa()
+		if i % 4 == 0:
+			await process_frame
+		if e.lutas == 1:
+			break
+	await process_frame
+	await process_frame
+	confere("ajuda: a proxima luta comeca limpa", e.lutas == 1 and e.empates == 0 and e.derrubou[0] == [1, 0, 0] and not is_instance_valid(a) and e.ajuda[0].pronta() and e.ajuda[1].data.id == Roster.LIST[5].id)
+	e.atual = [2, 1]
+	e._escala()
+	m.start_match()
+	_maos()
+	m.fighters[0].meter = 100.0
+	_pede(m.fighters[0])
+	confere("ajuda: o ultimo da equipe nao tem ajuda", e.ajuda[0] == null and m.fighters[0].meter == 100.0 and e.ajuda[1] != null)
+	e.recomeca()
+	confere("ajuda: a revanche zera a contagem", e.ajudas == [0, 0] and e.ajuda[0].pronta() and e.ajuda[0].data.id == Roster.LIST[1].id)
+	m.go_mode()
+
+
+func t_ajuda_pausa() -> void:
+	var ruim := ""
+	for quando in [5, 28, 50]:
+		for como in 3:
+			var e := _equipe(1)
+			m.fighters[0].meter = 60.0
+			var a := _pede(m.fighters[0])
+			await _quadros(quando)
+			m.go_pause()
+			var antes := [a.position, a.st_time, a.fase]
+			await _quadros(10)
+			if antes != [a.position, a.st_time, a.fase] or a.fase == "":
+				ruim += " andou na pausa %d" % quando
+			if como == 0:
+				e.recomeca()
+			else:
+				m.sai_da_luta(como == 2)
+			await process_frame
+			await process_frame
+			if is_instance_valid(a):
+				ruim += " sobrou %d/%d" % [quando, como]
+			await _quadros(3)
+	confere("ajuda: para na pausa e some ao recomecar ou sair", ruim == "", ruim)
+
+
+func t_ajuda_teclas() -> void:
+	var e := _equipe(2)
+	var c: Controle = m.ctl
+	await process_frame
+	await process_frame
+	var ruim := ""
+	for p in 2:
+		var t: Dictionary = c.teclas[p]
+		ruim += _aciona(p, Controle.TECLADO, t.down[0], [t.avanco[0]], "tecla")
+		ruim += _aciona(p, Controle.TECLADO, t.down[0], [t[["right", "left"][p]][0], t[["right", "left"][p]][0]], "dois toques")
+	for d in [0, 1]:
+		c._registra(d)
+		c._usou(d)
+	for p in 2:
+		ruim += _aciona(p, p, JOY_BUTTON_DPAD_DOWN, [c.botoes[p].avanco[0]], "controle")
+	c._muda(Controle.TECLADO, c.teclas[0].avanco[0], true)
+	if c.luta(0).ajuda:
+		ruim += " sem baixo"
+	c._muda(Controle.TECLADO, c.teclas[0].avanco[0], false)
+	c.novos_l.clear()
+	confere("ajuda: baixo + avanco, no teclado e no controle, cada jogador a sua", ruim == "" and e.n == 2, ruim)
+	for d in [0, 1]:
+		c._joy(d, false)
+	m.go_mode()
+
+
+## Segura baixo, da os toques e ve se so o jogador p pediu ajuda.
+func _aciona(p: int, dev: int, baixo: int, toques: Array, nome: String) -> String:
+	var c: Controle = m.ctl
+	c._muda(dev, baixo, true)
+	var meu := false
+	var outro := false
+	for k in toques:
+		c._muda(dev, k, true)
+		meu = c.luta(p).ajuda
+		outro = outro or c.luta(1 - p).ajuda
+		c._muda(dev, k, false)
+		c.novos_l.clear()
+	c._muda(dev, baixo, false)
+	c.novos_l.clear()
+	return "" if meu and not outro else " %s do jogador %d" % [nome, p + 1]

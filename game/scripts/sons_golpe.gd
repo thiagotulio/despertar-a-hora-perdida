@@ -43,6 +43,8 @@ static func nomes() -> Array:
 
 
 static func tipo(att: Fighter, mv: Dictionary) -> String:
+	if mv.has("som"):  # golpe de um companheiro (scripts/ajuda.gd)
+		return mv.som
 	var golpe: String = att.move_name if mv.has("startup") else str(mv.get("src", ""))
 	return TIPOS.get(att.data.id, {}).get(golpe, "magia")
 

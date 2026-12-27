@@ -1,8 +1,8 @@
 class_name TelaRegistro
 extends Tela
-## Registro do jogador: conquistas, numeros e dossie dos lutadores e das arenas (dados de scripts/conquistas.gd).
+## Registro do jogador: conquistas, numeros e dossie dos lutadores e das arenas, e memorias (dados de scripts/conquistas.gd).
 
-const ABAS := ["CONQUISTAS", "NÚMEROS", "GALERIA"]
+const ABAS := ["CONQUISTAS", "NÚMEROS", "GALERIA", "MEMÓRIAS"]
 const VISTAS := 5  # fileiras de conquistas por vez
 ## nome no botao, arquivos de voz (varios: um por toque)
 const FALAS := [["Escolha", ["escolha"]], ["Provocação", ["prov"]], ["Resposta", ["resp"]], ["Vitória", ["vit"]], ["Despertar", ["desp"]], ["Derrota", ["ko"]],
@@ -23,6 +23,7 @@ var vez := 0
 var legenda: Label
 var tocando := false   # musica da arena
 var roda := 0
+var mem := AbaMemorias.new(self)
 
 
 func abrir() -> void:
@@ -34,6 +35,8 @@ func fechar() -> void:
 	m.ctl.mudou_aparelho.disconnect(desenha)
 	m.vozes.cala()
 	_musica(false)
+	mem.para()
+	mem.t = null  # solta o ciclo entre a tela e a aba
 
 
 func _musica(on: bool) -> void:
@@ -45,7 +48,7 @@ func _musica(on: bool) -> void:
 func desenha() -> void:
 	limpa()
 	bts.clear()
-	var fundos := ["sombras", "workshop", Roster.STAGES[arena if arenas else Roster.HOME[quem]].id]
+	var fundos := ["sombras", "workshop", Roster.STAGES[arena if arenas else Roster.HOME[quem]].id, "belfry"]
 	MenuPecas.fundo(raiz, fundos[aba], m.CYAN, false, 0.32)
 	MenuPecas.rodape(raiz, m.CYAN)
 	palco = MenuPecas.palco(raiz)
@@ -57,11 +60,14 @@ func desenha() -> void:
 		0: _conquistas()
 		1: _numeros()
 		2: _galeria()
+		3: mem.desenha()
 	var dicas := [["aba", "outra página"], ["back", "volta"]]
 	if aba == 0:
 		dicas.push_front(["dir", "rola a lista"])
 	elif aba == 2:
 		dicas = [["dir", "escolhe"], ["ok", "ouve"]] + dicas
+	elif aba == 3:
+		dicas = [["dir", "escolhe"], ["ok", "toca ou para"]] + dicas
 	m.ctl.dicas(palco, dicas, 842)
 
 
@@ -85,6 +91,7 @@ func _vai_aba(i: int) -> void:
 	aba = i
 	m.vozes.cala()
 	_musica(false)
+	mem.para()
 	m.sfx("menu_move", -6.0)
 	desenha()
 
@@ -388,6 +395,8 @@ func tick(_delta: float) -> void:
 	roda = 0
 	if aba == 2:
 		_nav_galeria(n)
+	elif aba == 3:
+		mem.nav(n)
 	elif aba == 0 and n.dir.y + r != 0:
 		var t := clampi(topo + signi(n.dir.y + r), 0, _fileiras() - VISTAS)
 		if t != topo:

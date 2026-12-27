@@ -852,7 +852,7 @@ func _physics_process(delta: float) -> void:
 		if f.controller == null and not f.dummy and not (trial and trial.demo) and round_state == "fight" and (hitstop > 0.0 or ult_freeze > 0.0):
 			f.inp = human_input(i)
 			f.feed()
-			for k in ["jump", "dash"]:  # estes nao passam pelo buffer: saem no primeiro passo livre
+			for k in ["jump", "dash", "ajuda"]:  # estes nao passam pelo buffer: saem no primeiro passo livre
 				if f.inp.get(k):
 					f.espera[k] = f.inp[k]
 	if hitstop > 0.0:
@@ -921,6 +921,8 @@ func _physics_process(delta: float) -> void:
 		"over":
 			if round_t >= (1.7 if alvo() == 1 else 2.6) and mode == "fight":
 				go_results()
+	if equipe:
+		equipe.passo(delta)
 	for f in fighters:
 		f.tick(delta)
 	regras._push_apart()

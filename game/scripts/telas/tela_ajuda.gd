@@ -29,7 +29,7 @@ const DICAS := [
 	["CONTRA-GOLPE", "heavy", "Acerte o rival no meio do golpe dele: 25% a mais de dano."],
 	["LEVANTAR", "down", "Caiu? Defenda para levantar na hora, ou segure um lado para sair rolando."],
 	["AGARRÃO", "throw", "Passa pela defesa. Para escapar, agarre de volta na hora."],
-	["AVANÇO E RECUO", "dash", "O recuo desvia do golpe logo no começo. O avanço emenda em ataque."],
+	["AVANÇO E RECUO", "dash", "O recuo desvia no começo. O avanço emenda em ataque. Na Equipe, baixo + avanço pede ajuda."],
 	["ALCANCE", "fwd", "O golpe só vale quando a arma encosta no corpo. Quem pisca está protegido."],
 	["MANA", "ult", "Bater, apanhar e defender enchem as barras. A Hora Perdida é o que mais dá."],
 ]

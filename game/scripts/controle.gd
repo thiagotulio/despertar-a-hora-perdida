@@ -694,12 +694,15 @@ func luta(p: int) -> Dictionary:
 	if _apertou(fo, "avanco"):
 		dash = int(x) if x != 0.0 else eu.facing if eu else 1
 	var guard := _segura(fo, "down")
+	# modo Equipe: baixo + avanco (o botao, ou dois toques para a frente) chama o companheiro
+	var ajuda: bool = m.equipe != null and guard and dash != 0 and (_apertou(fo, "avanco") or eu != null and dash == eu.facing)
 	var light := _apertou(fo, "light")
 	var dois := _apertou(fo, "special2")
 	# no ar nao ha agarrao: baixo + fraco continua sendo o golpe aereo
 	var agarra: bool = guard and light and not (eu and eu.position.y > 0.0 and eu.state in [Estado.JUMP, Estado.ATTACK])
 	return {
 		"dash": dash,
+		"ajuda": ajuda,
 		"throw": _apertou(fo, "throw") or agarra,
 		"x": x,
 		"jump": _apertou(fo, "up"),
@@ -772,6 +775,8 @@ func pecas(acao: String, p := 0, fam := "", metade := -1) -> Array:
 			return pecas("down", p, fam, metade) + [{"k": "mais"}] + pecas("heavy", p, fam, metade)
 		"ex1", "ex2":
 			return pecas("special" if acao == "ex1" else "special2", p, fam, metade) + [{"k": "mais"}] + pecas("heavy", p, fam, metade)
+		"ajuda":
+			return pecas("down", p, fam, metade) + [{"k": "mais"}] + pecas("avanco", p, fam, metade)
 		"desperta":
 			return pecas("down", p, fam, metade) + [{"k": "mais"}] + pecas("ult", p, fam, metade)
 		"fwd":

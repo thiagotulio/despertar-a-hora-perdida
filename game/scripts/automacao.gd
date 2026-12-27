@@ -398,7 +398,7 @@ func _auto_modes(delta: float) -> void:
 		"results":
 			if m.equipe:
 				var e: Equipe = m.equipe
-				print("EQUIPE %s x %s -> venceu %d, restaram %d, lutas=%d empates=%d derrubou=%s" % [e.nomes(0), e.nomes(1), e.vencedor + 1, e.resta(e.vencedor), e.lutas, e.empates, e.derrubou])
+				print("EQUIPE %s x %s -> venceu %d, restaram %d, lutas=%d empates=%d derrubou=%s ajudas=%s" % [e.nomes(0), e.nomes(1), e.vencedor + 1, e.resta(e.vencedor), e.lutas, e.empates, e.derrubou, e.ajudas])
 				m.get_tree().quit()
 			elif m.auto_mode == "--torneio":
 				print("LUTA %s x %s -> %s (%d-%d)" % [m.fighters[0].data.id, m.fighters[1].data.id, m.match_winner.data.id, m.fighters[0].rounds_won, m.fighters[1].rounds_won])

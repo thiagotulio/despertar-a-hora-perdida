@@ -7,7 +7,8 @@ const VERMELHO := Color(1.0, 0.42, 0.42)
 const REGRAS := [
 	["Três por equipe", "A ordem da escolha é a ordem de entrada."],
 	["Um round por luta", "Quem perde sai, e o próximo entra na hora."],
-	["Quem vence fica", "Com a vida que sobrou, a mana e um pouco de cura. Vencer rápido cura mais."],
+	["Quem vence fica", "Com a vida e a mana que sobraram. Vencer rápido cura mais."],
+	["Peça ajuda", "O próximo da equipe salta, bate e sai. Custa 1 barra, a cada 8 segundos."],
 	["Quem entra depois", "Chega com uma barra de mana."],
 	["Empatou?", "Os dois saem. Entre os dois últimos, há desempate."],
 ]
@@ -45,10 +46,12 @@ func abrir() -> void:
 	MenuPecas.painel(palco, Rect2(1000, 60, 520, 732), m.CYAN, 0.9)
 	m.lbl(palco, "COMO FUNCIONA", 32, Vector2(1030, 80), m.CYAN.lerp(Color.WHITE, 0.4), HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
 	for i in REGRAS.size():
-		var y := 146.0 + i * 126.0
-		MenuPecas.retangulo(palco, Rect2(1030, y + 6, 5, 96), Color(m.CYAN, 0.6))
+		var y := 142.0 + i * 107.0
+		MenuPecas.retangulo(palco, Rect2(1030, y + 6, 5, 88), Color(m.CYAN, 0.6))
 		m.lbl(palco, REGRAS[i][0], 27, Vector2(1052, y), Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
 		m.lbl(palco, REGRAS[i][1], 23, Vector2(1052, y + 38), MenuPecas.TEXTO, HORIZONTAL_ALIGNMENT_LEFT, 446)
+	var ic: ControleIcone = m.ctl.icone(palco, "ajuda", Vector2(0, 142 + 3 * 107), 36.0)
+	ic.position.x = 1500 - ic.size.x
 	m.ctl.dicas(palco, [["dir", "escolhe"], ["ok", "confirma"], ["back", "volta"]], 838)
 	_marca()
 

@@ -23,6 +23,8 @@ var lutas := 0               # lutas terminadas
 var empates := 0
 var vencedor := -1
 var desempate := false
+var ajudas := [0, 0]         # quantas vezes cada lado chamou um companheiro (scripts/ajuda.gd)
+var ajuda: Array = [null, null]
 var novos: Array = []        # lados em que entrou alguem depois da ultima luta
 
 
@@ -51,6 +53,7 @@ func comeca() -> void:
 	derrubou = [[0, 0, 0], [0, 0, 0]]
 	lutas = 0
 	empates = 0
+	ajudas = [0, 0]
 	vencedor = -1
 	desempate = false
 	novos = []
@@ -85,6 +88,19 @@ func entra() -> void:
 		var f: Fighter = m.fighters[p]
 		f.hp = maxf(1.0, f.max_hp * vida[p])
 		f.meter = mana[p]
+		if is_instance_valid(ajuda[p]):
+			ajuda[p].queue_free()
+		ajuda[p] = null
+		if resta(p) > 1:  # o ultimo da equipe nao tem quem chamar
+			ajuda[p] = Ajuda.new()
+			ajuda[p].prepara(f, times[p][atual[p] + 1], roupas[p][atual[p] + 1])
+
+
+## Cada passo da luta, antes dos lutadores.
+func passo(dt: float) -> void:
+	for p in 2:
+		if is_instance_valid(ajuda[p]):
+			ajuda[p].passo(dt)
 
 
 ## Peso do dano de quem bate: so a CPU contra gente.
