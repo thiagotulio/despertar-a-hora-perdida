@@ -2,6 +2,9 @@ class_name Regras
 extends RefCounted
 ## Regras da luta: dano, defesa, contra-golpe, agarrao, parede, Ruptura e Despertar.
 
+const DESGASTE := 0.25   # quanto da forca do golpe vira desgaste na defesa
+const TONTO := 0.95      # segundos aberto depois que a defesa quebra
+
 var m: Jogo
 
 
@@ -59,6 +62,9 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 			return "block"
 		var chip: float = mv.get("chip", 0.12 if mv.get("cost", 0.0) > 0.0 else 0.04)
 		def.hp = maxf(1.0, def.hp - dmg * chip)
+		if _desgasta(def, dmg * (0.5 if mv.get("cost", 0.0) >= 100.0 else 1.0)):  # a suprema tem muitos golpes
+			_quebra_defesa(att, def, spark_pos, dir)
+			return "block"
 		def.stun = maxf(0.15, mv.stun * 0.6)
 		def.set_state(Estado.BLOCKSTUN)
 		def.vel.x = dir * (kb * 0.7 + 1.0)
@@ -83,6 +89,8 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 	dmg *= scale
 	if m.torre:
 		dmg = m.torre.ajusta(att, def, dmg, mv.get("cost", 0.0) > 0.0)
+	if m.fenda:
+		dmg = m.fenda.ajusta(att, def, dmg)
 	var e: Dictionary = m.est[att.pid]
 	e.neste = dmg if def.combo_taken == 0 else e.neste + dmg
 	e.dano += minf(dmg, def.hp)
@@ -166,6 +174,35 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 	return "hit"
 
 
+## Gasta a defesa e diz se ela acabou. Nas licoes e nos desafios ela nao quebra.
+func _desgasta(def: Fighter, forca: float) -> bool:
+	if m.game_mode in [Modo.DESAFIOS, Modo.TUTORIAL]:
+		return false
+	def.guarda += forca * DESGASTE * (m.fenda.desgaste() if m.fenda else 1.0)
+	def.guarda_t = 1.1
+	return def.guarda >= Fighter.GUARDA_MAX
+
+
+## Defesa quebrada: quem so se tranca fica aberto por quase um segundo.
+func _quebra_defesa(att: Fighter, def: Fighter, at: Vector3, dir: int) -> void:
+	m.quebras += 1
+	def.guarda = 0.0
+	def.guard_t = 9.0
+	def.stun = TONTO
+	def.set_state(Estado.HITSTUN)
+	def.combo_taken = 0
+	def.vel.x = dir * 2.0
+	m.hitstop = 0.16
+	m.shake(0.25)
+	m.flash(0.25, Color(0.6, 0.85, 1.0))
+	m.fx.spark(at, Color(0.6, 0.85, 1.0), 0, true)
+	m.fx.glow_burst(def.position + Vector3(0, 1.0, -0.2), Color(0.5, 0.8, 1.0), 1.0)
+	m.golpe_som.toca("defesa_forte", 4.0, 0.75)
+	m.golpe_som.toca("parede", 0.0, 1.35)
+	m._vibra(def, "forte")
+	m._tag(att.pid, "DEFESA QUEBRADA!")
+
+
 ## Mexeu com o gato dormindo: projetil vira energia, golpe corpo a corpo volta como choque.
 func _nap_shock(att: Fighter, def: Fighter, mv: Dictionary, at: Vector3) -> void:
 	m.sfx("choque", 0.0, 0.05)
@@ -190,6 +227,7 @@ func _nap_shock(att: Fighter, def: Fighter, mv: Dictionary, at: Vector3) -> void
 func _perfect_guard(att: Fighter, def: Fighter, mv: Dictionary, at: Vector3) -> void:
 	def.guard_t = 9.0
 	_ganha(def, 12.0)
+	def.guarda = maxf(0.0, def.guarda - 40.0)  # acertar o instante tambem conserta a defesa
 	def.set_state(Estado.IDLE)
 	def.invuln = 0.1
 	m.fx.clock_face(def.position + Vector3(0, 1.1, 0), def.data.color)

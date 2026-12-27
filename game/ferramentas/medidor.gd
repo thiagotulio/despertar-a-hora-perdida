@@ -107,6 +107,7 @@ func _ia(p: int):
 
 
 func _comeca() -> void:
+	m.auto_mode = "--medidor"  # sem replay nem pagina de manhwa: eles esperam alguem apertar um botao
 	m.game_mode = Modo.CPU_CPU if dif < 0 else 0
 	m.diff = maxi(0, dif)
 	m.sel = fila.pop_front()
@@ -144,7 +145,8 @@ func _physics_process(_dt: float) -> bool:
 					l.erase(c)
 			l.rounds = m.fighters[p].rounds_won
 			s.append(l)
-		print("MEDE " + JSON.stringify({"v": m.match_winner.pid, "q": quadros, "l": s}))
+		print("MEDE " + JSON.stringify({"v": m.match_winner.pid, "q": quadros, "l": s, "qb": m.quebras}))
+		m.quebras = 0
 		quadros = maxi(1, quadros)
 		return false
 	if m.mode == "fight" and m.round_state == "fight" and m.hitstop <= 0.0 and m.ult_freeze <= 0.0:

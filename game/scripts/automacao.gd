@@ -16,7 +16,7 @@ var am_mode := ""
 var am_shot := false
 
 
-const MODOS := ["--autofight", "--posetest", "--menus", "--showcase", "--historia", "--torre", "--torneio", "--treino", "--filme", "--video", "--desafios", "--alinhar"]
+const MODOS := ["--autofight", "--posetest", "--menus", "--showcase", "--historia", "--torre", "--fenda", "--torneio", "--treino", "--filme", "--video", "--desafios", "--alinhar"]
 
 
 func _init(jogo: Jogo) -> void:
@@ -89,7 +89,7 @@ func comeca(args: PackedStringArray) -> void:
 			m.sel = [indice(args, "--sel", randi() % n, n), indice(args, "--sel", randi() % n, n, 2)]
 			m.stage_idx = indice(args, "--stage", randi() % Roster.STAGES.size(), Roster.STAGES.size())
 			m.start_match()
-		"--historia", "--torre", "--torneio", "--treino", "--filme", "--desafios", "--alinhar": _auto_start(args)
+		"--historia", "--torre", "--fenda", "--torneio", "--treino", "--filme", "--desafios", "--alinhar": _auto_start(args)
 		_: m.go_title()
 	if "--roteiro" in args:
 		var rt := Roteiro.new()
@@ -182,7 +182,7 @@ func _auto_step(delta: float) -> void:
 			auto_idx = 2
 			m.get_tree().quit()
 		return
-	if m.auto_mode in ["--historia", "--torneio", "--treino", "--desafios", "--torre"]:
+	if m.auto_mode in ["--historia", "--torneio", "--treino", "--desafios", "--torre", "--fenda"]:
 		_auto_modes(delta)
 		return
 	if m.auto_mode == "--video":
@@ -283,6 +283,9 @@ func _auto_start(args: PackedStringArray) -> void:
 		"--torre":
 			m.sel = [hero, 0]
 			m.comeca_torre()
+		"--fenda":  # oito fendas, uma data para cada
+			m.sel = [hero, 0]
+			m.comeca_fenda()
 		"--treino":
 			m.game_mode = Modo.TREINO
 			m.sel = [hero, 1]
@@ -367,6 +370,17 @@ func _auto_modes(delta: float) -> void:
 			elif am_t > 0.1:
 				m.torre.pega(m.torre.ofertas().pick_random())
 				m.sobe_torre()
+		"fenda":
+			if m.fenda.acabou():
+				print("FENDA %s %s pontos=%d rank=%s fechou=%s placar=%s" % [m.fighters[0].data.id, m.fenda.nomes() if m.fenda.etapa < Fenda.LUTAS else m.fenda.regra[1], m.fenda.total, Fenda.rank(m.fenda.total)[1], m.fenda.fechou, m.fenda.placar])
+				auto_idx += 1
+				if auto_idx >= 8:
+					m.get_tree().quit()
+				else:
+					m.comeca_fenda()
+					m.fenda = Fenda.new(m, "2027-01-%02d" % (auto_idx + 1))
+			elif am_t > 0.1:
+				m.fenda.lutar()
 		"dialog":
 			if am_t > 1.2 * m.base_speed and not am_shot:
 				am_shot = true

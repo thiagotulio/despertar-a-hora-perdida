@@ -401,6 +401,88 @@ func t_sair_em_qualquer_hora() -> void:
 	confere("sair da luta no meio de cada suprema", true)
 
 
+func t_quebra_de_defesa() -> void:
+	var l := luta(3, 1)
+	var a: Fighter = l[0]
+	var b: Fighter = l[1]
+	b.controller.sempre = {"block": true, "late": true}
+	var quando := 0
+	for i in 900:
+		if a.can_act():
+			a.position.x = b.position.x - 1.0
+			a.start_move("light1")
+		passa()
+		if b.state == Estado.HITSTUN:
+			quando = i
+			break
+	confere("segurar a defesa sem parar uma hora quebra", quando > 120 and quando < 900 and m.quebras > 0, "passo %d" % quando)
+	confere("a quebra deixa aberto e zera o desgaste", b.stun > 0.8 and b.guarda == 0.0 and b.hp > b.max_hp * 0.9, "hp %.0f" % b.hp)
+	l = luta(3, 1)
+	b = l[1]
+	b.guarda = 60.0
+	passa(240)
+	confere("a defesa se recupera sozinha", b.guarda == 0.0, "%.0f" % b.guarda)
+
+
+func t_fenda_do_dia() -> void:
+	var s := Fenda.sorteio("2026-12-26")
+	confere("a mesma data sorteia a mesma fenda", s == Fenda.sorteio("2026-12-26") and s != Fenda.sorteio("2026-12-27"))
+	var ruim := ""
+	for i in 200:
+		var d := Time.get_date_string_from_unix_time(1798243200 + i * 86400)
+		var x := Fenda.sorteio(d)
+		if x.regras[0] == x.regras[1] or x.rivais.size() != 4 or Roster.BOSS in x.rivais or x.rivais.count(x.rivais[0]) > 1:
+			ruim = d
+	confere("sorteio sem repetir regra nem rival", ruim == "", ruim)
+	confere("vespera atravessa o ano", Fenda.vespera("2027-01-01") == "2026-12-31")
+	var antes: Dictionary = m.fenda_rec
+	m.fenda_rec = {"dia": "2026-12-25", "pontos": 900, "seq": 4, "fechadas": 9, "ultimo": "2026-12-25"}
+	m.game_mode = Modo.FENDA
+	for k in Fenda.REGRAS.size():  # cada regra numa luta, sem erro e com efeito
+		m.sel = [s.rivais[0], 1]
+		m.fenda = Fenda.new(m, "2026-12-26")
+		m.fenda.regra = Fenda.REGRAS[k]
+		m.fenda.lutar()
+		m.round_state = "fight"
+		var a: Fighter = m.fighters[0]
+		var b: Fighter = m.fighters[1]
+		for l in m.fighters:
+			l.controller = Mao.new()
+			l.set_state(Estado.IDLE)
+		var vale := false
+		match Fenda.REGRAS[k][0]:
+			"leve": vale = a.grav < Fighter.GRAV and b.grav < Fighter.GRAV
+			"mare":
+				passa(60)
+				vale = a.meter > 7.0 and b.meter > 7.0
+			"vidro": vale = m.fenda.desgaste() > 1.0
+			"sangue": vale = is_equal_approx(m.fenda.ajusta(a, b, 10.0), 14.0)
+			"vento": vale = a.data.speed > Roster.LIST[m.sel[0]].speed and b.data.speed > Roster.LIST[m.sel[1]].speed
+			"veneno":
+				passa(60)
+				vale = a.hp < a.max_hp and b.hp < b.max_hp
+			"desperta": vale = a.desperto_t > 0.0 and b.desperto_t > 0.0
+			"relogio": vale = m.timer <= 30.0
+		confere("regra %s vale na luta" % Fenda.REGRAS[k][0], vale)
+	confere("o heroi nunca luta contra ele mesmo", not m.sel[0] in m.fenda.rivais and m.fenda.rivais.size() == 3)
+	for i in 3:
+		m.fenda.lutar()
+		m.match_winner = m.fighters[0]
+		m.fenda.terminou()
+	var c: Dictionary = m.fenda_rec
+	confere("fechar no dia seguinte aumenta a sequencia", m.fenda.fechou and c.seq == 5 and c.fechadas == 10 and c.pontos == m.fenda.total, str(c))
+	m.fenda = Fenda.new(m, "2026-12-26")
+	m.fenda.lutar()
+	m.match_winner = m.fighters[1]
+	m.fenda.terminou()
+	confere("perder encerra, sem apagar o melhor do dia", m.fenda.acabou() and not m.fenda.fechou and m.fenda_rec.pontos == c.pontos and m.fenda_rec.seq == 5)
+	m.fenda = Fenda.new(m, "2026-12-29")
+	confere("pular um dia zera a sequencia", Fenda.sequencia(m.fenda_rec, "2026-12-29") == 0)
+	m.fenda_rec = antes
+	luta(0, 1)
+	confere("a regra nao vaza para outra luta", m.fenda == null and m.fighters[0].grav == Fighter.GRAV)
+
+
 func t_recuo_pisca() -> void:
 	var l := luta(0, 1, 1.2)
 	l[1].controller.l[1] = {"light": true}

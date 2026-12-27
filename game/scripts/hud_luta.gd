@@ -91,6 +91,7 @@ func _draw() -> void:
 		var f: Fighter = m.fighters[p]
 		_vida(p, f)
 		_retrato(p, f)
+		_guarda(p, f)
 		_mana(p, f)
 		_desperta(p, f)
 	_relogio()
@@ -136,6 +137,21 @@ func _vida(p: int, f: Fighter) -> void:
 		_contorno(lo.call(14.0), OURO if on else Color(0.6, 0.7, 0.85, 0.7))
 		if on:
 			draw_colored_polygon(lo.call(9.0), OURO)
+
+
+## Defesa que resta, so enquanto esta gasta.
+func _guarda(p: int, f: Fighter) -> void:
+	if f.guarda <= 0.5:
+		return
+	var r := clampf(1.0 - f.guarda / Fighter.GUARDA_MAX, 0.0, 1.0)
+	var pulso: float = 0.5 + 0.5 * sin(m.clock * 16.0)
+	var cor := SANGUE.lerp(OURO, pulso) if r < 0.4 else Color(0.55, 0.85, 1.0)
+	var some := clampf(f.guarda / 12.0, 0.0, 1.0)
+	draw_colored_polygon(_fita(p, VX + 356, VX + 496, 90, 25), Color(TINTA, 0.82 * some))
+	_txt(p, VX + 368, 104, "DEFESA", 14, Color(cor.lerp(Color.WHITE, 0.4), some), null, 0)
+	draw_colored_polygon(_fita(p, VX + 364, VX + 488, 107, 5), Color(0.1, 0.17, 0.32, some))
+	if r > 0.02:
+		draw_colored_polygon(_fita(p, VX + 364, VX + 364 + 124 * r, 107, 5), Color(cor, some))
 
 
 func _retrato(p: int, f: Fighter) -> void:
@@ -212,7 +228,7 @@ func _desperta(p: int, f: Fighter) -> void:
 func _relogio() -> void:
 	var c := Vector2(800, 64)
 	var infinito: bool = m.training()
-	var resta := 1.0 if infinito else clampf(m.timer / m.ROUND_TIME, 0.0, 1.0)
+	var resta := 1.0 if infinito else clampf(m.timer / (m.fenda.limite() if m.fenda else m.ROUND_TIME), 0.0, 1.0)
 	var aperto: bool = not infinito and m.timer <= 10.0
 	var cor: Color = SANGUE.lerp(OURO, 0.5 + 0.5 * sin(m.clock * 9.0)) if aperto else m.CYAN
 	var hexa := func(r: float) -> PackedVector2Array:

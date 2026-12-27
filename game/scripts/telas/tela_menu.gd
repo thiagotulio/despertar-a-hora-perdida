@@ -8,6 +8,7 @@ const ITENS := [
 	["1 JOGADOR VS CPU", Modo.CPU, ["park"], "market", "Escolha seu lutador, o rival e a arena. Melhor de três rounds contra a máquina."],
 	["2 JOGADORES", Modo.DOIS, ["do", "dami"], "workshop", "Dois jogadores na mesma tela, um contra o outro."],
 	["A TORRE", Modo.TORRE, ["nara"], "sombras", "Suba andar por andar com a mesma vida. A cada vitória, escolha uma bênção. Até onde você chega?"],
+	["FENDA DO DIA", Modo.FENDA, ["elia"], "dungeon", "Três lutas com uma regra que muda todo dia, igual para todo mundo. Feche a fenda, some pontos e volte amanhã."],
 	["TORNEIO", Modo.TORNEIO, ["yoon"], "belfry", "Oito lutadores numa chave: quartas, semifinal e final. Um ou dois jogadores atrás da mesma taça."],
 	["DESAFIOS DE COMBO", Modo.DESAFIOS, ["mae"], "ameixeiras", "Oito combos com cada lutador, do mais fácil ao mais longo. O jogo mostra como se faz."],
 	["TREINO", Modo.TREINO, ["cheol"], "forja", "Sem relógio. O boneco defende, luta ou repete o que você grava, com os dados de cada golpe."],
@@ -18,7 +19,7 @@ const ITENS := [
 	["COMO JOGAR", -1, ["elia"], "coroas", "Os botões, a defesa, a mana e os golpes de cada lutador."],
 	["SAIR", -3, ["gato"], "telhado", "Bolota fica cuidando do campanário. Seu progresso é salvo ao sair."],
 ]
-const MODOS := 8  # os primeiros sao modos de jogo; o resto e utilidade
+const MODOS := 9  # os primeiros sao modos de jogo; o resto e utilidade
 static var idx := 0
 
 var bts: Array = []
@@ -56,7 +57,7 @@ func abrir() -> void:
 			y += 14.0
 		var grande := i < MODOS
 		# a lista acompanha a borda inclinada do fundo
-		var b := MenuPecas.botao(palco, m, ITENS[i][0], Rect2(70, y, 540 - (y - 164.0) * 0.16 if grande else 400.0, 51 if grande else 39), 33 if grande else 25)
+		var b := MenuPecas.botao(palco, m, ITENS[i][0], Rect2(70, y, 540 - (y - 164.0) * 0.16 if grande else 400.0, 47 if grande else 37), 31 if grande else 24)
 		if not grande:
 			b.apagado = MenuPecas.FRACO
 		b.apontou.connect(_vai.bind(i))
@@ -65,7 +66,7 @@ func abrir() -> void:
 		if b.escolhido:
 			b.t = 1.0
 		bts.append(b)
-		y += 54.5 if grande else 42.0
+		y += 50.0 if grande else 40.0
 	m.ctl.dicas(palco, [["dir", "escolhe"], ["ok", "confirma"], ["back", "volta"]], 838)
 	_mostra()
 
@@ -159,6 +160,13 @@ func _dados(cod: int) -> Dictionary:
 					melhor = m.torre_rec[id]
 					com = _lut(id).name
 			t = "Recorde: andar %d com %s   •   Rank %s" % [melhor, com, Torre.rank(melhor)[1]] if melhor > 0 else "Ninguém subiu ainda"
+		Modo.FENDA:
+			var hoje := Fenda.hoje()
+			var pts := Fenda.pontos_de(m.fenda_rec, hoje)
+			var seq := Fenda.sequencia(m.fenda_rec, hoje)
+			t = "Hoje: %s   •   " % Fenda.REGRAS[Fenda.sorteio(hoje).regras[0]][1]
+			t += "%s pontos, rank %s" % [Fenda.milhar(pts), Fenda.rank(pts)[1]] if pts > 0 else "ainda aberta"
+			t += "   •   %d dias seguidos" % seq if seq > 1 else ""
 		8:
 			var tot := Torneio.total(m)
 			var melhor := ""

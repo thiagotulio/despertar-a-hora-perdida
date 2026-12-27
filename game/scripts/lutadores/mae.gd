@@ -2,7 +2,7 @@ extends RefCounted
 ## DADOS (so constantes; nao cite Fighter, Golpes nem Roster aqui).
 const DATA := {
 	"id": "mae", "name": "CHAE MAE-HWA", "title": "A Espada da Última Flor", "rank": "ESPADACHIM BEBERRONA",
-	"style": "sword", "color": Color(1.0, 0.45, 0.65), "hp": 1020.0, "speed": 5.2, "power": 0.98, "throw_back": false,
+	"style": "sword", "color": Color(1.0, 0.45, 0.65), "hp": 1050.0, "speed": 5.2, "power": 1.04, "throw_back": false,
 	"special": "Passo da Pétala", "special2": "Gole", "ult": "Mil Flores", "stats": [3, 4, 4],
 	"desc": "Mestra de um templo de espada falido. Fala como sábia, mas só pensa em bebida e bolinhos. Luta melhor torta do que reta.",
 	"special_desc": "Solta pétalas que flutuam devagar e disparam todas juntas no rival.",

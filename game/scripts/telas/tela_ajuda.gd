@@ -22,6 +22,7 @@ const GOLPES := [
 const DICAS := [
 	["COMBO", "light", "Fraco até 3 vezes e forte: o rival voa. Habilidade e suprema emendam no combo."],
 	["HORA PERDIDA", "down", "Defenda no instante exato do golpe. O rival congela e você ganha mana."],
+	["DEFESA QUEBRADA", "down", "Defender sem parar gasta a defesa. Se ela acabar, você fica aberto por um segundo."],
 	["COMBO NO AR", "up", "Depois do forte, pule e bata fraco, fraco, forte. O último joga na parede."],
 	["RUPTURA", "throw", "Apanhando, aperte agarrar para sair do combo. Custa 2 barras."],
 	["DESPERTAR", "desperta", "Com menos de 35% da vida, uma vez por luta: 10 segundos mais forte e mais rápido."],
@@ -30,6 +31,7 @@ const DICAS := [
 	["AGARRÃO", "throw", "Passa pela defesa. Para escapar, agarre de volta na hora."],
 	["AVANÇO E RECUO", "dash", "O recuo desvia do golpe logo no começo. O avanço emenda em ataque."],
 	["ALCANCE", "fwd", "O golpe só vale quando a arma encosta no corpo. Quem pisca está protegido."],
+	["MANA", "ult", "Bater, apanhar e defender enchem as barras. A Hora Perdida é o que mais dá."],
 ]
 
 var aba := -1
@@ -134,11 +136,11 @@ func _golpes() -> void:
 func _dicas() -> void:
 	for i in DICAS.size():
 		var d: Array = DICAS[i]
-		var p := _cartao(Vector2(80 + i % 2 * 730, 172 + i / 2 * 129), Vector2(710, 119))
-		var ic: ControleIcone = m.ctl.icone(p, d[1], Vector2(0, 40), 40.0, _quem())
+		var p := _cartao(Vector2(80 + i % 2 * 730, 170 + i / 2 * 108), Vector2(710, 101))
+		var ic: ControleIcone = m.ctl.icone(p, d[1], Vector2(0, 31), 40.0, _quem())
 		ic.position.x = 95 - ic.size.x * 0.5
-		m.lbl(p, d[0], 23, Vector2(192, 9), m.CYAN, HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
-		var l: Label = m.lbl(p, d[2], 21, Vector2(192, 44), Color(0.92, 0.95, 1.0), HORIZONTAL_ALIGNMENT_LEFT, 500)
+		m.lbl(p, d[0], 23, Vector2(192, 4), m.CYAN, HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
+		var l: Label = m.lbl(p, d[2], 21, Vector2(192, 36), Color(0.92, 0.95, 1.0), HORIZONTAL_ALIGNMENT_LEFT, 500)
 		l.size.x = 500  # so vale depois de ligar a quebra de linha
 
 

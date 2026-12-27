@@ -47,12 +47,16 @@ var dummy := false
 var guard_t := 9.0        # ha quanto tempo a defesa foi apertada (Hora Perdida)
 var guard_gap := 9.0      # intervalo desde a ultima vez que apertou, contra apertar sem parar
 var was_guarding := false
+var grav := GRAV          # a Fenda do Dia pode deixar a queda mais lenta
+var guarda := 0.0         # desgaste da defesa: em GUARDA_MAX ela quebra
+var guarda_t := 0.0       # tempo ate comecar a se recuperar
 var throw_done := false
 var finishing := false    # saraivada no ultimo golpe
 var contact := Vector3.ZERO  # onde o ultimo golpe encostou
 var boost := 0.0          # Tempera do ferreiro: tempo restante
 var ghost_t := 0.0
 const PERFECT := 0.13
+const GUARDA_MAX := 100.0
 const BURST := 50.0       # mana da Ruptura
 var wall_ok := false      # o proximo encontro com a parede quica
 var hurt_by_ult := false
@@ -119,6 +123,8 @@ func reset_round(x: float, f: int) -> void:
 	combo_taken = 0
 	invuln = 0.0
 	guard_t = 9.0
+	guarda = 0.0
+	guarda_t = 0.0
 	wall_ok = false
 	air_attack_used = false
 	buffer = ""
@@ -284,6 +290,9 @@ func _contagens(dt: float) -> void:
 	invuln = maxf(0.0, invuln - dt)
 	flash_t = maxf(0.0, flash_t - dt)
 	boost = maxf(0.0, boost - dt)
+	guarda_t = maxf(0.0, guarda_t - dt)
+	if guarda_t <= 0.0:
+		guarda = maxf(0.0, guarda - 28.0 * dt)
 	if desperto_t > 0.0 and hp > 0.0:
 		desperto_t = maxf(0.0, desperto_t - dt)
 		if desperto_t <= 0.0:
@@ -409,7 +418,7 @@ func _livre(dt: float, ix: float) -> void:
 func _anda(dt: float) -> void:
 	var floating: bool = state == Estado.ATTACK and move.get("float", false)
 	if not floating and state != Estado.FROZEN:
-		vel.y -= GRAV * dt
+		vel.y -= grav * dt
 	position += Vector3(vel.x, vel.y, 0.0) * dt
 	if position.y <= 0.0:
 		position.y = 0.0

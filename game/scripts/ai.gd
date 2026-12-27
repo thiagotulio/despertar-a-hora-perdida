@@ -258,6 +258,10 @@ func _reage(me: Fighter, opp: Fighter, out: Dictionary, dist: float, toward: flo
 		wait_t = 0.4
 		return true
 	if me.can_act() and (bala > 0.0 or _antecipa(opp, dist) or ve_golpe and randf() < level * (0.55 + est[2] * 0.35)):
+		if me.guarda > 68.0 and bala <= 0.0 and not _encurralado(me, -toward) and randf() < level * 0.7:  # defesa por um fio: sai de perto
+			queue.clear()
+			out.dash = -int(toward)
+			return true
 		block_t = randf_range(0.25, 0.55)
 		if bala > 0.0:
 			block_t = bala + 0.12
@@ -398,7 +402,7 @@ func _escolhe(me: Fighter, opp: Fighter, out: Dictionary, dist: float, toward: f
 	elif game.wall_ahead(me):
 		out.jump = true
 		out.x = toward
-	elif visto.s in [Estado.BLOCK, Estado.BLOCKSTUN] and dist < 1.15 and randf() < (0.15 + level * (0.25 + defende * 0.35 + est[3] * 0.1)) * minf(1.3, _peso("throw")):
+	elif visto.s in [Estado.BLOCK, Estado.BLOCKSTUN] and dist < 1.15 and randf() < (0.15 + level * (0.25 + defende * 0.35 + est[3] * 0.1)) * minf(1.3, _peso("throw")) * (0.3 if opp.guarda > 38.0 else 1.0):
 		_abre("throw", me)
 	elif dist > 1.4 and dist < jeito.gosta - 0.6 and me.meter >= 20.0 and not _encurralado(me, -toward) and randf() < est[1] * 0.13:  # guarda distancia
 		move_dir = -toward
@@ -569,6 +573,8 @@ func _responde(me: Fighter, opp: Fighter, dist: float) -> bool:
 
 ## O rival defendeu o comeco do combo: para antes do golpe aberto e agarra, recua, defende ou insiste.
 func _para_na_defesa(me: Fighter, toward: float) -> void:
+	if randf() < level * (0.85 if me.opp.guarda > 38.0 else 0.25):  # desgasta a defesa dele: continua batendo
+		return
 	queue.clear()
 	var r := randf()
 	if r < 0.3 + defende * 0.3:

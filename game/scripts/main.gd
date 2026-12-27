@@ -34,6 +34,8 @@ var torre: Torre = null
 var torre_rec := {}   # lutador -> andares vencidos
 var torneio: Torneio = null  # modo torneio; existe desde a selecao
 var torneio_rec := {}  # lutador -> titulos
+var fenda: Fenda = null  # modo Fenda do Dia
+var fenda_rec := {}      # dia, pontos, seq, fechadas, ultimo, recorde (veja Fenda.le)
 var est := [{}, {}]   # numeros da luta, por lado
 var diff := 1
 var story_step := 0
@@ -55,6 +57,7 @@ var bursts := 0
 var chases := 0
 var walls := 0
 var contras := 0
+var quebras := 0  # defesas quebradas
 var despertares := 0
 var trial: Desafios = null
 var trials_done := {}
@@ -463,9 +466,10 @@ func training() -> bool:
 func go_select() -> void:
 	play_music("menu")
 	torre = null
+	fenda = null
 	if torneio:
 		torneio.na_selecao()
-	sel_locked = [false, game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO]]
+	sel_locked = [false, game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO, Modo.FENDA]]
 	sel = [sel[0] % n_play(), sel[1] % n_play()]
 	cor = [cor_de(0), 0]
 	clear_fighters()
@@ -507,6 +511,7 @@ func _load_progress() -> void:
 	diff = clampi(int(dif), 0, Roster.DIFFS.size() - 1) if dif is int or dif is float else 1
 	trials_done = Desafios.le(cf.get_value("jogo", "desafios", {}))
 	torre_rec = Torneio.le_numeros(cf.get_value("jogo", "torre", {}), 1 << 30)
+	fenda_rec = Fenda.le(cf.get_value("jogo", "fenda", {}))
 	torneio_rec = Torneio.le(cf.get_value("jogo", "torneios", {}))
 	cor_pref = Torneio.le_numeros(cf.get_value("jogo", "cores", {}), Cores.TOTAL - 1)
 
@@ -520,6 +525,7 @@ func _save_progress() -> void:
 	cf.set_value("jogo", "dificuldade", diff)
 	cf.set_value("jogo", "desafios", trials_done)
 	cf.set_value("jogo", "torre", torre_rec)
+	cf.set_value("jogo", "fenda", fenda_rec)
 	cf.set_value("jogo", "torneios", torneio_rec)
 	cf.set_value("jogo", "cores", cor_pref)
 	conq.grava(cf)
@@ -650,6 +656,7 @@ func selecao_ok() -> void:
 			stage_idx = Roster.HOME[sel[0]]
 			start_match()
 		Modo.TORRE: comeca_torre()
+		Modo.FENDA: comeca_fenda()
 		Modo.CPU, Modo.HISTORIA: go_diff()
 		_: go_stage()
 
@@ -667,9 +674,17 @@ func sobe_torre() -> void:
 	start_match()
 
 
+func comeca_fenda() -> void:
+	game_mode = Modo.FENDA
+	fenda = Fenda.new(self)
+	clear_hud()
+	clear_fighters()
+	abre(TelaFenda.new(), "fenda")
+
+
 ## Rounds para vencer a luta.
 func alvo() -> int:
-	return 1 if game_mode == Modo.TORRE else 2
+	return 1 if game_mode in [Modo.TORRE, Modo.FENDA] else 2
 
 
 # ================================================================== partida
@@ -679,6 +694,8 @@ func start_match() -> void:
 	paused = false
 	if game_mode != Modo.TORRE:
 		torre = null
+	if game_mode != Modo.FENDA:
+		fenda = null
 	Engine.time_scale = base_speed
 	clear_menu()
 	clear_fighters()
@@ -689,10 +706,10 @@ func start_match() -> void:
 	b.opp = a
 	if game_mode == Modo.CPU_CPU:
 		a.controller = FighterAI.new(0.7)
-	elif auto_mode in ["--historia", "--torre"]:
+	elif auto_mode in ["--historia", "--torre", "--fenda"]:
 		a.controller = FighterAI.new(1.0)
 	if game_mode != Modo.DOIS:
-		b.controller = FighterAI.new(Roster.DIFFS[diff].level if game_mode in [Modo.CPU, Modo.HISTORIA] else torre.nivel() if game_mode == Modo.TORRE else 0.7)
+		b.controller = FighterAI.new(Roster.DIFFS[diff].level if game_mode in [Modo.CPU, Modo.HISTORIA] else torre.nivel() if game_mode == Modo.TORRE else fenda.nivel() if fenda else 0.7)
 	if game_mode == Modo.TORNEIO:
 		torneio.arma(a, b)
 	if training():
@@ -708,6 +725,8 @@ func start_match() -> void:
 	vozes.prepara([a.data.id, b.data.id])
 	if game_mode == Modo.TORRE:
 		torre.arma(a, b)
+	elif fenda:
+		fenda.arma(a, b)
 	for p in 2:
 		est[p] = {"dano": 0.0, "golpes": 0, "combo": 0, "perfeitas": 0, "supremas": 0, "contras": 0, "neste": 0.0}
 	hitstop = 0.0
@@ -731,11 +750,15 @@ func start_round() -> void:
 	fighters[1].reset_round(2.4, -1)
 	if game_mode == Modo.TORRE:
 		torre.entra(fighters[0], fighters[1])
+	elif fenda:
+		fenda.entra()
 	limpa_golpes()
 	var opp_name: String = fighters[1].data.name
 	if game_mode == Modo.TORRE:
 		var g: String = "GUARDIÃO %s\n" % torre.afixo if torre.guardiao() else ""
 		show_system("[ TORRE ]  Andar %d" % torre.andar, g + "Derrote %s." % opp_name, 2.2, Color(1.0, 0.45, 0.35) if g != "" else CYAN)
+	elif fenda:
+		show_system("[ FENDA ]  %s" % ("Guardião" if fenda.guardiao() else "Luta %d de %d" % [fenda.etapa + 1, Fenda.LUTAS]), "%s\nDerrote %s." % [fenda.nomes(), opp_name], 1.5, fenda.regra[4])
 	elif not game_mode in [Modo.DESAFIOS, Modo.TUTORIAL]:  # no desafio ja ha a janela do combo
 		show_system("[ MISSÃO ]  Round %d" % round_num, "Derrote %s." % opp_name if game_mode in [Modo.CPU, Modo.HISTORIA] else "Complete a sequência" if game_mode == Modo.DESAFIOS else "Treino livre" if game_mode == Modo.TREINO else "%s  vs  %s" % [fighters[0].data.name, opp_name])
 	sfx("system")
@@ -827,8 +850,8 @@ func _physics_process(delta: float) -> void:
 		"intro":
 			if round_t > 0.25 and round_t - delta <= 0.25:
 				if not game_mode in [Modo.DESAFIOS, Modo.TUTORIAL]:  # nos desafios, taparia a sequencia de botoes
-					announce("ANDAR %d" % torre.andar if game_mode == Modo.TORRE else "ROUND FINAL" if round_final() else "ROUND %d" % round_num, Color.WHITE, 322.0, 0.72)
-					if game_mode != Modo.TORRE:
+					announce("ANDAR %d" % torre.andar if game_mode == Modo.TORRE else ("GUARDIÃO" if fenda.guardiao() else "LUTA %d" % (fenda.etapa + 1)) if fenda else "ROUND FINAL" if round_final() else "ROUND %d" % round_num, Color.WHITE, 322.0, 0.72)
+					if not game_mode in [Modo.TORRE, Modo.FENDA]:
 						sfx("voz_final" if round_final() else "voz_round%d" % round_num, 3.0, 0.0)
 				sfx("gong", -6.0, 0.0)
 			if round_t > 1.7 and round_t - delta <= 1.7:
@@ -842,6 +865,8 @@ func _physics_process(delta: float) -> void:
 		"fight":
 			if not training():
 				timer -= delta
+			if fenda:
+				fenda.tick(delta)
 			for i in 2:
 				var f: Fighter = fighters[i]
 				if f.dummy:
@@ -869,7 +894,7 @@ func _physics_process(delta: float) -> void:
 			if round_t >= 2.7:
 				_after_ko()
 		"over":
-			if round_t >= (1.7 if game_mode == Modo.TORRE else 2.6) and mode == "fight":
+			if round_t >= (1.7 if alvo() == 1 else 2.6) and mode == "fight":
 				go_results()
 	for f in fighters:
 		f.tick(delta)
@@ -990,6 +1015,10 @@ func go_results() -> void:
 	if game_mode == Modo.TORNEIO:
 		torneio.terminou()
 		return
+	if fenda:
+		fenda.terminou()
+		abre(TelaFenda.new(), "fenda")
+		return
 	if game_mode == Modo.TORRE:
 		if match_winner.pid == 0:
 			var cura := torre.venceu(fighters[0], est[0])
@@ -1061,6 +1090,9 @@ func build_hud() -> void:
 	if game_mode == Modo.TORNEIO:
 		MenuPecas.retangulo(hud, Rect2(695, 129, 210, 32), Color(MenuPecas.TINTA, 0.8))
 		lbl(hud, Torneio.FASES[torneio.fase].to_upper(), 22, Vector2(650, 130), Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 300, true)
+	if fenda:
+		MenuPecas.retangulo(hud, Rect2(620, 129, 360, 32), Color(MenuPecas.TINTA, 0.8))
+		lbl(hud, fenda.nomes(), 20, Vector2(600, 131), fenda.regra[4].lerp(Color.WHITE, 0.5), HORIZONTAL_ALIGNMENT_CENTER, 400, true)
 	if game_mode == Modo.TREINO:
 		treino = Treino.new()
 		hud.add_child(treino)

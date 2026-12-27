@@ -32,7 +32,7 @@ func saves() -> void:
 	m.perfil = "dados_"
 	for lixo in [null, 7, "texto", [1, 2], {"seo": "x", "nao_existe": [1], 3: 4}, {"seo": {"a": 1}}, -5, 1.5]:
 		var cf := ConfigFile.new()
-		for k in ["sineira", "dificuldade", "desafios", "torre", "torneios", "cores"]:
+		for k in ["sineira", "dificuldade", "desafios", "torre", "torneios", "cores", "fenda"]:
 			cf.set_value("jogo", k, lixo)
 		cf.save("user://dados_progresso.cfg")
 		m._load_progress()

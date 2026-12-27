@@ -48,7 +48,7 @@ func _arena(p: int) -> String:
 
 ## So um lutador para escolher (historia, desafios e Torre)?
 func _um() -> bool:
-	return m.game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO]
+	return m.game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO, Modo.FENDA]
 
 
 ## De quem e o cursor do comando geral agora.
@@ -209,6 +209,12 @@ func _missao(no: Control) -> void:
 		Modo.TORRE:
 			tit = "A TORRE"
 			corpo = "Um round por andar, e a vida não volta inteira. A cada vitória, escolha uma bênção e suba.\n\nA cada cinco andares há um guardião."
+		Modo.FENDA:
+			var hoje := Fenda.hoje()
+			var pts := Fenda.pontos_de(m.fenda_rec, hoje)
+			tit = "FENDA DO DIA"
+			corpo = "Três lutas de um round. A regra e os rivais mudam todo dia e são os mesmos para todo mundo.\n\nRegra de hoje: %s.\n\n" % Fenda.REGRAS[Fenda.sorteio(hoje).regras[0]][1]
+			corpo += "Seu melhor hoje: %s pontos." % Fenda.milhar(pts) if pts > 0 else "Você ainda não entrou hoje."
 		Modo.TORNEIO:
 			tit = "TORNEIO"
 			corpo = "Quartas, semifinal e final. Os outros sete saem num sorteio, e a CPU fica mais forte a cada fase."

@@ -37,7 +37,7 @@ func abrir() -> void:
 		_lutador(palco, p)
 	_placar(palco)
 	for i in opts.size():
-		var b := MenuPecas.botao(palco, m, "Recomeçar a Torre" if i == 1 and m.game_mode == Modo.TORRE else "Sair para a chave" if i == 4 and m.game_mode == Modo.TORNEIO else opts[i], Rect2(450, 386 + i * passo, 700, passo - 4), 30)
+		var b := MenuPecas.botao(palco, m, "Recomeçar a Torre" if i == 1 and m.game_mode == Modo.TORRE else "Recomeçar a fenda" if i == 1 and m.fenda else "Sair para a chave" if i == 4 and m.game_mode == Modo.TORNEIO else opts[i], Rect2(450, 386 + i * passo, 700, passo - 4), 30)
 		b.apontou.connect(_vai.bind(i))
 		b.clicou.connect(func() -> void: clique = i)
 		b.escolhido = i == idx
@@ -91,6 +91,10 @@ func _placar(palco: Control) -> void:
 		cima = "Andar"
 		meio = str(m.torre.andar)
 		baixo = "a Torre"
+	elif m.fenda:
+		cima = "Luta"
+		meio = "%d/%d" % [m.fenda.etapa + 1, Fenda.LUTAS]
+		baixo = "fenda do dia"
 	elif m.game_mode == Modo.TORNEIO:
 		baixo = Torneio.FASES[m.torneio.fase].to_lower()
 	elif m.game_mode == Modo.HISTORIA:
@@ -155,6 +159,9 @@ func _entra() -> void:
 			if m.game_mode == Modo.TORRE:
 				m.paused = false
 				m.comeca_torre()
+			elif m.fenda:
+				m.sai_da_luta(false)
+				m.comeca_fenda()
 			else:
 				m.reinicia_luta()
 		2:

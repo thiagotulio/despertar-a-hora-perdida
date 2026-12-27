@@ -36,6 +36,7 @@ for (const L of lutas) L.l.forEach((x, p) => {
 	for (const g in x.golpes) a.golpes[g] = (a.golpes[g] || 0) + x.golpes[g]
 })
 console.log(`${lutas.length} lutas, ${erros} erros, ${(lutas.reduce((s, l) => s + l.q, 0) / lutas.length / 60).toFixed(0)} s por luta`)
+console.log(`defesas quebradas por luta: ${(lutas.reduce((s, l) => s + (l.qb || 0), 0) / lutas.length).toFixed(2)}`)
 console.log('lutador  n  vit%  margem  round%  dano feito/levado por min | dano por min (e por uso) de cada golpe')
 for (const [id, a] of Object.entries(r).sort((x, y) => y[1].v / y[1].n - x[1].v / x[1].n)) {
 	const t = a.v / a.n, min = a.q / 3600

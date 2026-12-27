@@ -11,4 +11,5 @@ enum {
 	TORRE,
 	TUTORIAL,
 	TORNEIO,
+	FENDA,       ## Fenda do Dia: tres lutas sorteadas pela data
 }
