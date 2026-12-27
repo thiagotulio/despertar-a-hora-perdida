@@ -45,7 +45,7 @@ const VIBRA := {  # motor fraco, motor forte, duracao
 	"leve": [0.25, 0.08, 0.08], "forte": [0.5, 0.6, 0.16], "defesa": [0.3, 0.0, 0.06],
 	"perfeita": [0.85, 0.25, 0.22], "suprema": [0.7, 0.9, 0.5], "ko": [1.0, 1.0, 0.6]}
 
-var m: Node
+var m: Jogo
 var usando_controle := false
 var aparelho := "teclado"      # do jogador 1: teclado, xbox, ps, nintendo ou generico
 var marca := ""                # muda junto com os botoes mostrados; as telas comparam para redesenhar
@@ -343,7 +343,7 @@ func _usou(dev: int) -> void:
 
 ## Dois jogadores escolhendo ou lutando agora.
 func dupla() -> bool:
-	return (m.game_mode == 1 or m.torneio and m.torneio.n == 2) and m.mode in ["select", "stage", "fight", "results"]
+	return (m.game_mode == Modo.DOIS or m.torneio and m.torneio.n == 2) and m.mode in ["select", "stage", "fight", "results"]
 
 
 ## Controle do jogador p nas partidas de dois, ou TECLADO.
@@ -697,7 +697,7 @@ func luta(p: int) -> Dictionary:
 	var light := _apertou(fo, "light")
 	var dois := _apertou(fo, "special2")
 	# no ar nao ha agarrao: baixo + fraco continua sendo o golpe aereo
-	var agarra: bool = guard and light and not (eu and eu.position.y > 0.0 and eu.state in ["jump", "attack"])
+	var agarra: bool = guard and light and not (eu and eu.position.y > 0.0 and eu.state in [Estado.JUMP, Estado.ATTACK])
 	return {
 		"dash": dash,
 		"throw": _apertou(fo, "throw") or agarra,

@@ -37,7 +37,7 @@ func abrir() -> void:
 		_lutador(palco, p)
 	_placar(palco)
 	for i in opts.size():
-		var b := MenuPecas.botao(palco, m, "Recomeçar a Torre" if i == 1 and m.game_mode == 6 else "Sair para a chave" if i == 4 and m.game_mode == 8 else opts[i], Rect2(450, 386 + i * passo, 700, passo - 4), 30)
+		var b := MenuPecas.botao(palco, m, "Recomeçar a Torre" if i == 1 and m.game_mode == Modo.TORRE else "Sair para a chave" if i == 4 and m.game_mode == Modo.TORNEIO else opts[i], Rect2(450, 386 + i * passo, 700, passo - 4), 30)
 		b.apontou.connect(_vai.bind(i))
 		b.clicou.connect(func() -> void: clique = i)
 		b.escolhido = i == idx
@@ -75,25 +75,25 @@ func _placar(palco: Control) -> void:
 	var cima := "Round %d" % m.round_num
 	var meio := "%d – %d" % [m.fighters[0].rounds_won, m.fighters[1].rounds_won]
 	var baixo := "melhor de 3"
-	if m.game_mode == 4:
+	if m.game_mode == Modo.TREINO:
 		cima = "Treino"
 		meio = "∞"
 		baixo = "sem relógio"
-	elif m.game_mode == 5:
+	elif m.game_mode == Modo.DESAFIOS:
 		cima = "Desafio"
 		meio = "%d/%d" % [m.trial.idx + 1, Desafios.LIST.size()] if m.trial else "–"
 		baixo = "combo"
-	elif m.game_mode == 7:
+	elif m.game_mode == Modo.TUTORIAL:
 		cima = "Lição"
 		meio = "%d/%d" % [m.aula.idx + 1, Tutorial.LIST.size()] if m.aula else "–"
 		baixo = "tutorial"
-	elif m.game_mode == 6:
+	elif m.game_mode == Modo.TORRE:
 		cima = "Andar"
 		meio = str(m.torre.andar)
 		baixo = "a Torre"
-	elif m.game_mode == 8:
+	elif m.game_mode == Modo.TORNEIO:
 		baixo = Torneio.FASES[m.torneio.fase].to_lower()
-	elif m.game_mode == 3:
+	elif m.game_mode == Modo.HISTORIA:
 		baixo = "luta %d de %d" % [m.story_step + 1, m.story_foes.size()]
 	m.lbl(palco, cima, 24, Vector2(715, 204), MenuPecas.FRACO, HORIZONTAL_ALIGNMENT_CENTER, 170, true)
 	m.lbl(palco, meio, 50, Vector2(715, 230), Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 170, true)
@@ -152,7 +152,7 @@ func _entra() -> void:
 	match idx - (1 if m.treino and idx > 0 else 0):
 		0: _continua()
 		1:
-			if m.game_mode == 6:
+			if m.game_mode == Modo.TORRE:
 				m.paused = false
 				m.comeca_torre()
 			else:
@@ -163,5 +163,5 @@ func _entra() -> void:
 		3:
 			lembra = idx
 			m.go_help(m.go_pause)
-		4: perg = MenuPecas.pergunta(raiz, m, "SAIR DA LUTA?", "Esta luta não vale e você volta para a chave." if m.game_mode == 8 else "Esta luta termina aqui e você volta para a seleção.", "Sair", "Não")
+		4: perg = MenuPecas.pergunta(raiz, m, "SAIR DA LUTA?", "Esta luta não vale e você volta para a chave." if m.game_mode == Modo.TORNEIO else "Esta luta termina aqui e você volta para a seleção.", "Sair", "Não")
 		5: perg = MenuPecas.pergunta(raiz, m, "SAIR DA LUTA?", "Esta luta termina aqui e você volta para o menu principal.", "Sair", "Não")

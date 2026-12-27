@@ -8,7 +8,7 @@ var falhas := 0
 
 
 ## Comando roteirizado: lista de [passo, {entrada}].
-class Mao:
+class Mao extends Comando:
 	var l := {}
 	var n := 0
 	var sempre := {}
@@ -20,7 +20,7 @@ class Mao:
 
 
 ## Dedos ao acaso, com vicio em golpes.
-class Dedos:
+class Dedos extends Comando:
 	var x := 0.0
 	var b := false
 	func get_input(_f, _g, _dt) -> Dictionary:
@@ -70,7 +70,7 @@ func luta(p: int, q: int, dist := 1.0, modo := 0) -> Array:
 	var b: Fighter = m.fighters[1]
 	for f in m.fighters:
 		f.controller = Mao.new()
-		f.set_state("idle")
+		f.set_state(Estado.IDLE)
 		f.meter = 100.0
 	a.position.x = -dist * 0.5
 	b.position.x = dist * 0.5
@@ -178,7 +178,7 @@ func t_segunda_habilidade_ao_pousar() -> void:
 	var saiu := ""
 	for i in 70:
 		passa()
-		if l[0].state == "attack" and saiu == "":
+		if l[0].state == Estado.ATTACK and saiu == "":
 			saiu = l[0].move_name
 	confere("segunda habilidade apertada ao pousar sai certa", saiu == "special2", saiu)
 
@@ -196,7 +196,7 @@ func t_defesa_das_espadas() -> void:
 			var hp: float = l[1].hp
 			passa()
 			if l[1].hp < hp:
-				if l[1].state == "blockstun": pegou += 1
+				if l[1].state == Estado.BLOCKSTUN: pegou += 1
 				else: furou += 1
 	confere("quem defende de frente segura as espadas do Do", furou == 0 and pegou > 0, "defendidas %d, furaram %d" % [pegou, furou])
 
@@ -214,7 +214,7 @@ func t_onda_da_sineira() -> void:
 				var c: int = m.hazards.filter(func(h): return h.projectile and h.count > 0).size()
 				passa()
 				ondas = maxi(ondas, m.hazards.filter(func(h): return h.count > 0).size())
-				furou = furou or defende and l[1].state in ["hitstun", "launched"]
+				furou = furou or defende and l[1].state in [Estado.HITSTUN, Estado.LAUNCHED]
 			var total: float = l[1].max_hp - l[1].hp
 			confere("onda da Sineira %s a %.1f m" % ["na defesa" if defende else "acerta uma vez", dist], not furou if defende else m.est[0].golpes <= 2, "golpes %d, dano %d" % [m.est[0].golpes, total])
 
@@ -284,12 +284,12 @@ func t_soldado_grande_no_tempo() -> void:
 func t_sem_tranco() -> void:
 	var l := luta(3, 1, 12.5)
 	l[1].hp = 500.0
-	l[1].set_state("down")
+	l[1].set_state(Estado.DOWN)
 	var maior := 0.0
 	for i in 90:
 		l[0].vel.x = -9.0
 		if i < 30:
-			l[0].set_state("back")
+			l[0].set_state(Estado.BACK)
 			l[0].facing = 1
 		l[1].st_time = 0.0 if i < 40 else 1.0
 		var x: float = l[1].position.x
@@ -305,7 +305,7 @@ func t_som_de_mana_cheia() -> void:
 		p.stop()
 	for i in 3:
 		m.apply_hit(l[1], l[0], l[1].moves.light1, true, -1)
-		l[0].set_state("block")
+		l[0].set_state(Estado.BLOCK)
 	var n: int = m.sfx_players.filter(func(p): return p.playing and p.stream == m.sfx_streams.meter_full).size()
 	confere("aviso de mana cheia nao repete a cada defesa", n == 0, "%d avisos" % n)
 
@@ -322,14 +322,14 @@ func t_despertar_e_sair() -> void:
 
 
 func t_demonstracao_limpa() -> void:
-	m.game_mode = 5
+	m.game_mode = Modo.DESAFIOS
 	m.sel = [1, 3]
 	m.stage_idx = 0
 	m.start_match()
 	m.round_state = "fight"
 	var a: Fighter = m.fighters[0]
-	a.set_state("idle")
-	m.fighters[1].set_state("idle")
+	a.set_state(Estado.IDLE)
+	m.fighters[1].set_state(Estado.IDLE)
 	a.controller = null
 	m.trial.place()
 	a.position.x = -4.0
@@ -357,12 +357,12 @@ func t_treino_recomeca_limpo() -> void:
 
 
 func t_controle_cai() -> void:
-	m.game_mode = 1
+	m.game_mode = Modo.DOIS
 	m.sel = [0, 1]
 	m.start_match()
 	m.round_state = "fight"
 	for f in m.fighters:
-		f.set_state("idle")
+		f.set_state(Estado.IDLE)
 	for d in [0, 1]:
 		m.ctl._registra(d)
 		m.ctl._usou(d)
@@ -409,7 +409,7 @@ func t_recuo_pisca() -> void:
 	for i in 14:
 		passa()
 		await process_frame
-		piscou = piscou or l[0].state == "back" and l[0].invuln > 0.0 and l[0].model.mat.get_shader_parameter("flash") > 0.0
+		piscou = piscou or l[0].state == Estado.BACK and l[0].invuln > 0.0 and l[0].model.mat.get_shader_parameter("flash") > 0.0
 	confere("recuo pisca enquanto nao pode ser atingido", piscou)
 
 
@@ -422,7 +422,7 @@ func fuzz(s: int, n: int) -> void:
 		seed(s + k)
 		var i := (s + k) % 16
 		var j := randi() % 16
-		m.game_mode = 2
+		m.game_mode = Modo.CPU_CPU
 		m.sel = [i, j]
 		m.stage_idx = 0
 		m.start_match()
@@ -452,9 +452,9 @@ func fuzz(s: int, n: int) -> void:
 				vis[p] = 0 if f.model.visible else vis[p] + 1
 				if vis[p] > 200:
 					q = "invisivel em %s, golpe do rival %s" % [f.state, f.opp.move_name]
-				if f.state in ["idle", "walk", "block"] and not f.model.visible:
+				if f.state in [Estado.IDLE, Estado.WALK, Estado.BLOCK] and not f.model.visible:
 					q = "invisivel e livre"
-				if f.state in ["idle", "walk", "block"] and f.position.y > 0.3:
+				if f.state in [Estado.IDLE, Estado.WALK, Estado.BLOCK] and f.position.y > 0.3:
 					q = "%s no ar y=%.2f vindo de %s" % [f.state, f.position.y, ev[p]]
 				if f.hp <= 0.0 and m.round_state == "fight":
 					q = "sem vida e lutando"

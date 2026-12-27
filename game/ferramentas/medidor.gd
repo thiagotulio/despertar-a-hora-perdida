@@ -18,7 +18,7 @@ var lutando := false
 var quadros := 0
 
 
-class Novato:
+class Novato extends Comando:
 	## Imita quem pegou o jogo agora: anda para cima, aperta fraco e forte, defende pouco e tarde.
 	var t := 0.0
 	var out := {}
@@ -57,7 +57,7 @@ class Novato:
 		return o
 
 
-class Batedor:
+class Batedor extends Comando:
 	## So anda para a frente e bate, sem defender nem usar mana.
 	var t := 0.0
 	func get_input(me, _game, dt: float) -> Dictionary:
@@ -107,7 +107,7 @@ func _ia(p: int):
 
 
 func _comeca() -> void:
-	m.game_mode = 2 if dif < 0 else 0
+	m.game_mode = Modo.CPU_CPU if dif < 0 else 0
 	m.diff = maxi(0, dif)
 	m.sel = fila.pop_front()
 	m.stage_idx = 0
@@ -159,11 +159,11 @@ func _physics_process(_dt: float) -> bool:
 
 func _olha(f: Fighter, l: Dictionary) -> void:
 	var o: Fighter = f.opp
-	if f.state == "idle" and absf(f.vel.x) < 0.2:
+	if f.state == Estado.IDLE and absf(f.vel.x) < 0.2:
 		l.parado += 1
-	if f.state == "block":
+	if f.state == Estado.BLOCK:
 		l.bloq += 1
-	if f.state == "attack" and (l._est != "attack" or f.move_name != l._g or f.st_time < l._t):
+	if f.state == Estado.ATTACK and (l._est != "attack" or f.move_name != l._g or f.st_time < l._t):
 		l.golpes[f.move_name] = l.golpes.get(f.move_name, 0) + 1
 		if l._est != "attack":  # abriu um ataque: e o mesmo de antes?
 			l.ini += 1
@@ -175,9 +175,9 @@ func _olha(f: Fighter, l: Dictionary) -> void:
 			l._u = [o.hp, 4.0]
 	l._t = f.st_time
 	l._g = f.move_name
-	if f.state in ["blockstun", "hitstun", "launched"] and (f.state != l._est or f.st_time < 0.001 or f.hp < l._hp and f.state != "blockstun"):
-		var bx: bool = o.state == "attack" and o.move_name == "low"
-		if f.state == "blockstun":
+	if f.state in [Estado.BLOCKSTUN, Estado.HITSTUN, Estado.LAUNCHED] and (f.state != l._est or f.st_time < 0.001 or f.hp < l._hp and f.state != Estado.BLOCKSTUN):
+		var bx: bool = o.state == Estado.ATTACK and o.move_name == "low"
+		if f.state == Estado.BLOCKSTUN:
 			l.defesa += 1
 			l.baixo_def += int(bx)
 			l._bl = true
@@ -186,17 +186,17 @@ func _olha(f: Fighter, l: Dictionary) -> void:
 			l.baixo_leva += int(bx)
 			l._bl = false
 	# defendeu e saiu da defesa com o rival ainda voltando do golpe
-	if l._est == "blockstun" and f.state in ["block", "idle"] and o.state == "attack" and absf(o.position.x - f.position.x) < 2.0 \
+	if l._est == "blockstun" and f.state in [Estado.BLOCK, Estado.IDLE] and o.state == Estado.ATTACK and absf(o.position.x - f.position.x) < 2.0 \
 			and o.st_time >= o.move.startup and o.move.startup + o.move.active + o.move.recovery - o.st_time > 0.1:
 		l.chance += 1
 		l._jan = 0.45
 	if l._jan > 0.0:
 		l._jan -= 1.0 / 60.0
-		if o.state in ["hitstun", "launched", "held"]:
+		if o.state in [Estado.HITSTUN, Estado.LAUNCHED, Estado.HELD]:
 			l.pune += 1
 			l._jan = 0.0
 	if o.hp < l._ohp:  # dano por golpe; "solto" e projetil ou efeito que chegou depois do golpe acabar
-		var g: String = f.move_name if f.state == "attack" else "solto"
+		var g: String = f.move_name if f.state == Estado.ATTACK else "solto"
 		l.dano[g] = snappedf(l.dano.get(g, 0.0) + l._ohp - o.hp, 0.1)
 	l._ohp = o.hp
 	if not l._u.is_empty():

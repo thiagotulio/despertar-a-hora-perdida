@@ -2,7 +2,7 @@ class_name Golpes
 ## Golpes de cada lutador. O alcance nao fica aqui: sai do desenho (veja Fighter.strike_hit).
 ## Cada linha: [preparo, impacto, volta, {extras}], em segundos.
 ## clip: outro desenho; lunge: quanto anda; hits/rehit: varios acertos; launch: joga para cima;
-## fin: o ultimo acerto usa o desenho da volta; wall: quica na parede; events: chama Fighter.ev_*.
+## fin: o ultimo acerto usa o desenho da volta; wall: quica na parede; events: chama ev_* em scripts/lutadores/<id>_efeitos.gd.
 
 const C1 := ["light2", "heavy", "fwd", "low", "special", "special2", "ult"]
 const C2 := ["light3", "heavy", "fwd", "low", "special", "special2", "ult"]

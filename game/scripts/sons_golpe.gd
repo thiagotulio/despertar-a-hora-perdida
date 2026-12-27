@@ -26,11 +26,11 @@ const TIPOS := {
 	"sori": {"light1": "arma", "light2": "arma", "light3": "arma", "heavy": "arma", "fwd": "arma", "low": "arma", "air": "arma", "air2": "arma", "air3": "arma", "special": "arma", "special2": "arma", "ult": "arma", "throw": "soco"},
 }
 
-var m: Node
+var m: Jogo
 var ultimo := {}
 
 
-func _init(jogo: Node) -> void:
+func _init(jogo: Jogo) -> void:
 	m = jogo
 
 

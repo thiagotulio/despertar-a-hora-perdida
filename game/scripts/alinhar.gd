@@ -5,7 +5,7 @@ extends RefCounted
 
 const MOVES := ["light1", "light2", "light3", "heavy", "fwd", "low", "air", "air3", "special", "special2"]
 
-var game
+var game: Jogo
 var jobs := []
 var t := -1.0
 var job := []
@@ -19,7 +19,7 @@ var counted := 0
 var total := 0
 
 
-func _init(g) -> void:
+func _init(g: Jogo) -> void:
 	game = g
 	for i in 2:
 		g.fighters[i].controller = Filme.Ctl.new()
@@ -38,7 +38,7 @@ func _init(g) -> void:
 func rows(f: Fighter) -> Dictionary:
 	var id: String = f.data.id
 	if not images.has(id):
-		var im: Image = SpriteBody.load_data(id).tex.get_image()
+		var im: Image = SpriteBody.textura(id).get_image()
 		if im.is_compressed():
 			im.decompress()
 		images[id] = im
@@ -96,7 +96,7 @@ func tick(dt: float) -> void:
 		game.hazards.clear()
 		for f in [a, b]:
 			f.reset_round(0.0, 1)
-			f.set_state("idle")
+			f.set_state(Estado.IDLE)
 			f.meter = 100.0
 		a.position = Vector3(-job[1] * 0.5, job[2], 0)
 		b.position = Vector3(job[1] * 0.5, 0, 0)
@@ -104,7 +104,7 @@ func tick(dt: float) -> void:
 		if job[0].begins_with("air"):
 			a.position.y = 0.9 + job[2]
 			a.vel.y = 0.0
-			a.state = "jump"
+			a.state = Estado.JUMP
 		a.start_move(job[0])
 		t = 0.0
 		through = 0
@@ -121,7 +121,7 @@ func tick(dt: float) -> void:
 			print("  cedo  %s %s a %.1f m: faltavam %.2f m" % [a.data.id, job[0], job[1], -o])
 		t = -1.0
 		return
-	if a.state != "attack" or t > 1.5:
+	if a.state != Estado.ATTACK or t > 1.5:
 		if through >= 3:
 			late += 1
 			print("  passa %s %s a %.1f m: %d quadros encostando" % [a.data.id, job[0], job[1], through])

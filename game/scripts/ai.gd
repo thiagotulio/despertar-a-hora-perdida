@@ -1,5 +1,5 @@
 class_name FighterAI
-extends RefCounted
+extends Comando
 ## CPU: decide a cada poucos décimos de segundo entre aproximar, combar, bloquear e usar habilidades.
 ## O jeito de cada lutador esta em jeito_cpu.gd; a dificuldade so muda level (0.35 facil, 0.6 normal, 0.85 dificil, 1.0 pesadelo).
 ## Ela enxerga o rival com atraso (veja atraso()) e nunca le o botao: so o que ja apareceu na tela.
@@ -87,19 +87,19 @@ func _observa(me: Fighter, opp: Fighter, dist: float, dt: float) -> void:
 	while visao.size() > 1 and visao[1].t <= relogio - atraso():
 		visao.pop_front()
 	visto = visao[0]
-	if dist < 2.2 and me.state == "attack" and opp.can_act() or opp.state == "blockstun":
-		defende = move_toward(defende, 1.0 if opp.state in ["block", "blockstun"] else 0.0, dt * 0.9)
-	var ar: bool = visto.s == "jump"
+	if dist < 2.2 and me.state == Estado.ATTACK and opp.can_act() or opp.state == Estado.BLOCKSTUN:
+		defende = move_toward(defende, 1.0 if opp.state in [Estado.BLOCK, Estado.BLOCKSTUN] else 0.0, dt * 0.9)
+	var ar: bool = visto.s == Estado.JUMP
 	if ar and not no_ar_visto:
 		pula = minf(1.0, pula + 0.22)
 	no_ar_visto = ar
 	pula = maxf(0.0, pula - dt * 0.02)
 	agarra = maxf(0.0, agarra - dt * 0.012)
-	tedio = 0.0 if me.state in ["hitstun", "blockstun", "launched", "held"] or opp.state in ["hitstun", "blockstun", "launched", "held"] else tedio + dt
+	tedio = 0.0 if me.state in [Estado.HITSTUN, Estado.BLOCKSTUN, Estado.LAUNCHED, Estado.HELD] or opp.state in [Estado.HITSTUN, Estado.BLOCKSTUN, Estado.LAUNCHED, Estado.HELD] else tedio + dt
 	cheia_t = cheia_t + dt if me.meter >= 100.0 else 0.0
 	# o comeco de ataque deu certo? defendido ou no vazio perde a vez para os outros
-	if aberta != "" and me.state == "attack" and me.move_connected:
-		_anota(-1.0 if opp.state == "blockstun" else 1.0)
+	if aberta != "" and me.state == Estado.ATTACK and me.move_connected:
+		_anota(-1.0 if opp.state == Estado.BLOCKSTUN else 1.0)
 	elif aberta != "" and queue.is_empty() and me.can_act() and me.st_time > 0.1:
 		_anota(-0.4)
 
@@ -111,7 +111,7 @@ func _anota(nota: float) -> void:
 
 ## Um golpe do rival que passou no vazio: quanto tempo ele ainda fica aberto (0 = nada).
 func _aberto() -> float:
-	if visto.s != "attack" or visto.bateu or visto.m.is_empty() or visto.y > 0.1:
+	if visto.s != Estado.ATTACK or visto.bateu or visto.m.is_empty() or visto.y > 0.1:
 		return 0.0
 	var fim: float = visto.m.startup + visto.m.active
 	if visto.st < fim:
@@ -119,7 +119,7 @@ func _aberto() -> float:
 	return maxf(0.0, fim + visto.m.recovery - visto.st - (relogio - visto.t))
 
 
-func get_input(me: Fighter, game, dt: float) -> Dictionary:
+func get_input(me: Fighter, game: Jogo, dt: float) -> Dictionary:
 	var out := {"late": true, "x": 0.0, "jump": false, "block": false, "light": false, "heavy": false, "special": false, "ult": false, "throw": false, "dash": 0}
 	var opp: Fighter = me.opp
 	if opp == null:
@@ -131,34 +131,49 @@ func get_input(me: Fighter, game, dt: float) -> Dictionary:
 	est = jeito.est
 	_observa(me, opp, dist, dt)
 	think_t -= dt
-	if me.state == "held":
+	if _sem_controle(me, out, toward) or _atenta(me, opp, out, dist, toward, dt) or _reage(me, opp, out, dist, toward, dt, game):
+		return out
+	_le_o_rival(me, opp, dist, toward, dt)
+	if not _segue_o_plano(me, out, toward, dt) and not _pensa(me, opp, out, dist, toward, dt):
+		_escolhe(me, opp, out, dist, toward, game)
+	return out
+
+
+## Agarrada, apanhando ou no chao: so da para escapar, romper ou levantar. Estas etapas devolvem true quando ja decidiram o passo.
+func _sem_controle(me: Fighter, out: Dictionary, toward: float) -> bool:
+	if me.state == Estado.HELD:
 		if not preso:  # aposta uma vez se escapa e quando; quem vive agarrando fica previsivel
 			preso = true
 			agarra = minf(1.0, agarra + 0.3)
 			solta_t = randf_range(0.06, 0.17) if randf() < level * (0.3 + 0.5 * agarra) else -1.0
 		out.throw = solta_t >= 0.0 and me.st_time >= solta_t
-		return out
+		return true
 	preso = false
-	if me.state in ["hitstun", "launched"]:
+	if me.state in [Estado.HITSTUN, Estado.LAUNCHED]:
 		queue.clear()
 		block_t = 0.0
 		defendeu = false
 		pausa_t = 0.0
 		apanhou = true
 		out.throw = level > 0.35 and me.combo_taken >= 4 and me.meter >= Fighter.BURST and randf() < level * level * (0.007 if me.meter < 100.0 else 0.003)  # Ruptura
-		return out
-	if me.state == "down":
+		return true
+	if me.state == Estado.DOWN:
 		if queda < 0:
 			queda = [0, 0, 1, 2, 2, 3].pick_random() if randf() < level else 3
 		out.block = queda == 0
 		out.x = [0.0, toward, -toward, 0.0][queda]
-		return out
+		return true
 	queda = -1
+	return false
+
+
+## Continua o que estava acontecendo: despertar, seguir a sequencia, aproveitar o rival parado e segurar a guarda.
+func _atenta(me: Fighter, opp: Fighter, out: Dictionary, dist: float, toward: float, dt: float) -> bool:
 	if me.can_act() and me.pode_despertar() and randf() < level * (0.05 if dist > 2.2 else 0.015):
 		out.ult = true
 		out.block = true
-		return out
-	if me.state == "blockstun":
+		return true
+	if me.state == Estado.BLOCKSTUN:
 		defendeu = true
 		if level > 0.4:
 			block_t = maxf(block_t, 0.18)  # segue na guarda ate a sequencia do rival acabar
@@ -168,53 +183,58 @@ func get_input(me: Fighter, game, dt: float) -> Dictionary:
 			block_t = 0.0
 	if apanhou and me.can_act():  # levou uma sequencia: sai dela de guarda erguida
 		apanhou = false
-		if visto.s == "attack" and dist < 2.4 and randf() < level * (0.4 + est[2] * 0.4):
+		if visto.s == Estado.ATTACK and dist < 2.4 and randf() < level * (0.4 + est[2] * 0.4):
 			block_t = randf_range(0.2, 0.4)
-	if me.state != "attack" or not me.move_connected:
+	if me.state != Estado.ATTACK or not me.move_connected:
 		julgou = false
 	elif not julgou:
 		julgou = true
-		if opp.state == "blockstun" and queue.size() > 0 and randf() < level * 0.85:
+		if opp.state == Estado.BLOCKSTUN and queue.size() > 0 and randf() < level * 0.85:
 			_para_na_defesa(me, toward)
-		elif opp.state in ["hitstun", "launched"] and "ult" in me.move.get("cancel", []) and _suprema_mata(me, opp) and randf() < level:
+		elif opp.state in [Estado.HITSTUN, Estado.LAUNCHED] and "ult" in me.move.get("cancel", []) and _suprema_mata(me, opp) and randf() < level:
 			queue = [["ult", 0.1]]  # emenda a suprema que acaba o round
 			wait_t = 0.0
-		elif opp.state in ["hitstun", "launched"] and randf() < mestria():
+		elif opp.state in [Estado.HITSTUN, Estado.LAUNCHED] and randf() < mestria():
 			_emenda(me, opp)
-	if me.state == "attack" and me.move_name == "heavy" and me.move_connected and not chased:
+	if me.state == Estado.ATTACK and me.move_name == "heavy" and me.move_connected and not chased:
 		chased = true
-		if opp.state == "launched" and queue.is_empty() and randf() < lerpf(level * 0.5, 0.95, mestria()):  # persegue o rival no ar
+		if opp.state == Estado.LAUNCHED and queue.is_empty() and randf() < lerpf(level * 0.5, 0.95, mestria()):  # persegue o rival no ar
 			out.jump = true
 			queue = [["light", 0.17], ["light", 0.2], ["heavy", 0.3]]
 			wait_t = 0.2
-			return out
-	elif me.state != "attack":
+			return true
+	elif me.state != Estado.ATTACK:
 		chased = false
 	if pausa_t > 0.0:  # descuido do iniciante: passeia de guarda aberta, e da para ver
 		pausa_t -= dt
 		out.x = _livre(me, passo if pausa_t > 0.35 else 0.0)
-		return out
-	if opp.state == "frozen" and me.can_act() and queue.is_empty():  # aproveita o rival parado no tempo
+		return true
+	if opp.state == Estado.FROZEN and me.can_act() and queue.is_empty():  # aproveita o rival parado no tempo
 		if dist > _near(me):
 			out.dash = int(toward) if randf() < level else 0
 			out.x = toward
 		else:
 			queue = [["light", 0.2], ["light", 0.2], ["light", 0.24], ["heavy", 0.3]]
-		return out
+		return true
 	# ergue a guarda antes do golpe: rival correndo para cima dela, ou ela acabando de levantar com ele por perto
-	var corre: bool = visto.s == "dash"
+	var corre: bool = visto.s == Estado.DASH
 	if me.can_act() and block_t <= 0.0 and queue.is_empty() and dist < 3.4 and (corre and not correu_visto or levantou) and randf() < level * (0.25 + est[2] * 0.45):
 		block_t = randf_range(0.25, 0.45)
 	correu_visto = corre
-	levantou = me.state == "getup" or levantou and not me.can_act()
+	levantou = me.state == Estado.GETUP or levantou and not me.can_act()
 	if block_t > 0.0:
 		block_t -= dt
 		out.block = true
-		return out
+		return true
+	return false
+
+
+## Responde ao que viu o rival fazer: golpe, agarrao, projetil ou golpe no vazio.
+func _reage(me: Fighter, opp: Fighter, out: Dictionary, dist: float, toward: float, dt: float, game: Jogo) -> bool:
 	# reage a golpes e projéteis, uma decisao por golpe e so depois de ter tempo de ver
-	var comeco: float = visto.t - visto.st if visto.s == "attack" else -1.0
-	var novo: bool = visto.s == "attack" and absf(comeco - golpe_visto) > 0.03
-	var perto: bool = visto.s == "attack" and not visto.m.is_empty() and dist < visto.m.reach + 0.6
+	var comeco: float = visto.t - visto.st if visto.s == Estado.ATTACK else -1.0
+	var novo: bool = visto.s == Estado.ATTACK and absf(comeco - golpe_visto) > 0.03
+	var perto: bool = visto.s == Estado.ATTACK and not visto.m.is_empty() and dist < visto.m.reach + 0.6
 	var magia: bool = novo and not perto and visto.n in ["special", "special2", "ult"] and dist < 8.0
 	var ve_golpe: bool = novo and (perto or magia) and me.can_act()
 	if ve_golpe:
@@ -228,7 +248,7 @@ func get_input(me: Fighter, game, dt: float) -> Dictionary:
 				else:
 					out.jump = true
 					out.x = -toward
-				return out
+				return true
 			ve_golpe = false
 	var bala := _projetil(me, game, dt)
 	if bala > 0.0 and queue.is_empty() and randf() < jeito.pulo * 2.0 * level:  # passa por cima e ja chega batendo
@@ -236,7 +256,7 @@ func get_input(me: Fighter, game, dt: float) -> Dictionary:
 		out.x = toward
 		queue = [["light", 0.35]]
 		wait_t = 0.4
-		return out
+		return true
 	if me.can_act() and (bala > 0.0 or _antecipa(opp, dist) or ve_golpe and randf() < level * (0.55 + est[2] * 0.35)):
 		block_t = randf_range(0.25, 0.55)
 		if bala > 0.0:
@@ -246,7 +266,7 @@ func get_input(me: Fighter, game, dt: float) -> Dictionary:
 		queue.clear()
 		out.block = true
 		out.late = level < 0.4 or randf() > level * level * 0.3  # so as vezes acerta o instante da Hora Perdida
-		return out
+		return true
 	# golpe no vazio: pune enquanto ele volta
 	var sobra := _aberto()
 	if sobra > 0.0 and me.can_act() and absf(comeco - puniu) > 0.03:
@@ -266,9 +286,14 @@ func get_input(me: Fighter, game, dt: float) -> Dictionary:
 				out.dash = int(toward)
 				queue = [["light", 0.2], ["light", 0.2], ["heavy", 0.3]]
 				wait_t = 0.12
-				return out
+				return true
+	return false
+
+
+## Rival no ar ou caido: uma decisao por pulo e uma por queda.
+func _le_o_rival(me: Fighter, opp: Fighter, dist: float, toward: float, dt: float) -> void:
 	# rival pulando para cima dela: golpe que sobe ou guarda, uma decisao por pulo, mais certeira contra quem pula muito
-	if visto.s != "jump":
+	if visto.s != Estado.JUMP:
 		pulo_visto = false
 	elif not pulo_visto and dist < 2.1 and me.can_act() and queue.is_empty():
 		pulo_visto = true
@@ -278,12 +303,16 @@ func get_input(me: Fighter, game, dt: float) -> Dictionary:
 		elif randf() < level * 0.5:
 			block_t = randf_range(0.25, 0.4)
 	# rival caido: escolhe uma vez o que fazer quando ele levantar
-	var caido: bool = visto.s in ["down", "getup"]
-	if visto.s == "getup" and visto.r != 0 and visto.st < dt * 1.5:
+	var caido: bool = visto.s in [Estado.DOWN, Estado.GETUP]
+	if visto.s == Estado.GETUP and visto.r != 0 and visto.st < dt * 1.5:
 		rola_lado = clampf(rola_lado + (0.35 if signf(visto.r) == -toward else -0.35), -1.0, 1.0)
-	if caido and not caiu_visto and me.can_act() and opp.state in ["down", "getup"]:
+	if caido and not caiu_visto and me.can_act() and opp.state in [Estado.DOWN, Estado.GETUP]:
 		_espera_levantar(me, toward, dist)
 	caiu_visto = caido
+
+
+## Aperta os botoes ja combinados ou termina o passo que comecou.
+func _segue_o_plano(me: Fighter, out: Dictionary, toward: float, dt: float) -> bool:
 	if queue.size() > 0:
 		wait_t -= dt
 		if wait_t <= 0.0:
@@ -302,7 +331,7 @@ func get_input(me: Fighter, game, dt: float) -> Dictionary:
 					out[step[0]] = true
 			wait_t = step[1]
 			me.reforco.cpu(out, level)
-		return out
+		return true
 	if move_t > 0.0:
 		move_t -= dt
 		out.x = _livre(me, move_dir)
@@ -312,20 +341,25 @@ func get_input(me: Fighter, game, dt: float) -> Dictionary:
 		if want_jump:
 			out.jump = true
 			want_jump = false
-		return out
+		return true
 	if not me.can_act():
-		return out
+		return true
+	return false
+
+
+## Entre uma decisao e outra: ronda, hesita ou erra, conforme a dificuldade.
+func _pensa(me: Fighter, opp: Fighter, out: Dictionary, dist: float, toward: float, dt: float) -> bool:
 	if think_t > 0.0:
 		# rival colado e pronto para bater: quem sabe jogar nao fica de braco aberto
-		if visto.s in ["idle", "walk"] and dist < _near(opp) + 0.4 and randf() < mestria() * (0.04 + est[2] * 0.1) * (1.0 - agarra):
+		if visto.s in [Estado.IDLE, Estado.WALK] and dist < _near(opp) + 0.4 and randf() < mestria() * (0.04 + est[2] * 0.1) * (1.0 - agarra):
 			block_t = randf_range(0.15, 0.35)
 		out.x = _ronda(me, opp, dist, toward, dt)
-		return out
+		return true
 	think_t = randf_range(0.08, 0.22) * lerpf(2.5, 0.6, level)
 	if randf() < (1.0 - level) * 0.45:  # hesita rondando, sem virar estatua: quanto menor a dificuldade, mais
 		move_dir = [-toward, -toward, toward, 0.0].pick_random() if dist < 3.5 else [toward, toward, 0.0].pick_random()
 		move_t = randf_range(0.15, 0.4) * lerpf(1.6, 0.8, level)
-		return out
+		return true
 	if level < 0.5 and randf() < (0.5 - level) * 0.6:  # erro de iniciante: golpe pesado longe demais, ou um descuido
 		if dist > 2.0 and dist < 3.6 and randf() < 0.5:
 			queue = [["heavy", 0.4]]
@@ -333,12 +367,17 @@ func get_input(me: Fighter, game, dt: float) -> Dictionary:
 		else:
 			pausa_t = randf_range(0.6, 1.1)
 			passo = [-toward, 0.0, 0.0].pick_random()
-		return out
+		return true
+	return false
+
+
+## Escolhe o proximo ataque, a distancia ou a defesa.
+func _escolhe(me: Fighter, opp: Fighter, out: Dictionary, dist: float, toward: float, game: Jogo) -> void:
 	var id: String = me.data.id
 	var hab: float = 0.07 + est[1] * 0.08  # quem luta de longe usa mais habilidade
 	if me.meter < 75.0 and me.hp < me.max_hp * 0.4 and randf() < mestria():  # apertada: guarda mana para a Ruptura
 		hab = 0.0
-	if not visto.s in ["idle", "walk", "jump", "attack", "dash", "back"]:  # defendendo ou caido: habilidade so gasta mana
+	if not visto.s in [Estado.IDLE, Estado.WALK, Estado.JUMP, Estado.ATTACK, Estado.DASH, Estado.BACK]:  # defendendo ou caido: habilidade so gasta mana
 		hab *= 1.0 - mestria()
 	var far: Array = RANGES[id] if RANGES.has(id) else Roster.MODS[id].RANGES
 	var near := _near(me)
@@ -359,7 +398,7 @@ func get_input(me: Fighter, game, dt: float) -> Dictionary:
 	elif game.wall_ahead(me):
 		out.jump = true
 		out.x = toward
-	elif visto.s in ["block", "blockstun"] and dist < 1.15 and randf() < (0.15 + level * (0.25 + defende * 0.35 + est[3] * 0.1)) * minf(1.3, _peso("throw")):
+	elif visto.s in [Estado.BLOCK, Estado.BLOCKSTUN] and dist < 1.15 and randf() < (0.15 + level * (0.25 + defende * 0.35 + est[3] * 0.1)) * minf(1.3, _peso("throw")):
 		_abre("throw", me)
 	elif dist > 1.4 and dist < jeito.gosta - 0.6 and me.meter >= 20.0 and not _encurralado(me, -toward) and randf() < est[1] * 0.13:  # guarda distancia
 		move_dir = -toward
@@ -399,7 +438,6 @@ func get_input(me: Fighter, game, dt: float) -> Dictionary:
 				_abre("throw", me)
 			_:
 				_abre("light", me)
-	return out
 
 
 ## Entre uma decisao e outra, ronda na distancia de que gosta em vez de virar estatua.
@@ -431,7 +469,7 @@ func _livre(me: Fighter, dir: float) -> float:
 
 
 ## Projetil ou magia que vai encostar nela logo: devolve em quantos segundos, uma decisao por projetil e so depois de dar para ver.
-func _projetil(me: Fighter, game, dt: float) -> float:
+func _projetil(me: Fighter, game: Jogo, dt: float) -> float:
 	var perto := 0.0
 	for h in game.hazards:
 		if h.owner == me or h.t < h.delay or h.count >= h.hits or h.dmg <= 0.0:
@@ -456,16 +494,16 @@ func _projetil(me: Fighter, game, dt: float) -> float:
 
 ## Alguem esta ao alcance e pode mesmo levar a suprema? Nunca em quem esta invencivel, no chao ou de guarda erguida.
 func _vale_suprema(me: Fighter, opp: Fighter, dist: float) -> bool:
-	if me.meter < 100.0 or opp.invuln > 0.0 or opp.state in ["down", "getup", "held", "ko"] or dist > (4.2 if me.data.id == "park" else 7.0):
+	if me.meter < 100.0 or opp.invuln > 0.0 or opp.state in [Estado.DOWN, Estado.GETUP, Estado.HELD, Estado.KO] or dist > (4.2 if me.data.id == "park" else 7.0):
 		return false
-	return not visto.s in ["block", "blockstun", "down", "getup"] or randf() > 0.4 + level * 0.6
+	return not visto.s in [Estado.BLOCK, Estado.BLOCKSTUN, Estado.DOWN, Estado.GETUP] or randf() > 0.4 + level * 0.6
 
 
 ## Solta a suprema no meio do golpe do rival, para acabar o round, ou por cansar de guardar; quem sabe jogar prefere emendar no combo.
 func _vontade_suprema(me: Fighter, opp: Fighter) -> float:
 	if _suprema_mata(me, opp):
 		return level * 0.8
-	if visto.s == "attack" and not visto.bateu:
+	if visto.s == Estado.ATTACK and not visto.bateu:
 		return 0.1 + level * 0.5
 	return lerpf(0.12, 0.03, mestria()) + minf(0.25, cheia_t * 0.02)
 
@@ -513,7 +551,7 @@ func _abre(n: String, me: Fighter) -> void:
 
 ## Saiu da defesa com o rival ainda voltando do golpe: devolve com o que alcanca a tempo.
 func _responde(me: Fighter, opp: Fighter, dist: float) -> bool:
-	if opp.state != "attack" or opp.position.y > 0.1 or opp.hits_in_move < int(opp.move.get("hits", 1)) and opp.st_time < opp.move.startup + opp.move.active:
+	if opp.state != Estado.ATTACK or opp.position.y > 0.1 or opp.hits_in_move < int(opp.move.get("hits", 1)) and opp.st_time < opp.move.startup + opp.move.active:
 		return false
 	var resta: float = opp.move.startup + opp.move.active + opp.move.recovery - opp.st_time
 	if randf() > level * (0.75 + est[2] * 0.3) * (0.4 if level < 0.45 else 1.0):
@@ -548,7 +586,7 @@ func _para_na_defesa(me: Fighter, toward: float) -> void:
 
 ## Golpe que o rival repete sem parar: quem ja espera o golpe reage em dois tercos do tempo (0.13 s no melhor caso).
 func _antecipa(opp: Fighter, dist: float) -> bool:
-	if opp.state != "attack":
+	if opp.state != Estado.ATTACK:
 		return false
 	var inicio := relogio - opp.st_time
 	if absf(inicio - vicio_visto) > 0.05:

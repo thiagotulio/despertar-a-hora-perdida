@@ -1,6 +1,6 @@
 class_name Treino
 extends Control
-## Modo treino (game_mode 4): boneco, gravacao, vida e mana, velocidade, posicao e os mostradores
+## Modo treino (Modo.TREINO): boneco, gravacao, vida e mana, velocidade, posicao e os mostradores
 ## (dados do golpe, regua de quadros, historico de comandos e caixas). Nasce com o HUD da luta e some com ele.
 ## Opcoes na pausa (scripts/telas/tela_treino.gd) e nos atalhos: segurar ENTER / SELECT + um comando de luta.
 
@@ -25,7 +25,7 @@ const REGUA := 66
 
 static var gravacao: Array = []    # um comando por quadro; frente = 1, para valer dos dois lados
 
-var m: Node
+var m: Jogo
 var op := PADRAO.duplicate()
 var gravando := false
 var toca := 0                      # quadro da gravacao que o boneco repete
@@ -58,7 +58,7 @@ var ocio := 0
 var caixas: Control
 
 
-func prepara(jogo: Node) -> void:
+func prepara(jogo: Jogo) -> void:
 	m = jogo
 	size = Vector2(1600, 900)
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -79,7 +79,7 @@ func _arquivo() -> String:
 
 func _le() -> void:
 	var cf := ConfigFile.new()
-	if m.auto_mode != "" or cf.load(_arquivo()) != OK:
+	if m.auto_mode != "" or not Arquivo.abre(cf, _arquivo()):
 		return
 	for k in PADRAO:
 		var v: Variant = cf.get_value("treino", k, PADRAO[k])
@@ -104,7 +104,7 @@ func salva() -> void:
 	var cf := ConfigFile.new()
 	for k in op:
 		cf.set_value("treino", k, op[k])
-	cf.save(_arquivo())
+	Arquivo.grava(cf, _arquivo())
 
 
 func aplica() -> void:
@@ -185,7 +185,7 @@ func boneco(f: Fighter, dt: float) -> Dictionary:
 			return m.dummy_ai.get_input(f, m, dt)
 		4:
 			_vira(f)
-			guarda_t = 1.0 if f.combo_taken > 0 or f.state in ["hitstun", "launched", "down", "blockstun"] else guarda_t - dt
+			guarda_t = 1.0 if f.combo_taken > 0 or f.state in [Estado.HITSTUN, Estado.LAUNCHED, Estado.DOWN, Estado.BLOCKSTUN] else guarda_t - dt
 			return {"block": true, "late": true} if guarda_t > 0.0 else {}
 		5:
 			return _repete(f, dt)
@@ -263,7 +263,7 @@ func _fase(f: Fighter, t: float) -> int:
 
 func _mede() -> void:
 	var f: Fighter = m.fighters[0]
-	if f.state != "attack":
+	if f.state != Estado.ATTACK:
 		if medindo:  # terminou sozinho: vale o medido (golpe aereo acaba ao pousar)
 			medindo = false
 			golpe.q = conta.duplicate()
@@ -287,14 +287,14 @@ func _mede_vantagem() -> void:
 		return
 	var a: Fighter = vant.att
 	var d: Fighter = vant.def
-	if vant.ta < 0 and a.state == "attack" and a.move_name != vant.id:  # emendou: a conta fica para o proximo contato
+	if vant.ta < 0 and a.state == Estado.ATTACK and a.move_name != vant.id:  # emendou: a conta fica para o proximo contato
 		vant = {}
 		return
 	if vant.ta < 0 and a.can_act():
 		vant.ta = tq
-	if vant.td < 0 and (d.can_act() or d.state == "jump"):
+	if vant.td < 0 and (d.can_act() or d.state == Estado.JUMP):
 		vant.td = tq
-	vant.cai = vant.cai or d.state in ["launched", "down"]
+	vant.cai = vant.cai or d.state in [Estado.LAUNCHED, Estado.DOWN]
 	if vant.ta < 0 or vant.td < 0:
 		return
 	var v: int = vant.td - vant.ta
@@ -313,11 +313,11 @@ func _sinal(v: int) -> String:
 
 func _codigo(f: Fighter) -> int:
 	match f.state:
-		"attack": return 1 + _fase(f, f.st_time)
-		"hitstun", "held", "frozen": return 4
-		"blockstun": return 5
-		"launched", "down", "getup", "ko": return 6
-		"dash", "back", "jump": return 7
+		Estado.ATTACK: return 1 + _fase(f, f.st_time)
+		Estado.HITSTUN, Estado.HELD, Estado.FROZEN: return 4
+		Estado.BLOCKSTUN: return 5
+		Estado.LAUNCHED, Estado.DOWN, Estado.GETUP, Estado.KO: return 6
+		Estado.DASH, Estado.BACK, Estado.JUMP: return 7
 	return 0
 
 
@@ -402,7 +402,7 @@ func posiciona(onde: int) -> void:
 	for p in 2:
 		var f: Fighter = m.fighters[p]
 		f.reset_round(x[p], int(signf(x[1 - p] - x[p])))
-		f.set_state("idle")
+		f.set_state(Estado.IDLE)
 		f.stun = 0.0
 		f.hurt_by_ult = false
 		f.animate(0.0)
@@ -637,9 +637,9 @@ func _desenha_caixas() -> void:
 	if not op.caixas or m.fighters.size() < 2 or m.mode != "fight":
 		return
 	for f in m.fighters:
-		var livre: bool = f.invuln <= 0.0 and not f.state in ["down", "ko", "getup", "held"]
+		var livre: bool = f.invuln <= 0.0 and not f.state in [Estado.DOWN, Estado.KO, Estado.GETUP, Estado.HELD]
 		_caixa(f.body_rect(), VERDE if livre else Color(0.6, 0.68, 0.78), 0.2 if livre else 0.05)
-		if f.state != "attack" or f.st_time < f.move.startup:
+		if f.state != Estado.ATTACK or f.st_time < f.move.startup:
 			continue
 		if f.move.get("throw", false):  # o agarrao mede a distancia entre os pes, nao o desenho
 			if _fase(f, f.st_time) == 1:

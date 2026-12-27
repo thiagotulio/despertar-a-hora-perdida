@@ -15,7 +15,7 @@ var alvo := 0             # espectadores de verdade
 var vida_rival := 0.0
 
 
-func reset(f, _g) -> void:
+func reset(f: Fighter, _g: Jogo) -> void:
 	alvo = randi_range(30, 60)
 	gente = alvo
 	vida_rival = f.opp.hp if f.opp else 0.0
@@ -24,7 +24,7 @@ func reset(f, _g) -> void:
 
 
 ## A audiencia sobe com os golpes que ele acerta; a suprema viraliza de verdade.
-func tick(f, g, dt: float) -> void:
+func tick(f: Fighter, g: Jogo, dt: float) -> void:
 	if f.opp == null:
 		return
 	if f.opp.hp < vida_rival - 0.5:
@@ -41,7 +41,7 @@ func tick(f, g, dt: float) -> void:
 		publico.modulate = ROSA.lerp(Color.WHITE, 0.55)
 		publico.outline_modulate = Color(0.12, 0.0, 0.14)
 		f.add_child(publico)
-	publico.visible = g.round_state == "fight" and not f.state in ["down", "ko", "launched"]
+	publico.visible = g.round_state == "fight" and not f.state in [Estado.DOWN, Estado.KO, Estado.LAUNCHED]
 	publico.position = Vector3(-0.1 * f.facing, 2.05, 0.1)
 	publico.text = "AO VIVO  %s" % _milhar(int(gente))
 
@@ -53,7 +53,7 @@ func _milhar(n: int) -> String:
 # ------------------------------------------------------------ Drone na Cara
 
 ## O drone vai em zigue-zague; se bate no rival (ou na defesa dele), para ali e tira a foto.
-func ev_drone(f, g) -> void:
+func ev_drone(f: Fighter, g: Jogo) -> void:
 	g.sfx("magic", -8.0, 0.0, 1.7)
 	g.sfx("jump", -4.0, 0.0, 1.8)
 	var n: Sprite3D = g.fx.prop("ryu_drone", 0.8, false)
@@ -74,7 +74,7 @@ func _foto(h: Dictionary) -> void:
 	if h.count < 1:  # passou reto ou foi derrubado: cai soltando fumaca
 		g.fx.smoke(h.pos, ROSA, 12)
 		return
-	if f.state == "frozen" or f.opp == null or g.round_state != "fight":  # a Hora Perdida do rival estragou a foto
+	if f.state == Estado.FROZEN or f.opp == null or g.round_state != "fight":  # a Hora Perdida do rival estragou a foto
 		return
 	var pos := Vector3(f.opp.position.x, f.opp.position.y + 1.0, 0.0)
 	_mira(g, pos)
@@ -85,13 +85,13 @@ func _foto(h: Dictionary) -> void:
 		g.flash(0.5, Color(1.0, 0.95, 1.0))
 		g.fx.glow_burst(foto.pos + Vector3(-h.dir * 0.7, 0.4, 0.2), Color(1.0, 0.85, 1.0), 0.8)
 	foto["on_end"] = func(_h):
-		if foto.count > 0 and f.opp.state in ["hitstun", "launched"]:
+		if foto.count > 0 and f.opp.state in [Estado.HITSTUN, Estado.LAUNCHED]:
 			_tontura(g, f.opp)
 	g.add_hazard(foto)
 
 
 ## Cantos de visor fechando no rival, como na tela do celular.
-func _mira(g, pos: Vector3) -> void:
+func _mira(g: Jogo, pos: Vector3) -> void:
 	var raiz := Node3D.new()
 	g.fx.add_child(raiz)
 	raiz.global_position = pos + Vector3(0, 0, 0.35)
@@ -116,7 +116,7 @@ func _mira(g, pos: Vector3) -> void:
 
 
 ## Estrelinhas girando na cabeca enquanto o rival esta tonto.
-func _tontura(g, alvo_f) -> void:
+func _tontura(g: Jogo, alvo_f) -> void:
 	var raiz := Node3D.new()
 	g.fx.add_child(raiz)
 	for i in 3:
@@ -124,7 +124,7 @@ func _tontura(g, alvo_f) -> void:
 	var dele: WeakRef = weakref(alvo_f)  # a luta pode ser trocada com as estrelas no ar
 	var gira := func(t: float):
 		var quem = dele.get_ref()
-		if quem == null or t > 0.1 and not quem.state in ["hitstun", "launched"]:
+		if quem == null or t > 0.1 and not quem.state in [Estado.HITSTUN, Estado.LAUNCHED]:
 			raiz.visible = false
 			return
 		raiz.global_position = quem.position + Vector3(0, 1.85, 0)
@@ -140,7 +140,7 @@ func _tontura(g, alvo_f) -> void:
 # ------------------------------------------------------------ Chuva de Presentes
 
 ## Tres presentes sorteados caem perto do rival. Coracao devolve um pouco de vida, foguete explode e lanca, pato quica.
-func ev_presentes(f, g) -> void:
+func ev_presentes(f: Fighter, g: Jogo) -> void:
 	g.sfx("system", -4.0, 0.0, 1.5)
 	for i in 6:
 		_subir(g, ["ryu_coracao", "ryu_balao"][i % 2], f.position + Vector3(f.facing * 0.3 + randf_range(-0.5, 0.5), 1.7, 0.2), randf_range(0.7, 1.1), 0.04 * i, 1.6)
@@ -149,7 +149,7 @@ func ev_presentes(f, g) -> void:
 		_presente(f, g, nomes.pick_random(), 0.10 + i * 0.24, [0.15, 0.4, 0.15][i])
 
 
-func _presente(f, g, qual: String, espera: float, folga: float) -> void:
+func _presente(f: Fighter, g: Jogo, qual: String, espera: float, folga: float) -> void:
 	var d: Dictionary = PRESENTES[qual]
 	var n: Sprite3D = g.fx.prop("ryu_" + qual, d.sc, false)
 	n.flip_h = qual == "pato" and f.facing < 0
@@ -187,7 +187,7 @@ func _presente(f, g, qual: String, espera: float, folga: float) -> void:
 	g.add_hazard(h)
 
 
-func _abrir(f, g, qual: String, h: Dictionary) -> void:
+func _abrir(f: Fighter, g: Jogo, qual: String, h: Dictionary) -> void:
 	var p := Vector3(h.pos.x, maxf(0.4, h.pos.y), 0.2)
 	match qual:
 		"coracao":
@@ -195,7 +195,7 @@ func _abrir(f, g, qual: String, h: Dictionary) -> void:
 			g.fx.spark(p, ROSA, 0, true)
 			for i in 4:
 				_subir(g, "ryu_coracao", p + Vector3(randf_range(-0.4, 0.4), 0, 0), 0.45, 0.02 * i, 0.9)
-			if h.count > 0 and f.hp > 0.0 and f.opp.state in ["hitstun", "launched"]:
+			if h.count > 0 and f.hp > 0.0 and f.opp.state in [Estado.HITSTUN, Estado.LAUNCHED]:
 				f.hp = minf(f.max_hp, f.hp + 16.0)
 				_subir(g, "ryu_coracao", f.position + Vector3(0, 1.4, 0.2), 0.8, 0.0, 0.9)
 		"foguete":
@@ -210,7 +210,7 @@ func _abrir(f, g, qual: String, h: Dictionary) -> void:
 
 
 ## Desenho pequeno que sobe balancando e some (coracoes e comentarios).
-func _subir(g, arte: String, pos: Vector3, sc: float, espera: float, sobe: float) -> void:
+func _subir(g: Jogo, arte: String, pos: Vector3, sc: float, espera: float, sobe: float) -> void:
 	var s: Sprite3D = g.fx.prop(arte, sc, false)
 	g.fx.add_child(s)
 	s.global_position = pos
@@ -226,7 +226,7 @@ func _subir(g, arte: String, pos: Vector3, sc: float, espera: float, sobe: float
 # ------------------------------------------------------------ Viralizou
 
 ## A tela enche de comentarios, a horda de fas atravessa a arena e Ryu-jin fecha com um chute voador.
-func ev_viral(f, g) -> void:
+func ev_viral(f: Fighter, g: Jogo) -> void:
 	g.sfx("ryu_plateia", 3.0, 0.0)
 	g.sfx("system", 0.0, 0.0, 1.4)
 	g.flash(0.35, ROSA)
@@ -265,7 +265,7 @@ func ev_viral(f, g) -> void:
 
 
 ## O proprio Ryu-jin entra voando: troca o desenho da suprema pelo do chute e e levado ate o rival.
-func _chute(f, g, lado: int) -> void:
+func _chute(f: Fighter, g: Jogo, lado: int) -> void:
 	var st := {"x": 0.0, "alvo": 0.0, "on": false}
 	var golpe := {"owner": f, "node": null, "pos": Vector3(0, 1.2, 0), "half": Vector2(0.95, 1.2), "dmg": 135.0, "kb": 7.0, "stun": 0.6, "launch": 9.5,
 		"delay": 1.6, "life": 0.14, "dir": lado, "cost": 100.0, "track": 0.0, "hitstop": 0.18, "wall": true}
@@ -278,7 +278,7 @@ func _chute(f, g, lado: int) -> void:
 			_subir(g, "ryu_coracao", Vector3(golpe.pos.x + randf_range(-0.9, 0.9), 1.0, 0.3), 1.3, 0.02 * i, 1.6)
 	g.add_hazard(golpe)
 	var voo := func(t: float) -> Vector3:
-		if f.state != "attack" or f.move_name != "ult":
+		if f.state != Estado.ATTACK or f.move_name != "ult":
 			return f.position
 		if not st.on:
 			st.on = true

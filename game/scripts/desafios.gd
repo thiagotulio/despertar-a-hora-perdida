@@ -14,7 +14,7 @@ const LIST := [
 ]
 const BUTTON := {"light1": "light", "light2": "light", "light3": "light", "heavy": "heavy", "special": "special", "ult": "ult", "low": "heavy", "fwd": "heavy", "air": "light", "air2": "light", "air3": "heavy", "ex1": "special"}
 
-var game
+var game: Jogo
 var idx := 0
 var best := 0          # quantos golpes certos no combo atual
 var seq: Array = []
@@ -28,7 +28,24 @@ var box: Control
 var fails := 0
 
 
-func _init(g) -> void:
+## Le o que veio do save: so lutadores e numeros de desafio que existem, sem repetir.
+static func le(x: Variant) -> Dictionary:
+	var r := {}
+	if x is Dictionary:
+		for d in Roster.LIST:
+			var feitos: Variant = x.get(d.id)
+			if not feitos is Array:
+				continue
+			var l := []
+			for i in feitos:
+				if (i is int or i is float) and i >= 0 and i < LIST.size() and not int(i) in l:
+					l.append(int(i))
+			if not l.is_empty():
+				r[d.id] = l
+	return r
+
+
+func _init(g: Jogo) -> void:
 	game = g
 	for i in LIST.size():
 		done.append(false)
@@ -58,7 +75,7 @@ func place() -> void:
 		f.hp = f.max_hp
 		f.buffer = ""
 		if game.round_state == "fight":
-			f.set_state("idle")
+			f.set_state(Estado.IDLE)
 	a.facing = 1
 	b.facing = -1
 	seq = []
@@ -143,7 +160,7 @@ func demo_input() -> Dictionary:
 		return o
 	var nxt: String = goal[best]
 	if nxt == "air" and a.position.y <= 0.0:
-		if a.state == "attack" and a.move_name == "heavy" and a.move_connected:
+		if a.state == Estado.ATTACK and a.move_name == "heavy" and a.move_connected:
 			o["jump"] = true
 		return o
 	if sent == best:

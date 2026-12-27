@@ -1,6 +1,6 @@
 class_name Tutorial
 extends RefCounted
-## Tutorial jogavel (game_mode 7): uma regra por licao. O boneco colabora; a licao passa quando o jogador faz.
+## Tutorial jogavel (Modo.TUTORIAL): uma regra por licao. O boneco colabora; a licao passa quando o jogador faz.
 ## botoes: icones mostrados, com o texto entre eles. meta: quantas vezes. boneco: parado, defende, bate ou agarra.
 
 const LIST := [
@@ -15,7 +15,7 @@ const LIST := [
 ]
 const TEMPO := 1.7   # segundos de aviso ate o golpe do boneco encostar
 
-var game
+var game: Jogo
 var idx := 0
 var feito := 0
 var partes := {}       # licao de andar: o que ja foi feito
@@ -55,7 +55,7 @@ func comeca(i: int) -> void:
 		f.buffer = ""
 		f.desperto_t = 0.0
 		if game.round_state == "fight":
-			f.set_state("idle")
+			f.set_state(Estado.IDLE)
 	var perto: bool = LIST[idx].id != "andar"
 	a.position = Vector3(-0.5 if perto else -2.0, 0, 0)
 	b.position = Vector3(0.5 if perto else 2.0, 0, 0)
@@ -76,7 +76,7 @@ func boneco(dt: float) -> Dictionary:
 	if modo == "parado":
 		return {}
 	var dx := a.position.x - b.position.x
-	if not b.can_act() or a.state in ["down", "getup", "launched", "hitstun", "held"]:
+	if not b.can_act() or a.state in [Estado.DOWN, Estado.GETUP, Estado.LAUNCHED, Estado.HITSTUN, Estado.HELD]:
 		ritmo = 0.0
 		return {}
 	if absf(dx) > 1.05:
@@ -140,7 +140,7 @@ func tick(dt: float) -> void:
 			_proxima()
 		return
 	var id: String = LIST[idx].id
-	if b.state == "attack" and b.move_name in ["heavy", "throw"]:
+	if b.state == Estado.ATTACK and b.move_name in ["heavy", "throw"]:
 		ritmo += dt
 	if is_instance_valid(barra):
 		var p := clampf(ritmo / TEMPO, 0.0, 1.0)
@@ -148,17 +148,17 @@ func tick(dt: float) -> void:
 		barra.color = Color(1.0, 0.82, 0.3) if p > 0.9 else Color(1.0, 0.35, 0.3)
 	match id:
 		"andar":
-			if a.state == "walk":
+			if a.state == Estado.WALK:
 				var k := "f" if a.vel.x * a.facing > 0.0 else "t"
 				partes[k] = partes.get(k, 0.0) + dt
 				if partes[k] >= 0.35 and not partes.has(k + "ok"):
 					partes[k + "ok"] = true
 					_mais()
-			elif a.state == "dash" and not partes.has("dash"):
+			elif a.state == Estado.DASH and not partes.has("dash"):
 				partes["dash"] = true
 				_mais()
 		"defesa":
-			if a.state == "blockstun" and estado != "blockstun" or game.perfects > antes.p:
+			if a.state == Estado.BLOCKSTUN and estado != Estado.BLOCKSTUN or game.perfects > antes.p:
 				antes.p = game.perfects
 				_mais()
 		"perfeita":
@@ -168,7 +168,7 @@ func tick(dt: float) -> void:
 			if game.throws > antes.t:
 				_mais()
 		"rola":
-			if a.state == "getup" and a.rola != 0:
+			if a.state == Estado.GETUP and a.rola != 0:
 				_mais()
 		"desperta":
 			a.hp = minf(a.hp, a.max_hp * 0.3)

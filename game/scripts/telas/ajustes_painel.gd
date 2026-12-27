@@ -15,7 +15,7 @@ const VALOR_W := 350.0
 
 signal rato(que: String, i: int, v: float)  # "linha", "ok", "seta" (v = lado), "barra" (v = 0..1), "aba", "volta"
 
-var m: Node
+var m: Jogo
 var abas: Array = []
 var aba := 0
 var linhas: Array = []    # {t, valor, barra (0..1 ou -1), menos, mais, desl, acao, novo}

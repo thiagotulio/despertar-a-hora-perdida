@@ -8,6 +8,40 @@ Jogo de luta 2.5D inspirado em manhwas, feito em Godot 4.7.2. São 16 lutadores 
 2. No Godot, importe `game/project.godot`. A primeira abertura demora, porque ele prepara as imagens e os sons.
 3. Aperte F5 para jogar.
 
+No Windows, `game/Jogar.cmd` abre o jogo direto. Se o Godot não estiver no PATH nem em Downloads, defina a variável `GODOT` com o caminho dele.
+
+## Testes
+
+```bash
+GODOT=/caminho/do/godot bash game/ferramentas/roda_testes.sh
+```
+
+Roda tudo sem janela e sai com erro se algo falhar (no Windows, use o Git Bash). O GitHub roda o mesmo a cada envio.
+
+| Teste | O que confere |
+|---|---|
+| `testa_luta` | Regras da luta, uma prova por defeito já corrigido |
+| `testa_luta --fuzz semente lutas` | Botões ao acaso, à procura de estados travados e lutas sem fim |
+| `testa_reforco` | Habilidades reforçadas dos 16 lutadores |
+| `testa_mistura` | Torneio, roupas, pausa e saída no meio dos golpes |
+| `testa_replay` | Replay do nocaute final |
+| `testa_dados` | Saves estragados, opções erradas e memória |
+
+Ao reorganizar o código, rode `impressao_golpes.gd` antes e depois: se as duas saídas forem iguais, a luta não mudou.
+
+## Código
+
+| Arquivo em `game/scripts` | Papel |
+|---|---|
+| `main.gd` | Fluxo das telas e dos rounds; junta as partes abaixo |
+| `regras.gd`, `golpes_soltos.gd` | Dano, defesa e agarrão; projéteis e colunas |
+| `fighter.gd`, `ai.gd`, `golpes.gd` | Lutador, CPU e tabela de golpes |
+| `lutadores/` | Habilidades de cada lutador |
+| `camera_luta.gd`, `letreiros.gd`, `sons.gd` | Câmera, avisos e som |
+| `historia.gd`, `torre.gd`, `torneio.gd`, `treino.gd` | Modos de jogo |
+| `automacao.gd` | Capturas e testes pela linha de comando |
+| `telas/` | Menus |
+
 ## Pastas
 
 | Pasta | O que tem |

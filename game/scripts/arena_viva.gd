@@ -107,7 +107,7 @@ const VIDA := {
 static var asa: ImageTexture
 static var molde := {}   # um material de particula por cor
 
-var m: Node              # main, para ler a luta
+var m: Jogo              # main, para ler a luta
 var a: Arena
 var v: Dictionary
 var veu: MeshInstance3D
@@ -410,9 +410,9 @@ func _luta(delta: float) -> void:
 		for i in 2:
 			var f: Fighter = m.fighters[i]
 			if f.state != antes[i]:
-				if antes[i] == "launched" and f.state in ["down", "ko"]:
-					tombo(f.position.x, 1.6 if f.state == "ko" or f.hurt_by_ult else 1.0)
-				elif f.state == "desperta":
+				if antes[i] == "launched" and f.state in [Estado.DOWN, Estado.KO]:
+					tombo(f.position.x, 1.6 if f.state == Estado.KO or f.hurt_by_ult else 1.0)
+				elif f.state == Estado.DESPERTA:
 					_onda(f, 1.0)
 				antes[i] = f.state
 			if f.desperto_t > 0.0 and alvo_tom < 0.22:  # enquanto dura, a cor dele fica no ar
@@ -424,7 +424,7 @@ func _luta(delta: float) -> void:
 			tom = u.data.color
 			alvo_tom = 0.62
 			alvo_esc = 0.42
-			if u.state != "desperta" and onda_t > 1.6:
+			if u.state != Estado.DESPERTA and onda_t > 1.6:
 				_onda(u, 0.8)
 		if m.shake_amp > 0.3:
 			agito = minf(1.0, agito + delta * 5.0)

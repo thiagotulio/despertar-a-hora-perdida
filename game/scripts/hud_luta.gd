@@ -9,7 +9,7 @@ const SANGUE := Color(1.0, 0.22, 0.2)
 const VX := 146.0       # comeco e fim da barra de vida (lado esquerdo; o direito e espelhado)
 const VF := 716.0
 
-var m: Node
+var m: Jogo
 var nomes := ["", ""]
 var rastro := [1.0, 1.0]
 var visto := [1.0, 1.0]
@@ -237,7 +237,7 @@ func _relogio() -> void:
 
 ## Contador de golpes: numero enorme rasgado sobre um traco de tinta. texto troca o numero por um aviso curto.
 class Combo extends Control:
-	var m: Node
+	var m: Jogo
 	var p := 0
 	var cor := Color.WHITE
 	var n := 0
@@ -293,7 +293,7 @@ class Combo extends Control:
 
 ## Letreiro de impacto (ROUND 1, LUTE!, K.O.): letra gigante com contorno branco sobre um corte de tinta.
 class Impacto extends Control:
-	var m: Node
+	var m: Jogo
 	var texto := ""
 	var cor := Color.WHITE
 	var corte := 0.0:  # 0 a 1, o rasgo de tinta abrindo

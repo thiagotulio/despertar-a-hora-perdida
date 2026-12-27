@@ -9,12 +9,12 @@ var esquiva := false         # ainda vai escapar sozinha de um golpe
 var cabaca: Sprite3D = null  # gira sobre a cabeca enquanto ela esta bebada
 
 
-func reset(_f, _g) -> void:
+func reset(_f: Fighter, _g: Jogo) -> void:
 	esquiva = false
 	_guarda_cabaca()
 
 
-func tick(f, g, dt: float) -> void:
+func tick(f: Fighter, g: Jogo, dt: float) -> void:
 	if f.boost <= 0.0 or f.hp <= 0.0:
 		esquiva = false
 		_guarda_cabaca()
@@ -24,9 +24,9 @@ func tick(f, g, dt: float) -> void:
 		cabaca.position = Vector3(sin(t * 4.0) * 0.32, 2.05 + sin(t * 8.0) * 0.05, 0.12)
 		cabaca.rotation.z = sin(t * 4.0 + 1.2) * 0.7
 		cabaca.visible = f.boost > 1.2 or fmod(t, 0.2) < 0.12  # pisca quando esta passando
-	if f.state == "idle":  # nao para quieta
+	if f.state == Estado.IDLE:  # nao para quieta
 		f.position.x = clampf(f.position.x + sin(t * 3.2) * 0.45 * dt, -g.STAGE_HALF, g.STAGE_HALF)
-	if esquiva and f.position.y <= 0.0 and f.invuln <= 0.0 and f.state in ["idle", "walk", "attack"] and _perigo(f, g, dt):
+	if esquiva and f.position.y <= 0.0 and f.invuln <= 0.0 and f.state in [Estado.IDLE, Estado.WALK, Estado.ATTACK] and _perigo(f, g, dt):
 		_escapa(f, g)
 
 
@@ -37,12 +37,12 @@ func _guarda_cabaca() -> void:
 
 
 ## Um golpe do rival encostaria nela neste quadro ou nos dois seguintes? Agarrao e suprema nao contam.
-func _perigo(f, g, dt: float) -> bool:
+func _perigo(f: Fighter, g: Jogo, dt: float) -> bool:
 	var foe: Fighter = f.opp
 	if foe == null or g.round_state != "fight":
 		return false
 	var corpo: Rect2 = f.body_rect().grow(0.08)
-	if foe.state == "attack" and foe.move.dmg > 0.0 and not foe.move.get("throw", false) and foe.move.get("cost", 0.0) < 100.0 \
+	if foe.state == Estado.ATTACK and foe.move.dmg > 0.0 and not foe.move.get("throw", false) and foe.move.get("cost", 0.0) < 100.0 \
 			and foe.hits_in_move < int(foe.move.get("hits", 1)):
 		for k in 3:
 			var quando: float = foe.st_time + dt * k
@@ -65,7 +65,7 @@ func _perigo(f, g, dt: float) -> bool:
 
 
 ## Tropeca para tras bem na hora: o golpe passa no vazio.
-func _escapa(f, g) -> void:
+func _escapa(f: Fighter, g: Jogo) -> void:
 	esquiva = f.reforco.doses > 0  # o gole reforcado vale por tres
 	f.reforco.doses = maxi(0, f.reforco.doses - 1)
 	f.invuln = 0.4
@@ -81,7 +81,7 @@ func _escapa(f, g) -> void:
 # ------------------------------------------------------------ Passo da Petala
 
 ## Seis petalas saem devagar em leque e, no mesmo instante, miram o rival e partem.
-func ev_petalas(f, g) -> void:
+func ev_petalas(f: Fighter, g: Jogo) -> void:
 	g.sfx("mae_petalas", -2.0)
 	var disse := {"foi": false}
 	for i in 6:
@@ -120,11 +120,11 @@ func ev_petalas(f, g) -> void:
 
 # ------------------------------------------------------------ Gole
 
-func ev_gole(_f, g) -> void:
+func ev_gole(_f: Fighter, g: Jogo) -> void:
 	g.sfx("mae_gole", 0.0, 0.03)
 
 
-func ev_bebada(f, g) -> void:
+func ev_bebada(f: Fighter, g: Jogo) -> void:
 	f.reforco.doses = 0
 	f.boost = BEBADA
 	esquiva = true
@@ -141,7 +141,7 @@ func ev_bebada(f, g) -> void:
 # ------------------------------------------------------------ Mil Flores
 
 ## A ameixeira brota pelada atras do rival, floresce, e as petalas caem cortando. No fim, um corte so.
-func ev_mil_flores(f, g) -> void:
+func ev_mil_flores(f: Fighter, g: Jogo) -> void:
 	var rival: Fighter = f.opp
 	var x: float = clampf(rival.position.x + f.facing * 0.5, -g.STAGE_HALF, g.STAGE_HALF)
 	g.sfx("wall", -2.0, 0.0, 0.7)
@@ -169,7 +169,7 @@ func ev_mil_flores(f, g) -> void:
 
 
 ## Folha de 9 quadros: 0 pelada ... 8 em flor. Desabrocha, espera a chuva e volta a perder as flores.
-func _arvore(g, x: float) -> void:
+func _arvore(g: Jogo, x: float) -> void:
 	var s: Sprite3D = g.fx.prop("mae_ameixeira", 1.15)
 	s.hframes = 9
 	s.frame = 0
@@ -203,7 +203,7 @@ func _arvore(g, x: float) -> void:
 
 
 ## Um risco curto de lamina atravessando o rival, com uma petala na ponta.
-func _risco(g, c: Vector3, col: Color, ang: float) -> void:
+func _risco(g: Jogo, c: Vector3, col: Color, ang: float) -> void:
 	var de := c + Vector3(randf_range(-0.5, 0.5), randf_range(-0.6, 0.7), 0)
 	var dir := Vector3(cos(ang), sin(ang), 0)
 	var mi := _fio(g, col.lerp(Color.WHITE, 0.45), 1.7, 0.05)
@@ -223,7 +223,7 @@ func _risco(g, c: Vector3, col: Color, ang: float) -> void:
 
 
 ## O corte unico: um fio branco cruza a tela inteira, fica um instante e abre.
-func _corte_final(g, c: Vector3, lado: int, col: Color) -> void:
+func _corte_final(g: Jogo, c: Vector3, lado: int, col: Color) -> void:
 	g.sfx("mae_corte", 3.0, 0.0)
 	g.flash(0.5, Color(1.0, 0.85, 0.92))
 	g.shake(0.45)
@@ -239,7 +239,7 @@ func _corte_final(g, c: Vector3, lado: int, col: Color) -> void:
 	_petalas_soltas(g, c, col, 46)
 
 
-func _fio(g, col: Color, comp: float, larg: float) -> MeshInstance3D:
+func _fio(g: Jogo, col: Color, comp: float, larg: float) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var m: StandardMaterial3D = g.fx.add_mat(col, 2.4, 0.95)
 	var b := QuadMesh.new()
@@ -251,7 +251,7 @@ func _fio(g, col: Color, comp: float, larg: float) -> MeshInstance3D:
 	return mi
 
 
-func _nuvem(_g, col: Color, quantas: int, vida: float) -> CPUParticles3D:
+func _nuvem(_g: Jogo, col: Color, quantas: int, vida: float) -> CPUParticles3D:
 	var p := CPUParticles3D.new()
 	p.emitting = false
 	p.amount = quantas
@@ -271,7 +271,7 @@ func _nuvem(_g, col: Color, quantas: int, vida: float) -> CPUParticles3D:
 	return p
 
 
-func _petalas_soltas(g, onde: Vector3, col: Color, quantas: int) -> void:
+func _petalas_soltas(g: Jogo, onde: Vector3, col: Color, quantas: int) -> void:
 	var p := _nuvem(g, col.lerp(Color.WHITE, 0.25), quantas, 0.8)
 	p.one_shot = true
 	p.explosiveness = 0.95

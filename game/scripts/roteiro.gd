@@ -7,7 +7,7 @@ extends Node
 
 const B := {"A": 0, "B": 1, "X": 2, "Y": 3, "BACK": 4, "START": 6, "LS": 7, "RS": 8, "LB": 9, "RB": 10, "CIMA": 11, "BAIXO": 12, "ESQ": 13, "DIR": 14}
 const E := {"LX": 0, "LY": 1, "RX": 2, "RY": 3, "LT": 4, "RT": 5}
-var m: Node
+var m: Jogo
 
 
 func _btn(dev: int, b: int, on: bool) -> void:
@@ -54,6 +54,10 @@ func _rato(pos: Vector2, bt: String) -> void:
 
 
 func roda(arq: String) -> void:
+	if not FileAccess.file_exists(arq):
+		printerr("Roteiro nao encontrado: ", arq)
+		get_tree().quit(1)
+		return
 	for l in FileAccess.get_file_as_string(arq).split("\n"):
 		l = l.strip_edges()
 		if l == "" or l.begins_with("#"):

@@ -41,7 +41,7 @@ func quadros(n: int) -> void:
 func inteira(s: int) -> void:
 	for liga in [true, false]:
 		m.aj.valores.replay = liga
-		m.game_mode = 2
+		m.game_mode = Modo.CPU_CPU
 		m.sel = [(s * 5) % 16, (s * 7 + 3) % 16]
 		m.stage_idx = s % Roster.STAGES.size()
 		seed(s)
@@ -108,7 +108,7 @@ func nocaute(modo: int, prepara := Callable(), rounds := 1) -> bool:
 	return false
 
 
-class Parado:
+class Parado extends Comando:
 	func get_input(_f, _g, _dt) -> Dictionary:
 		return {}
 

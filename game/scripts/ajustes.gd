@@ -25,7 +25,7 @@ const MIXAGENS := [
 ]
 const ESPERA_MS := 10000  # tempo para confirmar a troca de tela
 
-var m: Node
+var m: Jogo
 var valores := {}
 var padroes := {
 	# tela
@@ -103,7 +103,7 @@ func _process(_delta: float) -> void:
 	for l in m.combo_lbl:
 		if is_instance_valid(l):
 			l.visible = v("contador")
-	if is_instance_valid(m.sys_panel) and not m.game_mode in [4, 5, 7]:  # treino e desafios usam a janela para ensinar
+	if is_instance_valid(m.sys_panel) and not m.game_mode in [Modo.TREINO, Modo.DESAFIOS, Modo.TUTORIAL]:  # treino e desafios usam a janela para ensinar
 		m.sys_panel.visible = v("avisos")
 
 
@@ -204,7 +204,7 @@ func carrega() -> void:
 	tela_forcada = _janela_forcada()
 	var cf := ConfigFile.new()
 	if FileAccess.file_exists(arquivo()):
-		if cf.load(arquivo()) == OK and cf.has_section("ajustes"):
+		if Arquivo.abre(cf, arquivo()) and cf.has_section("ajustes"):
 			for k in cf.get_section_keys("ajustes"):
 				valores[k] = _valida(k, cf.get_value("ajustes", k))
 	elif FileAccess.file_exists("user://%sprogresso.cfg" % m.perfil):
@@ -249,7 +249,7 @@ func salva() -> void:
 	var cf := ConfigFile.new()
 	for k in valores:
 		cf.set_value("ajustes", k, antes_da_troca.get(k, valores[k]))
-	cf.save(arquivo())
+	Arquivo.grava(cf, arquivo())
 
 
 ## Aplica uma chave, ou tudo quando vazia. Nos testes automaticos a janela nao muda.

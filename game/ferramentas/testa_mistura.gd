@@ -78,7 +78,7 @@ func t_torneio() -> void:
 			t.lutar()
 			m.round_state = "fight"
 			for f in m.fighters:
-				f.set_state("idle")
+				f.set_state(Estado.IDLE)
 				f.meter = 100.0
 				if f.controller == null:
 					f.controller = Mao.new()
@@ -139,7 +139,7 @@ func t_pesadelo() -> void:
 	var usadas := 0
 	for k in 16:
 		seed(100 + k)
-		m.game_mode = 2
+		m.game_mode = Modo.CPU_CPU
 		m.sel = [k, (k * 5 + 7) % 16]
 		m.stage_idx = k % Roster.STAGES.size()
 		m.start_match()
@@ -154,7 +154,7 @@ func t_pesadelo() -> void:
 			if m.mode != "fight":
 				break
 			for f in m.fighters:
-				usadas += int(f.state == "attack" and f.move.has("ex") and f.st_time < DT)
+				usadas += int(f.state == Estado.ATTACK and f.move.has("ex") and f.st_time < DT)
 				if m.round_state != "fight":
 					continue
 				if f.st_time > LIMITE.get(f.state, 9999.0):

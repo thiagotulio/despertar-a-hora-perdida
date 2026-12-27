@@ -18,7 +18,7 @@ func abrir() -> void:
 	MenuPecas.rodape(raiz, m.CYAN)
 	var palco := MenuPecas.palco(raiz)
 	m.lbl(palco, "DIFICULDADE", 58, Vector2(0, 36), Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 1600, true)
-	m.lbl(palco, "%s   •   %s" % ["Torneio" if m.torneio else "História" if m.game_mode == 3 else "1 jogador vs CPU", heroi.name], 26, Vector2(0, 116), MenuPecas.FRACO, HORIZONTAL_ALIGNMENT_CENTER, 1600, true)
+	m.lbl(palco, "%s   •   %s" % ["Torneio" if m.torneio else "História" if m.game_mode == Modo.HISTORIA else "1 jogador vs CPU", heroi.name], 26, Vector2(0, 116), MenuPecas.FRACO, HORIZONTAL_ALIGNMENT_CENTER, 1600, true)
 	for i in Roster.DIFFS.size():
 		cartas.append(_carta(palco, i))
 	m.ctl.dicas(palco, [["dir", "escolhe"], ["ok", "confirma"], ["back", "volta"]], 838)

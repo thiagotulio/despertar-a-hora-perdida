@@ -6,7 +6,7 @@ const GRAV := 30.0
 const ARENA := 12.0
 const JUMP_V := 11.0
 
-var game
+var game: Jogo
 var data: Dictionary
 var pid := 0
 var opp: Fighter
@@ -18,7 +18,7 @@ var facing := 1
 var hp := 1000.0
 var max_hp := 1000.0
 var meter := 0.0
-var state := "intro"
+var state := Estado.INTRO  # sempre uma constante de Estado
 var st_time := 0.0
 var move := {}
 var move_name := ""
@@ -39,8 +39,8 @@ var walk_phase := 0.0
 var flash_t := 0.0
 var aura: CPUParticles3D
 var forma: DespertoVisual  # visual do Despertar
-var controller = null
-var mod = null            # habilidades dos lutadores em arquivo proprio (scripts/lutadores/<id>_efeitos.gd)
+var controller: Comando = null  # null: gente no controle
+var mod = null            # habilidades: scripts/lutadores/<id>_efeitos.gd, com um metodo ev_x para cada evento
 var reforco: Reforco      # habilidades reforcadas (scripts/reforco.gd)
 var rounds_won := 0
 var dummy := false
@@ -65,7 +65,7 @@ var pose_t := 0.0
 var rola := 0             # levantando com rolamento: para que lado
 
 
-func setup(g, d: Dictionary, p: int) -> void:
+func setup(g: Jogo, d: Dictionary, p: int) -> void:
 	game = g
 	data = d
 	pid = p
@@ -73,8 +73,9 @@ func setup(g, d: Dictionary, p: int) -> void:
 	hp = max_hp
 	moves = Golpes.moves_for(d.id)
 	reforco = Reforco.new(self)
-	if Roster.MODS.has(d.id):
-		mod = load("res://scripts/lutadores/%s_efeitos.gd" % d.id).new()
+	var efeitos := "res://scripts/lutadores/%s_efeitos.gd" % d.id
+	if ResourceLoader.exists(efeitos):
+		mod = load(efeitos).new()
 	model = SpriteBody.new()
 	add_child(model)
 	model.setup(d.id, d.color, false, cor)
@@ -130,11 +131,11 @@ func reset_round(x: float, f: int) -> void:
 	reforco.reset()
 	if mod and mod.has_method("reset"):
 		mod.reset(self, game)
-	set_state("intro")
+	set_state(Estado.INTRO)
 
 
 func set_state(s: String) -> void:
-	if s in ["idle", "walk", "block", "jump"] and state in ["hitstun", "getup", "blockstun", "launched", "down", "frozen"]:
+	if s in ["idle", "walk", "block", "jump"] and state in [Estado.HITSTUN, Estado.GETUP, Estado.BLOCKSTUN, Estado.LAUNCHED, Estado.DOWN, Estado.FROZEN]:
 		combo_taken = 0
 	state = s
 	st_time = 0.0
@@ -158,14 +159,14 @@ func start_move(n: String) -> bool:
 	throw_done = false
 	finishing = false
 	events_done = {}
-	set_state("attack")
+	set_state(Estado.ATTACK)
 	model.visible = true
 	game.vozes.golpe(self, n)
 	if n == "ult":
 		if opp and opp.combo_taken > 0:  # emendada num combo: o rival fica preso ate a suprema chegar
-			if opp.state == "hitstun":
+			if opp.state == Estado.HITSTUN:
 				opp.stun = opp.st_time + 1.5
-			elif opp.state == "launched":
+			elif opp.state == Estado.LAUNCHED:
 				opp.vel = Vector3(opp.vel.x * 0.3, 11.0, 0)
 		game.on_ult(self)
 	elif n in ["special", "special2"]:
@@ -175,7 +176,7 @@ func start_move(n: String) -> bool:
 
 ## Uma vez por luta, com pouca vida (no treino, sempre).
 func pode_despertar() -> bool:
-	if desperto_t > 0.0 or hp <= 0.0 or game.game_mode == 5:
+	if desperto_t > 0.0 or hp <= 0.0 or game.game_mode == Modo.DESAFIOS:
 		return false
 	return game.training() or not despertou and hp <= max_hp * LIMIAR
 
@@ -185,7 +186,7 @@ func veloz() -> float:
 
 
 func can_act() -> bool:
-	return state in ["idle", "walk", "block"]
+	return state in [Estado.IDLE, Estado.WALK, Estado.BLOCK]
 
 
 func face_opp() -> void:
@@ -235,14 +236,14 @@ func feed() -> void:
 					buffer = "desperta"
 			buffer_t = 0.2
 			return
-	if inp.get("jump", false) and state == "attack" and move_name == "heavy":
+	if inp.get("jump", false) and state == Estado.ATTACK and move_name == "heavy":
 		buffer = "jump"
 		buffer_t = 0.2
 
 
 func start_dash(dir: int) -> void:
 	var fwd := dir == facing
-	set_state("dash" if fwd else "back")
+	set_state(Estado.DASH if fwd else Estado.BACK)
 	vel.x = dir * (veloz() * 1.3 + 6.0 if fwd else 9.5)
 	if not fwd:
 		invuln = maxf(invuln, 0.12)
@@ -252,20 +253,7 @@ func start_dash(dir: int) -> void:
 
 
 func tick(dt: float) -> void:
-	st_time += dt
-	invuln = maxf(0.0, invuln - dt)
-	flash_t = maxf(0.0, flash_t - dt)
-	boost = maxf(0.0, boost - dt)
-	if desperto_t > 0.0 and hp > 0.0:
-		desperto_t = maxf(0.0, desperto_t - dt)
-		if desperto_t <= 0.0:
-			game.sfx("desperta_fim", 0.0, 0.0)
-		meter = minf(100.0, meter + 5.0 * dt)
-		if state in ["walk", "jump", "attack"]:
-			ghost_t -= dt
-			if ghost_t <= 0.0:
-				ghost_t = 0.09
-				game.fx.afterimage(self)
+	_contagens(dt)
 	reforco.tick(dt)
 	if mod and mod.has_method("tick"):
 		mod.tick(self, game, dt)
@@ -282,42 +270,45 @@ func tick(dt: float) -> void:
 		guard_gap = 0.0
 	was_guarding = guarding
 	var ix: float = inp.get("x", 0.0)
-	if state in ["hitstun", "launched"] and buffer == "throw":
+	if state in [Estado.HITSTUN, Estado.LAUNCHED] and buffer == "throw":
 		buffer = ""
 		if meter >= BURST and combo_taken >= 2 and hp > 0.0 and not hurt_by_ult:
 			game.burst(self)
+	_age(dt, ix, guarding)
+	_anda(dt)
+
+
+## Tempos que correm sozinhos: estado, invencibilidade, Tempera e Despertar.
+func _contagens(dt: float) -> void:
+	st_time += dt
+	invuln = maxf(0.0, invuln - dt)
+	flash_t = maxf(0.0, flash_t - dt)
+	boost = maxf(0.0, boost - dt)
+	if desperto_t > 0.0 and hp > 0.0:
+		desperto_t = maxf(0.0, desperto_t - dt)
+		if desperto_t <= 0.0:
+			game.sfx("desperta_fim", 0.0, 0.0)
+		meter = minf(100.0, meter + 5.0 * dt)
+		if state in [Estado.WALK, Estado.JUMP, Estado.ATTACK]:
+			ghost_t -= dt
+			if ghost_t <= 0.0:
+				ghost_t = 0.09
+				game.fx.afterimage(self)
+
+
+## O que cada estado faz neste passo.
+func _age(dt: float, ix: float, guarding: bool) -> void:
 	match state:
-		"idle", "walk":
-			face_opp()
-			if try_buffer():
-				pass
-			elif inp.get("dash", 0) != 0:
-				start_dash(int(inp.dash))
-			elif inp.get("jump", false):
-				vel.y = JUMP_V
-				vel.x = ix * veloz() * 0.85
-				set_state("jump")
-				game.sfx("jump", -10.0, 0.2)
-			elif inp.get("block", false):
-				set_state("block")
-			elif absf(ix) > 0.3:
-				var fwd := signf(ix) == float(facing)
-				vel.x = ix * veloz() * (1.0 if fwd else 0.7)
-				walk_phase += dt * veloz() * 2.2 * (1.0 if fwd else -1.0)
-				if state != "walk":
-					set_state("walk")
-			else:
-				vel.x = move_toward(vel.x, 0.0, 40.0 * dt)
-				if state != "idle":
-					set_state("idle")
-		"block":
+		Estado.IDLE, Estado.WALK:
+			_livre(dt, ix)
+		Estado.BLOCK:
 			vel.x = move_toward(vel.x, 0.0, 30.0 * dt)
 			if not inp.get("block", false):
-				set_state("idle")
+				set_state(Estado.IDLE)
 			elif buffer in ["special", "special2", "ult", "throw", "low", "desperta"]:
 				try_buffer()
-		"dash", "back":
-			var fwd := state == "dash"
+		Estado.DASH, Estado.BACK:
+			var fwd := state == Estado.DASH
 			var total := 0.22 if fwd else 0.26
 			ghost_t -= dt
 			if ghost_t <= 0.0:
@@ -330,44 +321,44 @@ func tick(dt: float) -> void:
 				pass
 			elif st_time >= total:
 				vel.x *= 0.4
-				set_state("idle")
-		"frozen":  # congelado pela Hora Perdida do rival
+				set_state(Estado.IDLE)
+		Estado.FROZEN:  # congelado pela Hora Perdida do rival
 			vel = Vector3.ZERO
 			if st_time >= stun:
-				set_state("idle" if position.y <= 0.0 else "jump")
-		"held":
+				set_state(Estado.IDLE if position.y <= 0.0 else Estado.JUMP)
+		Estado.HELD:
 			vel = Vector3.ZERO
 			if inp.get("throw", false) and st_time < 0.18:
 				game.throw_escape(opp, self)
-			elif opp.state != "attack" or opp.move_name != "throw" or st_time > 0.8:
-				set_state("idle")
-		"blockstun":
+			elif opp.state != Estado.ATTACK or opp.move_name != "throw" or st_time > 0.8:
+				set_state(Estado.IDLE)
+		Estado.BLOCKSTUN:
 			vel.x = move_toward(vel.x, 0.0, 12.0 * dt)
 			if st_time >= stun:
-				set_state("block" if inp.get("block", false) else "idle")
-		"jump":
+				set_state(Estado.BLOCK if inp.get("block", false) else Estado.IDLE)
+		Estado.JUMP:
 			vel.x = clampf(vel.x + ix * 10.0 * dt, -veloz(), veloz())
 			if not air_attack_used and buffer in ["light", "heavy"]:
 				air_attack_used = true
 				var n := "air" if buffer == "light" else "air3"
 				buffer = ""
 				start_move(n)
-		"attack":
+		Estado.ATTACK:
 			tick_move(dt)
-		"hitstun":
+		Estado.HITSTUN:
 			vel.x = move_toward(vel.x, 0.0, 10.0 * dt)
 			if st_time >= stun:
-				set_state("idle")
-		"down":
+				set_state(Estado.IDLE)
+		Estado.DOWN:
 			vel.x = move_toward(vel.x, 0.0, 15.0 * dt)
 			if hp > 0.0 and st_time >= 0.2 and (absf(ix) > 0.3 or guarding or st_time >= 0.75):
 				rola = int(signf(ix)) if absf(ix) > 0.3 else 0  # direcao: levanta rolando; defesa: levanta na hora
-				set_state("getup")
+				set_state(Estado.GETUP)
 				invuln = 0.45
 				if rola != 0:
 					game.sfx("rola", 1.0, 0.1)
 					game.fx.dust(position, 0.7)
-		"getup":
+		Estado.GETUP:
 			if rola != 0:
 				vel.x = rola * 7.5 * clampf(1.35 - st_time * 2.6, 0.2, 1.0)
 				ghost_t -= dt
@@ -378,16 +369,46 @@ func tick(dt: float) -> void:
 				if rola != 0:
 					vel.x = 0.0
 					rola = 0
-				set_state("idle")
+				set_state(Estado.IDLE)
 				face_opp()
-		"desperta":
+		Estado.DESPERTA:
 			vel.x = 0.0
 			if st_time >= 0.3:
-				set_state("idle")
-		"ko", "win", "intro":
+				set_state(Estado.IDLE)
+		Estado.KO, Estado.WIN, Estado.INTRO:
 			vel.x = move_toward(vel.x, 0.0, 15.0 * dt)
-	var floating: bool = state == "attack" and move.get("float", false)
-	if not floating and state != "frozen":
+
+
+## Parado ou andando: aceita qualquer comando.
+func _livre(dt: float, ix: float) -> void:
+	face_opp()
+	if try_buffer():
+		pass
+	elif inp.get("dash", 0) != 0:
+		start_dash(int(inp.dash))
+	elif inp.get("jump", false):
+		vel.y = JUMP_V
+		vel.x = ix * veloz() * 0.85
+		set_state(Estado.JUMP)
+		game.sfx("jump", -10.0, 0.2)
+	elif inp.get("block", false):
+		set_state(Estado.BLOCK)
+	elif absf(ix) > 0.3:
+		var fwd := signf(ix) == float(facing)
+		vel.x = ix * veloz() * (1.0 if fwd else 0.7)
+		walk_phase += dt * veloz() * 2.2 * (1.0 if fwd else -1.0)
+		if state != Estado.WALK:
+			set_state(Estado.WALK)
+	else:
+		vel.x = move_toward(vel.x, 0.0, 40.0 * dt)
+		if state != Estado.IDLE:
+			set_state(Estado.IDLE)
+
+
+## Gravidade, chao, parede e limites da arena.
+func _anda(dt: float) -> void:
+	var floating: bool = state == Estado.ATTACK and move.get("float", false)
+	if not floating and state != Estado.FROZEN:
 		vel.y -= GRAV * dt
 	position += Vector3(vel.x, vel.y, 0.0) * dt
 	if position.y <= 0.0:
@@ -395,7 +416,7 @@ func tick(dt: float) -> void:
 		if vel.y < 0.0:
 			vel.y = 0.0
 			on_land()
-	if wall_ok and state == "launched" and absf(vel.x) > 2.0 and (absf(position.x) >= ARENA - 0.05 or game.at_edge(self)):
+	if wall_ok and state == Estado.LAUNCHED and absf(vel.x) > 2.0 and (absf(position.x) >= ARENA - 0.05 or game.at_edge(self)):
 		wall_ok = false
 		game.wall_bounce(self)
 	position.x = clampf(position.x, -ARENA, ARENA)
@@ -405,17 +426,17 @@ func tick(dt: float) -> void:
 func on_land() -> void:
 	air_attack_used = false
 	match state:
-		"jump":
-			set_state("idle")
+		Estado.JUMP:
+			set_state(Estado.IDLE)
 			game.fx.dust(position, 0.5)
 			game.golpe_som.toca("aterrissa", -2.0)
-		"attack":
+		Estado.ATTACK:
 			if move_name.begins_with("air") or move.has("rise") and st_time > move.startup + 0.1:
-				set_state("idle")
+				set_state(Estado.IDLE)
 				game.golpe_som.toca("aterrissa", -2.0)
-		"launched":
+		Estado.LAUNCHED:
 			wall_ok = false
-			set_state("ko" if hp <= 0.0 else "down")
+			set_state(Estado.KO if hp <= 0.0 else Estado.DOWN)
 			game.fx.dust(position, 1.2)
 			game.shake(0.12)
 			game.golpe_som.toca("queda_forte" if hp <= 0.0 else "queda", 1.5 if hp <= 0.0 else -1.0)
@@ -455,7 +476,7 @@ func tick_move(dt: float) -> void:
 			elif mod and mod.has_method(ev[1]):
 				mod.call(ev[1], self, game)
 			else:
-				call(ev[1])
+				push_error("%s nao tem o evento %s (%s)" % [data.id, ev[1], move_name])
 	if t >= s and not arc_done and m.dmg > 0:
 		arc_done = true
 		game.golpe_som.vento(self)
@@ -477,9 +498,9 @@ func tick_move(dt: float) -> void:
 		if ready and live(t) and strike_hit():
 			var troca := pid == 0 and opp.acerta_junto(dt)
 			var res: String = game.apply_hit(self, opp, m, hits_in_move == max_h - 1, facing)
-			if troca and opp.state != "attack":
+			if troca and opp.state != Estado.ATTACK:
 				game.apply_hit(opp, self, opp.move, opp.hits_in_move == opp.move.get("hits", 1) - 1, opp.facing)
-			if state != "attack":  # a Hora Perdida do rival interrompeu este golpe
+			if state != Estado.ATTACK:  # a Hora Perdida do rival interrompeu este golpe
 				buffer = ""
 				return
 			if res != "":
@@ -488,7 +509,7 @@ func tick_move(dt: float) -> void:
 				move_connected = true
 				if opp.hp <= 0.0:  # acabou o round: o que estava guardado nao gasta mana a toa
 					buffer = ""
-	if buffer == "jump" and move_connected and t >= s and move_name == "heavy" and opp.state == "launched":
+	if buffer == "jump" and move_connected and t >= s and move_name == "heavy" and opp.state == Estado.LAUNCHED:
 		buffer = ""
 		game.chase(self)
 		return
@@ -507,15 +528,15 @@ func tick_move(dt: float) -> void:
 				return
 	if st_time >= s + a + r:
 		if position.y > 0.0:
-			set_state("jump")
+			set_state(Estado.JUMP)
 			air_attack_used = true
 		else:
-			set_state("idle")
+			set_state(Estado.IDLE)
 
 
 ## O golpe dele tambem encosta neste quadro? O lado 1 anda primeiro: sem isto, ele ganharia todo empate.
 func acerta_junto(dt: float) -> bool:
-	if state != "attack" or move.dmg <= 0.0 or move.get("throw", false) or move.get("armor", false):
+	if state != Estado.ATTACK or move.dmg <= 0.0 or move.get("throw", false) or move.get("armor", false):
 		return false
 	var t := st_time + dt
 	if t < move.startup or hits_in_move >= move.get("hits", 1) or hits_in_move > 0 and t - last_hit_t < move.get("rehit", 99.0) or not live(t):
@@ -530,19 +551,19 @@ func acerta_junto(dt: float) -> bool:
 func tick_throw(t: float, s: float, a: float) -> void:
 	if not move_connected:
 		if t >= s and t <= s + a and position.y <= 0.0 and opp.position.y <= 0.0 and in_grab() \
-				and opp.invuln <= 0.0 and opp.state in ["idle", "walk", "block", "attack", "dash"] and game.round_state == "fight":
-			if opp.state == "attack" and opp.move_name == "throw" and absf(opp.st_time + (1.0 / 60.0 if pid == 0 else 0.0) - t) < 0.01:  # os dois ao mesmo tempo
+				and opp.invuln <= 0.0 and opp.state in [Estado.IDLE, Estado.WALK, Estado.BLOCK, Estado.ATTACK, Estado.DASH] and game.round_state == "fight":
+			if opp.state == Estado.ATTACK and opp.move_name == "throw" and absf(opp.st_time + (1.0 / 60.0 if pid == 0 else 0.0) - t) < 0.01:  # os dois ao mesmo tempo
 				game.throw_escape(self, opp)
 				return
 			move_connected = true
 			move = move.duplicate()
 			move.active = t - s + 0.3
 			opp.position.x = clampf(position.x + facing * 0.8, -ARENA, ARENA)
-			opp.set_state("held")
+			opp.set_state(Estado.HELD)
 			game.golpe_som.toca("agarra", 2.0)
 	elif not throw_done and t >= s + a:
 		throw_done = true
-		if opp.state == "held":
+		if opp.state == Estado.HELD:
 			game.throw_release(self, opp, move)
 
 
@@ -553,7 +574,7 @@ func in_grab() -> bool:
 
 ## Cochilando dentro da redoma de estatica?
 func napping() -> bool:
-	return state == "attack" and move.get("nap", false) and st_time >= move.startup and st_time < move.startup + move.active
+	return state == Estado.ATTACK and move.get("nap", false) and st_time >= move.startup and st_time < move.startup + move.active
 
 
 ## Corpo no mundo (onde se apanha).
@@ -594,137 +615,6 @@ func strike_hit() -> bool:
 	return true
 
 
-# ------------------------------------------------------------ eventos dos especiais
-
-func ev_vanish() -> void:
-	game.fx.smoke(position + Vector3(0, 0.9, 0), data.color)
-	game.sfx("shadow", -4.0, 0.1)
-	model.visible = false
-	invuln = 0.3
-
-
-func ev_teleport() -> void:
-	var dist := absf(opp.position.x - position.x)
-	if dist < 6.0:
-		var side := signf(opp.position.x - position.x)
-		position.x = clampf(opp.position.x + side * 0.95, -ARENA, ARENA)
-	else:
-		position.x = clampf(position.x + facing * 4.0, -ARENA, ARENA)
-	position.y = 0.0
-	face_opp()
-	model.visible = true
-	game.fx.smoke(position + Vector3(0, 0.9, 0), data.color)
-
-
-func ev_orb() -> void:
-	game.spawn_orb(self)
-
-
-func ev_wave() -> void:
-	game.spawn_wave(self)
-
-
-func ev_beam() -> void:
-	game.spawn_beam(self)
-
-
-func ev_stars() -> void:
-	game.spawn_stars(self)
-
-
-func ev_toll() -> void:
-	game.spawn_toll(self, position.x + facing * 1.1, 0.0, 60.0)
-
-
-func ev_bell() -> void:
-	game.spawn_bell(self)
-
-
-func ev_army() -> void:
-	game.spawn_army(self)
-
-
-func ev_letters() -> void:
-	game.spawn_letters(self)
-
-
-func ev_geyser() -> void:
-	game.spawn_geyser(self)
-
-
-func ev_clock() -> void:
-	game.spawn_clock(self)
-
-
-func ev_hammer() -> void:
-	game.spawn_hammer(self)
-
-
-func ev_forge() -> void:
-	game.spawn_forge(self)
-
-
-func ev_temper() -> void:
-	boost = 7.0
-	game.temper(self)
-
-
-func ev_masterpiece() -> void:
-	game.spawn_masterpiece(self)
-
-
-func ev_ice() -> void:
-	game.spawn_ice(self)
-
-
-func ev_bolt() -> void:
-	game.bolt_dash(self)
-
-
-func ev_crowns() -> void:
-	game.spawn_crowns(self)
-
-
-func ev_wall() -> void:
-	game.spawn_wall(self)
-
-
-func ev_barrel() -> void:
-	game.spawn_barrel(self)
-
-
-func ev_wrecking() -> void:
-	game.spawn_wrecking(self)
-
-
-func ev_harvest() -> void:
-	game.spawn_harvest(self)
-
-
-func ev_shade() -> void:
-	game.spawn_shade(self)
-
-
-func ev_hairball() -> void:
-	game.spawn_hairball(self)
-
-
-func ev_yawn() -> void:
-	game.sfx("miau", -2.0, 0.06, 0.8)
-
-
-func ev_nap() -> void:
-	game.fx.nap_dome(self)
-
-
-func ev_forma() -> void:
-	game.spawn_forma(self)
-
-
-func ev_reaper() -> void:
-	game.spawn_reaper(self)
-
-
 # ------------------------------------------------------------ animacao
 
 ## Mostra um quadro pelo tempo: a fps quadros por segundo, em laco ou parando no ultimo.
@@ -763,48 +653,48 @@ func animate(dt: float) -> void:
 	var clock: float = game.clock
 	var sway := 0.0
 	match state:
-		"walk":
+		Estado.WALK:
 			play("walk", fposmod(walk_phase / TAU, 1.0) * 8.0, 1.0, true)
-		"block", "blockstun":
+		Estado.BLOCK, Estado.BLOCKSTUN:
 			play("block", st_time, 30.0)
-			sway = -0.06 * clampf(1.0 - st_time * 8.0, 0.0, 1.0) if state == "blockstun" else 0.0
-		"dash":
+			sway = -0.06 * clampf(1.0 - st_time * 8.0, 0.0, 1.0) if state == Estado.BLOCKSTUN else 0.0
+		Estado.DASH:
 			play("dash", st_time, 20.0)
-		"back":
+		Estado.BACK:
 			play("back", st_time, 10.0)
-		"frozen":
+		Estado.FROZEN:
 			sway = 0.015 * sin(clock * 90.0)
-		"jump":
+		Estado.JUMP:
 			play("jump", st_time, 14.0)
-		"held":
+		Estado.HELD:
 			play("hit", 0.2, 16.0)
-		"hitstun":
+		Estado.HITSTUN:
 			play("hit", st_time, 16.0)
 			sway = -0.1 * clampf(1.0 - st_time * 7.0, 0.0, 1.0)
-		"launched":
+		Estado.LAUNCHED:
 			play("fall", st_time, 9.0)
-		"down", "ko":
+		Estado.DOWN, Estado.KO:
 			play("down", 0.0, 1.0)
-		"getup":
+		Estado.GETUP:
 			play("getup", st_time, model.count("getup") / 0.36)
-		"win":
+		Estado.WIN:
 			play("win", st_time, 9.0)
-		"desperta":
+		Estado.DESPERTA:
 			pose_t += dt
 			play("win", pose_t, 9.0)
-		"attack":
+		Estado.ATTACK:
 			play_move()
 		_:
 			play("idle", clock + pid * 0.4, 9.0, true)
-	model.position = Vector3(sway * facing, 0, 0.06 if state == "attack" else 0.01 * pid)
+	model.position = Vector3(sway * facing, 0, 0.06 if state == Estado.ATTACK else 0.01 * pid)
 	model.place(facing, game.cam)
 	# pisca enquanto nao pode ser atingido, para o golpe que atravessa nao parecer erro
-	var ghosted := state == "getup" or invuln > 0.0 and state in ["idle", "walk", "jump", "back"]
+	var ghosted := state == Estado.GETUP or invuln > 0.0 and state in [Estado.IDLE, Estado.WALK, Estado.JUMP, Estado.BACK]
 	model.mat.set_shader_parameter("flash", 0.2 if flash_t > 0.0 else 0.16 if ghosted and fmod(clock, 0.1) < 0.05 else 0.0)
-	model.mat.set_shader_parameter("frozen", 1.0 if state == "frozen" else 0.0)
-	var full := meter >= 100.0 or boost > 0.0 or desperto_t > 0.0 or (state == "attack" and move_name == "ult")
+	model.mat.set_shader_parameter("frozen", 1.0 if state == Estado.FROZEN else 0.0)
+	var full := meter >= 100.0 or boost > 0.0 or desperto_t > 0.0 or (state == Estado.ATTACK and move_name == "ult")
 	model.mat.set_shader_parameter("aura", 0.6 + 0.4 * sin(clock * 9.0) if full else 0.0)
 	forma.visible = aura.visible and model.visible
-	forma.atualiza(desperto_t > 0.0 and hp > 0.0 and state != "ko", desperto_t, dt, model.mat)
+	forma.atualiza(desperto_t > 0.0 and hp > 0.0 and state != Estado.KO, desperto_t, dt, model.mat)
 	if aura:
 		aura.emitting = full and desperto_t <= 0.0

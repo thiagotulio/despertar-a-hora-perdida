@@ -12,7 +12,7 @@ const FAIXA := 0.115      # altura de cada tira de cinema
 ## O que muda no desenho dos lutadores (sprite.gdshader) de um passo para o outro.
 const PARS := ["cell", "flip", "flash", "frozen", "aura", "desperto", "fade"]
 
-var m: Node
+var m: Jogo
 var tocando := false
 var pedido := false       # --replay na linha de comando: vale tambem nos modos automaticos
 var t := 0.0
@@ -36,7 +36,7 @@ var olho := Vector3.ZERO
 var mira := Vector3.ZERO
 
 
-func _init(jogo: Node) -> void:
+func _init(jogo: Jogo) -> void:
 	m = jogo
 	pedido = "--replay" in OS.get_cmdline_user_args()
 
@@ -50,7 +50,7 @@ func _notification(o: int) -> void:
 func vale() -> bool:
 	if not m.aj.v("replay") or m.fighters.size() < 2:
 		return false
-	if not (m.game_mode in [0, 1, 2, 3, 8] or m.game_mode == 6 and m.torre and m.torre.guardiao()):
+	if not (m.game_mode in [Modo.CPU, Modo.DOIS, Modo.CPU_CPU, Modo.HISTORIA, Modo.TORNEIO] or m.game_mode == Modo.TORRE and m.torre and m.torre.guardiao()):
 		return false
 	return pedido or m.auto_mode == "" and m.is_physics_processing()  # sem fisica propria: testes passo a passo
 
@@ -91,7 +91,7 @@ func grava(dt: float) -> void:
 	t += dt
 	var a: Fighter = m.fighters[0]
 	var b: Fighter = m.fighters[1]
-	if t_ko >= 0.0 and t_chao < 0.0 and caido.state in ["down", "ko"] and caido.position.y < 0.05:
+	if t_ko >= 0.0 and t_chao < 0.0 and caido.state in [Estado.DOWN, Estado.KO] and caido.position.y < 0.05:
 		t_chao = t
 	var nos := {}
 	for n in m.world.get_children():
@@ -237,8 +237,8 @@ func comeca() -> bool:
 	pos = quadros[0].t
 	olho = Vector3.ZERO
 	if m.quadro.visible:  # quadro de impacto ainda na tela
-		if m.quadro_tw:
-			m.quadro_tw.kill()
+		if m.camera.quadro_tw:
+			m.camera.quadro_tw.kill()
 		m._nanquim(false)
 		m.quadro.hide()
 	escondidos.clear()
@@ -490,7 +490,7 @@ func _desmonta() -> void:
 	camada.queue_free()
 	Engine.time_scale = m.base_speed
 	m.shake_amp = 0.0
-	m.cam_gira = 0.0
+	m.camera.cam_gira = 0.0
 	m.cam_target = Vector3.ZERO  # a camera da luta recomeca no lugar certo
 
 

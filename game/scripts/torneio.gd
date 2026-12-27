@@ -1,13 +1,13 @@
 class_name Torneio
 extends RefCounted
-## Modo Torneio (game_mode 8): chave de oito, com quartas, semifinal e final. Nao confundir com a variavel tour do main (--torneio).
+## Modo Torneio (Modo.TORNEIO): chave de oito, com quartas, semifinal e final. Nao confundir com a variavel tour do main (--torneio).
 ## Quem controla quem: o jogador 1 fica sempre na metade esquerda da chave e luta do lado esquerdo (pid 0); o jogador 2, na
 ## direita (pid 1). Assim cada um usa os proprios botoes em qualquer luta, e so podem se encontrar na final.
 
 const FASES := ["Quartas de final", "Semifinal", "Final"]
 const NA := ["nas quartas de final", "na semifinal", "na final"]
 
-var m: Node
+var m: Jogo
 var n := 1                 # jogadores de verdade
 var vagas: Array = []      # oito lutadores (indice no Roster), na ordem da chave
 var dono: Array = []       # por vaga: 0 ou 1 = jogador, -1 = CPU
@@ -26,14 +26,14 @@ var so_ver := false        # os jogadores ja cairam e quiseram ver o resto
 var premiado := false
 
 
-func _init(jogo: Node, jogadores: int) -> void:
+func _init(jogo: Jogo, jogadores: int) -> void:
 	m = jogo
 	n = jogadores
 
 
 ## A selecao de dois jogadores e a mesma do modo 1; a de um, a dos modos de um lutador so.
 func na_selecao() -> void:
-	m.game_mode = 1 if n == 2 else 8
+	m.game_mode = Modo.DOIS if n == 2 else Modo.TORNEIO
 	for v in vagas.size():
 		if dono[v] >= 0:
 			m.sel[dono[v]] = vagas[v]
@@ -41,7 +41,7 @@ func na_selecao() -> void:
 
 ## Lutadores e dificuldade escolhidos: sorteia a chave.
 func comeca() -> void:
-	m.game_mode = 8
+	m.game_mode = Modo.TORNEIO
 	m._save_progress()
 	var eu := [m.sel[0], m.sel[1]]
 	var resto := range(m.n_play()).filter(func(i: int) -> bool: return i != eu[0] and (n == 1 or i != eu[1]))
@@ -181,7 +181,7 @@ func arena() -> int:
 ## Entra na luta atual (com gente, ou para assistir).
 func lutar() -> void:
 	var l := lados(fase, luta)
-	m.game_mode = 8
+	m.game_mode = Modo.TORNEIO
 	m.sel = [vagas[l[0]], vagas[l[1]]]
 	m.cor = [roupa[l[0]], roupa[l[1]]]
 	m.stage_idx = arena()
@@ -265,6 +265,17 @@ static func le(x: Variant) -> Dictionary:
 			var q: Variant = x.get(d.id, 0)
 			if (q is int or q is float) and q > 0:
 				r[d.id] = int(q)
+	return r
+
+
+## Dicionario do save em que cada lutador guarda um numero de zero a maximo.
+static func le_numeros(x: Variant, maximo: int) -> Dictionary:
+	var r := {}
+	if x is Dictionary:
+		for d in Roster.LIST:
+			var q: Variant = x.get(d.id)
+			if q is int or q is float:
+				r[d.id] = clampi(int(q), 0, maximo)
 	return r
 
 

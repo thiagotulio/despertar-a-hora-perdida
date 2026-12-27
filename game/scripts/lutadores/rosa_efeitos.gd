@@ -1,17 +1,17 @@
 extends RefCounted
-## HABILIDADES da Rosalind. Uma instancia por lutador. f = Fighter, g = main.gd (Node), os dois sem tipo.
+## HABILIDADES da Rosalind. Uma instancia por lutador.
 
 const OURO := Color(1.0, 0.8, 0.35)
 var setas := []        # setas que ainda podem ricochetear
 var girou := false     # o Convite Recusado so responde uma vez
 
 
-func reset(_f, _g) -> void:
+func reset(_f: Fighter, _g: Jogo) -> void:
 	setas.clear()
 	girou = false
 
 
-func tick(f, g, _dt: float) -> void:
+func tick(f: Fighter, g: Jogo, _dt: float) -> void:
 	for h in setas.duplicate():
 		if h.life <= 0.0:
 			setas.erase(h)
@@ -20,11 +20,11 @@ func tick(f, g, _dt: float) -> void:
 			h["quica"] = h.get("quica", 0) - 1
 			if h.quica < 0:
 				setas.erase(h)
-	if f.state == "attack" and f.move_name == "special2" and f.st_time >= f.move.startup and f.st_time < f.move.startup + f.move.active:
+	if f.state == Estado.ATTACK and f.move_name == "special2" and f.st_time >= f.move.startup and f.st_time < f.move.startup + f.move.active:
 		_guarda(f, g)
 
 
-func _seta(f, g, at: Vector3, face: int, dmg: float) -> Dictionary:
+func _seta(f: Fighter, g: Jogo, at: Vector3, face: int, dmg: float) -> Dictionary:
 	var n: Sprite3D = g.fx.prop("rosa_seta", 1.15, false)
 	n.flip_h = face < 0
 	var h := {"owner": f, "node": n, "pos": at, "vel": Vector3(face * 14.0, 0, 0), "half": Vector2(0.4, 0.14), "dmg": dmg, "kb": 2.0,
@@ -38,14 +38,14 @@ func _seta(f, g, at: Vector3, face: int, dmg: float) -> Dictionary:
 # ------------------------------------------------------------ Flecha de Cortesia
 
 ## Acerta uma vez na ida e outra na volta, que chega pelas costas.
-func ev_seta(f, g) -> void:
+func ev_seta(f: Fighter, g: Jogo) -> void:
 	var h := _seta(f, g, f.position + Vector3(f.facing * 1.3, 1.2, 0.1), f.facing, 50.0)
 	h.hits = 2
 	h.rehit = 9.0  # o segundo acerto so vale depois do ricochete
 	setas.append(h)
 
 
-func _ricochete(h: Dictionary, g) -> void:
+func _ricochete(h: Dictionary, g: Jogo) -> void:
 	h.vel.x = -h.vel.x
 	h.pos.x = clampf(h.pos.x, -g.STAGE_HALF, g.STAGE_HALF)
 	h.life = 1.8
@@ -60,16 +60,16 @@ func _ricochete(h: Dictionary, g) -> void:
 
 # ------------------------------------------------------------ Convite Recusado
 
-func ev_abre(f, g) -> void:
+func ev_abre(f: Fighter, g: Jogo) -> void:
 	girou = false
 	g.sfx("rosa_abre", 0.0, 0.04)
 
 
 ## Pela frente nada passa, menos agarrao e suprema. Projetil volta ao dono; quem encosta leva o giro.
-func _guarda(f, g) -> void:
+func _guarda(f: Fighter, g: Jogo) -> void:
 	var foe: Fighter = f.opp
 	var gap: float = (foe.position.x - f.position.x) * f.facing
-	var suprema: bool = foe.state == "attack" and foe.move_name == "ult"
+	var suprema: bool = foe.state == Estado.ATTACK and foe.move_name == "ult"
 	var tela := Rect2(f.position.x + (0.3 if f.facing > 0 else -1.75), f.position.y, 1.45, 1.9)
 	for h in g.hazards.duplicate():
 		if h.owner == f or h.t < h.delay or h.life <= 0.0:
@@ -78,23 +78,23 @@ func _guarda(f, g) -> void:
 			suprema = true
 		elif (h.projectile or h.get("fuse", false)) and tela.intersects(g._haz_rect(h)):
 			_devolve(h, f, g)
-	if gap <= 0.0 or suprema or foe.state == "attack" and foe.move_name == "throw":
+	if gap <= 0.0 or suprema or foe.state == Estado.ATTACK and foe.move_name == "throw":
 		return
 	f.invuln = maxf(f.invuln, 0.05)
-	if girou or foe.state in ["down", "ko", "getup", "held"] or foe.invuln > 0.0:
+	if girou or foe.state in [Estado.DOWN, Estado.KO, Estado.GETUP, Estado.HELD] or foe.invuln > 0.0:
 		return
-	var golpe: bool = foe.state == "attack" and foe.move.dmg > 0.0 and foe.live(foe.st_time) and gap < foe.move.reach + 0.3 and foe.position.y < 1.6
+	var golpe: bool = foe.state == Estado.ATTACK and foe.move.dmg > 0.0 and foe.live(foe.st_time) and gap < foe.move.reach + 0.3 and foe.position.y < 1.6
 	if golpe or tela.intersects(foe.body_rect()):
 		_giro(f, g, maxf(gap, 0.9))
 
 
 ## Projetil em linha reta troca de dono e volta; o que segue um caminho proprio e destruido e respondido com uma seta.
-func _devolve(h: Dictionary, f, g) -> void:
+func _devolve(h: Dictionary, f: Fighter, g: Jogo) -> void:
 	g.fx.spark(h.pos, f.data.color, f.facing, true)
 	g.sfx("block", 0.0, 0.04, 1.3)
 	g.shake(0.1)
 	if h.has("path") or h.get("fuse", false) or absf(h.vel.x) < 1.0:
-		h.on_end = ""
+		h.on_end = null
 		h.hits = 0
 		h.projectile = false  # ja destruido: nao pode anular a seta de resposta
 		h.life = 0.0
@@ -116,7 +116,7 @@ func _devolve(h: Dictionary, f, g) -> void:
 			h.node.rotation.y += PI
 
 
-func _giro(f, g, gap: float) -> void:
+func _giro(f: Fighter, g: Jogo, gap: float) -> void:
 	girou = true
 	g.sfx("slash", 0.0, 0.05, 0.8)
 	g.fx.slash_arc(f, 8.0, f.data.color, 1.25)
@@ -126,7 +126,7 @@ func _giro(f, g, gap: float) -> void:
 
 # ------------------------------------------------------------ Final Ruim
 
-func ev_final(f, g) -> void:
+func ev_final(f: Fighter, g: Jogo) -> void:
 	var foe: Fighter = f.opp
 	var de: Vector3 = f.position + Vector3(f.facing * 0.2, 2.6, 0.1)
 	g.flash(0.3, f.data.color)
@@ -146,7 +146,7 @@ func ev_final(f, g) -> void:
 			g.fx.mark(Vector3(foe.position.x, 0, 0), OURO, 1.4, 0.38)})
 
 
-func _seta_teleguiada(f, g, foe: Fighter, de: Vector3, delay: float, i: int) -> void:
+func _seta_teleguiada(f: Fighter, g: Jogo, foe: Fighter, de: Vector3, delay: float, i: int) -> void:
 	var n: Sprite3D = g.fx.prop("rosa_seta", 1.15, false)
 	var voo := func(t: float) -> Vector3:
 		var ate := foe.position + Vector3(0, 0.75 + 0.12 * (i % 4), 0.1)
@@ -170,7 +170,7 @@ func _corrente() -> MeshInstance3D:
 	return mi
 
 
-func _queda(h: Dictionary, g) -> void:
+func _queda(h: Dictionary, g: Jogo) -> void:
 	var x: float = h.pos.x
 	if is_instance_valid(h.node):
 		h.node.visible = false

@@ -25,7 +25,7 @@ const RANKS := [[0, "E", Color(0.7, 0.75, 0.8)], [4, "D", Color(0.5, 0.9, 0.6)],
 	[19, "A", Color(1.0, 0.6, 0.3)], [26, "S", Color(1.0, 0.82, 0.3)], [40, "SS", Color(1.0, 0.4, 0.55)]]
 const CURA := 0.2  # da vida maxima, a cada andar vencido
 
-var m: Node
+var m: Jogo
 var andar := 1
 var b := [{}, {}]
 var vida := 1.0        # fracao da vida do heroi ao entrar no andar
@@ -38,7 +38,7 @@ var combo := 0
 var recorde_antes := 0
 
 
-func _init(jogo: Node) -> void:
+func _init(jogo: Jogo) -> void:
 	m = jogo
 	recorde_antes = m.torre_rec.get(Roster.LIST[m.sel[0]].id, 0)
 	sorteia()

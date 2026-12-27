@@ -3,7 +3,7 @@ extends RefCounted
 ## Base das telas de menu. O jogo (main.gd) chama abrir() uma vez e tick() a cada quadro.
 ## Depois de chamar uma troca de tela (m.go_...), saia do tick com return: esta tela ja foi fechada.
 
-var m: Node       # main.gd
+var m: Jogo       # main.gd
 var raiz: Control # desenhe tudo aqui dentro; 1600x900 virtuais (mais largo em telas ultrawide)
 var volta: Callable  # para onde ir ao sair; vazio = menu principal
 

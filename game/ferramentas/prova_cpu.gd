@@ -6,7 +6,7 @@ var m
 var ia: Variant = FighterAI
 
 
-class Vicio:
+class Vicio extends Comando:
 	## Repete um botao so, sempre que chega perto.
 	var b := "heavy"
 	var t := 0.0
@@ -20,7 +20,7 @@ class Vicio:
 		return o
 
 
-class Parado:
+class Parado extends Comando:
 	var o := {}
 	func get_input(_me, _g, _dt) -> Dictionary:
 		var r := o
@@ -46,13 +46,13 @@ func _initialize() -> void:
 
 
 func arma(p: int, q: int, x0: float, x1: float, lv: float) -> void:
-	m.game_mode = 2
+	m.game_mode = Modo.CPU_CPU
 	m.sel = [p, q]
 	m.stage_idx = 0
 	m.start_match()
 	m.round_state = "fight"
 	for i in 2:
-		m.fighters[i].set_state("idle")
+		m.fighters[i].set_state(Estado.IDLE)
 		m.fighters[i].position.x = [x0, x1][i]
 	m.fighters[1].controller = ia.new(lv)
 
@@ -69,7 +69,7 @@ func orbe(lv: float) -> String:
 		var levou := false
 		for i in 100:
 			m._physics_process(DT)
-			levou = levou or b.state in ["hitstun", "launched"]
+			levou = levou or b.state in [Estado.HITSTUN, Estado.LAUNCHED]
 		ok += int(not levou)
 	return "%d%%" % roundi(ok / 0.6)
 
@@ -105,13 +105,13 @@ func vicio(lv: float, b: String) -> String:
 			m.fighters[1].hp = maxf(m.fighters[1].hp, 500.0)
 			a.hp = maxf(a.hp, 500.0)
 			m._physics_process(DT)
-			var ataca: bool = a.state == "attack"
+			var ataca: bool = a.state == Estado.ATTACK
 			if ataca and not conta:
 				conta = true
 				hp = 0.0
 				n += 1
 			elif conta:
-				hp = maxf(hp, 1.0 if a.move_connected and m.fighters[1].state in ["hitstun", "launched", "held", "down"] else 0.0)
+				hp = maxf(hp, 1.0 if a.move_connected and m.fighters[1].state in [Estado.HITSTUN, Estado.LAUNCHED, Estado.HELD, Estado.DOWN] else 0.0)
 				if not ataca:
 					conta = false
 					var j := int(n > 6)

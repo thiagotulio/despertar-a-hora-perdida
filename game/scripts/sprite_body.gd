@@ -6,8 +6,14 @@ extends Node3D
 const PX := 0.0142            # metros por pixel
 const CELL := Vector2(256, 224)
 const FOOT := Vector2(116, 214)  # pe do personagem dentro da celula
+const RESERVA := "seo"
+const ROSTOS := {"seo": Vector2(125, 103), "yoon": Vector2(122, 115), "do": Vector2(121, 112), "park": Vector2(120, 94), "sori": Vector2(122, 111),
+	"cheol": Vector2(132, 115), "elia": Vector2(122, 107), "theo": Vector2(127, 100), "nara": Vector2(143, 109), "gato": Vector2(134, 114)}
 
-static var cache := {}
+const GUARDADOS := 4          # atlas que ficam na memoria (~28 MB cada): os dois da luta e os dois anteriores
+
+static var cache := {}        # id -> quadros e caixas (leves)
+static var recentes: Array = []  # [id, atlas], o mais novo no fim
 
 var mat: ShaderMaterial
 var clips: Dictionary
@@ -19,36 +25,53 @@ var boxes: Array
 var cell := 0             # quadro mostrado agora
 
 
+## Quadros e caixas de um lutador, sem o atlas. Se os arquivos dele falharem, usa os do primeiro para o jogo nao parar.
 static func load_data(id: String) -> Dictionary:
 	if not cache.has(id):
-		var info: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/sprites/%s.json" % id))
-		info["boxes"] = JSON.parse_string(FileAccess.get_file_as_string("res://assets/sprites/%s_caixas.json" % id))
-		info["tex"] = load("res://assets/sprites/%s.png" % id)
+		var info: Variant = Arquivo.json("res://assets/sprites/%s.json" % id, TYPE_DICTIONARY)
+		var caixas: Variant = Arquivo.json("res://assets/sprites/%s_caixas.json" % id, TYPE_ARRAY)
+		if info == null or caixas == null or not info.has_all(["clips", "cols", "rows"]):
+			push_error("Desenhos de '%s' incompletos" % id)
+			assert(id != RESERVA, "Sem os desenhos de reserva o jogo nao abre")
+			return load_data(RESERVA) if id != RESERVA else {}
+		info["boxes"] = caixas
 		cache[id] = info
 	return cache[id]
 
 
-## Recorte do rosto (primeiro quadro parado), para o placar e a selecao.
+## Folha de quadros do lutador. So as ultimas ficam presas aqui; as outras saem da memoria quando ninguem mais usa.
+static func textura(id: String) -> Texture2D:
+	for r in recentes:
+		if r[0] == id:
+			recentes.erase(r)
+			recentes.append(r)
+			return r[1]
+	var t: Texture2D = load("res://assets/sprites/%s.png" % id)
+	recentes.append([id, t])
+	if recentes.size() > GUARDADOS:
+		recentes.pop_front()
+	return t
+
+
+## Centro do rosto no primeiro quadro parado (ferramentas/gera_rostos.gd recorta por aqui).
+static func centro_rosto(id: String) -> Vector2:
+	return Roster.MODS[id].HEAD if Roster.MODS.has(id) else ROSTOS[id]
+
+
+## Rosto do lutador, para o placar e a selecao. Vem de um arquivo pequeno: nao carrega o atlas.
 static func portrait(id: String, cor := 0) -> Texture2D:
 	var chave := "rosto_%s_%d" % [id, cor]
-	if cor > 0 and cache.has(chave):
-		return cache[chave]
-	var heads := {"seo": Vector2(125, 103), "yoon": Vector2(122, 115), "do": Vector2(121, 112), "park": Vector2(120, 94), "sori": Vector2(122, 111),
-		"cheol": Vector2(132, 115), "elia": Vector2(122, 107), "theo": Vector2(127, 100), "nara": Vector2(143, 109), "gato": Vector2(134, 114)}
-	if Roster.MODS.has(id):
-		heads[id] = Roster.MODS[id].HEAD
-	var t := AtlasTexture.new()
-	t.atlas = load_data(id).tex
-	t.region = Rect2(heads[id] - Vector2(20, 20), Vector2(40, 40))
-	if cor > 0:
-		var im := t.get_image()
-		if im.is_compressed():
-			im.decompress()
-		im.convert(Image.FORMAT_RGBA8)
-		Cores.pinta_imagem(im, id, cor)
-		cache[chave] = ImageTexture.create_from_image(im)
-		return cache[chave]
-	return t
+	if not cache.has(chave):
+		var t: Texture2D = load("res://assets/sprites/rosto_%s.png" % id)
+		if cor > 0:
+			var im := t.get_image()
+			if im.is_compressed():
+				im.decompress()
+			im.convert(Image.FORMAT_RGBA8)
+			Cores.pinta_imagem(im, id, cor)
+			t = ImageTexture.create_from_image(im)
+		cache[chave] = t
+	return cache[chave]
 
 
 func setup(id: String, color: Color, ghost := false, cor := 0) -> void:
@@ -58,7 +81,7 @@ func setup(id: String, color: Color, ghost := false, cor := 0) -> void:
 	boxes = info.boxes
 	mat = ShaderMaterial.new()
 	mat.shader = preload("res://shaders/sprite.gdshader")
-	mat.set_shader_parameter("atlas", info.tex)
+	mat.set_shader_parameter("atlas", textura(id))
 	mat.set_shader_parameter("grid", Vector2(cols, info.rows))
 	mat.set_shader_parameter("glow_color", color)
 	mat.set_shader_parameter("ghost", 1.0 if ghost else 0.0)

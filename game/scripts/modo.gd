@@ -1,0 +1,14 @@
+class_name Modo
+## Modos de jogo (main.game_mode). Os numeros nao mudam: o registro do jogador pode depender deles.
+
+enum {
+	CPU,         ## um jogador contra a CPU
+	DOIS,        ## dois jogadores
+	CPU_CPU,     ## CPU contra CPU
+	HISTORIA,
+	TREINO,
+	DESAFIOS,
+	TORRE,
+	TUTORIAL,
+	TORNEIO,
+}

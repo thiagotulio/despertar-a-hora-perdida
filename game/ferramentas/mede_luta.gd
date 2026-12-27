@@ -27,7 +27,7 @@ func _process(d: float) -> bool:
 	if t == 0.0:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		Engine.max_fps = 0
-		m.game_mode = 2
+		m.game_mode = Modo.CPU_CPU
 		m.sel = du
 		m.stage_idx = ar
 		m.start_match()

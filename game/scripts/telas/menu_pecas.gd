@@ -257,7 +257,7 @@ class Botao extends Control:
 
 
 class Pergunta extends RefCounted:
-	var m: Node
+	var m: Jogo
 	var no: Control
 	var bts: Array = []
 	var idx := 0  # 0 = nao

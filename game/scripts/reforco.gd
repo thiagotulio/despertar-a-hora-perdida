@@ -37,7 +37,7 @@ const TEXTOS := {
 	"sori": ["O sino bate duas vezes.", "Longe, o malho bate no chão e badala."],
 }
 
-var f                      # Fighter
+var f: Fighter
 var forte := 99            # quadros desde que cada botao foi apertado
 var hab := 99
 var qual := "special"
@@ -83,7 +83,7 @@ func ouve() -> bool:
 		return false
 	forte = 99
 	hab = 99
-	if f.state == "attack" and f.st_time <= 0.09 and f.hits_in_move == 0:
+	if f.state == Estado.ATTACK and f.st_time <= 0.09 and f.hits_in_move == 0:
 		if f.move_name in ["special", "special2"]:  # a habilidade saiu um instante antes: vira a reforcada
 			if not f.move.has("ex"):
 				_vira()
@@ -156,7 +156,7 @@ func cpu(out: Dictionary, nivel: float) -> void:
 
 func tick(dt: float) -> void:
 	pede_t = maxf(0.0, pede_t - dt)
-	if f.state == "attack" and f.move.has("ex") and f.model.visible:
+	if f.state == Estado.ATTACK and f.move.has("ex") and f.model.visible:
 		rastro -= dt
 		if rastro <= 0.0:
 			rastro = 0.08
@@ -167,7 +167,7 @@ func tick(dt: float) -> void:
 		elif p[0].t >= p[0].delay:
 			p[1].call(p[0], dt)
 	if onda > 0:
-		if not f.state in ["attack", "idle", "walk", "block", "jump"]:
+		if not f.state in [Estado.ATTACK, Estado.IDLE, Estado.WALK, Estado.BLOCK, Estado.JUMP]:
 			onda = 0
 		elif f.position.y > 0.4:
 			onda = 2
@@ -191,7 +191,7 @@ func _normal(ev: String) -> Array:
 	if f.mod and f.mod.has_method(ev):
 		f.mod.call(ev, f, f.game)
 	else:
-		f.call(ev)
+		push_error("%s nao tem o evento %s" % [f.data.id, ev])
 	var novos: Array = f.game.hazards.slice(antes)
 	for h in novos:
 		_brilha(h)
@@ -234,7 +234,7 @@ func _raio(espera: float, dmg: float, arte := "raio", x := INF) -> void:
 # ================================================================== Seo
 
 func seo_teleport() -> void:
-	f.ev_teleport()
+	f.mod.ev_teleport(f, f.game)
 	_brota_eco(f.opp.position.x + f.facing * 1.15, -f.facing, "heavy", 0.0, 40.0)
 
 
@@ -244,7 +244,7 @@ func _brota_eco(x: float, lado: int, clipe: String, espera: float, dmg: float) -
 		var g = f.game
 		var onde: float = clampf(x if x != INF else f.opp.position.x - lado * 1.15, -g.STAGE_HALF, g.STAGE_HALF)
 		g.sfx("shadow", -4.0, 0.0, 0.9)
-		g._spawn_ghost(f.data.id, clipe, f.data.color, onde, lado, 0.22, 1.05, 0.0)
+		f.mod.fantasma(g, f.data.id, clipe, f.data.color, onde, lado, 0.22, 1.05, 0.0)
 		g.add_hazard({"owner": f, "node": null, "pos": Vector3(onde + lado * 0.8, 1.0, 0), "half": Vector2(0.8, 0.7), "dmg": dmg, "kb": 3.0, "stun": 0.5,
 			"delay": 0.48, "life": 0.14, "dir": lado, "hitstop": 0.08, "sfx": "slash_hit"}))
 
@@ -255,7 +255,7 @@ func seo_letters() -> void:
 	for i in 5:
 		var n: Sprite3D = g.fx.prop("carta", 1.1, false)
 		n.flip_h = f.facing < 0
-		var h := {"owner": f, "node": n, "pos": g._hand_pos(f) + Vector3(0, i * 0.1, 0), "vel": Vector3(f.facing * 11.0, [-2.2, 0.0, 3.0, 6.0, 8.6][i], 0),
+		var h := {"owner": f, "node": n, "pos": f.mod.mao(f) + Vector3(0, i * 0.1, 0), "vel": Vector3(f.facing * 11.0, [-2.2, 0.0, 3.0, 6.0, 8.6][i], 0),
 			"half": Vector2(0.28, 0.16), "dmg": 22.0, "kb": 1.8, "stun": 0.42, "life": 1.1, "projectile": true, "hitstop": 0.04, "sfx": "slash_hit"}
 		_brilha(h)
 		g.add_hazard(h)
@@ -313,7 +313,7 @@ func do_wave() -> void:
 func do_clock() -> void:
 	var h: Dictionary = _normal("ev_clock")[0]
 	h["on_end"] = func(o: Dictionary):
-		if o.count < 1 or f.opp.state != "frozen":
+		if o.count < 1 or f.opp.state != Estado.FROZEN:
 			return
 		_depois(0.8, func():
 			var g = f.game
@@ -418,7 +418,7 @@ func theo_barrel() -> void:
 		var h: Dictionary = _normal("ev_barrel")[0]
 		h.vel.x = f.facing * [3.4, 6.4, 9.4][i]
 		h["on_end"] = func(o: Dictionary):
-			g._barrel_boom(o)
+			f.mod._barrel_boom(o, g)
 			g.hazards.back().dmg = 48.0
 
 
@@ -429,7 +429,7 @@ func nara_harvest() -> void:
 	h.life = 0.78
 	h["on_end"] = func(o: Dictionary):
 		var r = f.opp
-		if o.owner != f or o.count < 1 or r.state != "hitstun" or f.hp <= 0.0:
+		if o.owner != f or o.count < 1 or r.state != Estado.HITSTUN or f.hp <= 0.0:
 			return
 		var g = f.game
 		f.hp = minf(f.max_hp, f.hp + 50.0)
@@ -458,7 +458,7 @@ func nara_shade() -> void:
 func gato_hairball() -> void:
 	var h: Dictionary = _normal("ev_hairball")[0]
 	h["on_end"] = func(o: Dictionary):
-		f.game._hairball_bolt(o)
+		f.mod._hairball_bolt(o, f.game)
 		for d in [-1, 1]:
 			_raio(0.1, 32.0, "raio_azul", o.pos.x + d * 1.3)
 
@@ -616,12 +616,12 @@ func dami_solta() -> void:
 # ================================================================== So-ri
 
 func sori_toll() -> void:
-	f.game.spawn_toll(f, f.position.x + f.facing * 1.1, 0.0, 60.0)
-	f.game.spawn_toll(f, f.position.x + f.facing * 1.1, 0.26, 48.0)
+	f.mod.badalada(f, f.game, f.position.x + f.facing * 1.1, 0.0, 60.0)
+	f.mod.badalada(f, f.game, f.position.x + f.facing * 1.1, 0.26, 48.0)
 
 
 func sori_hammer() -> void:
 	var h: Dictionary = _normal("ev_hammer")[0]
 	_depois(0.31, func():
 		if h.life > 0.0 and h.owner == f:
-			f.game.spawn_toll(f, clampf(h.pos.x, -f.game.STAGE_HALF, f.game.STAGE_HALF), 0.0, 38.0))
+			f.mod.badalada(f, f.game, clampf(h.pos.x, -f.game.STAGE_HALF, f.game.STAGE_HALF), 0.0, 38.0))

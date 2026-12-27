@@ -6,7 +6,7 @@ extends Node
 
 const TAM := Vector2i(960, 540)
 const VAGAS := ["combo0", "combo1", "ult0", "ult1", "choque", "final", "vence"]
-const MODOS := [0, 1, 2, 3, 8]  # contra a CPU, dois jogadores, CPU x CPU, historia e torneio
+const MODOS := [Modo.CPU, Modo.DOIS, Modo.CPU_CPU, Modo.HISTORIA, Modo.TORNEIO]  # contra a CPU, dois jogadores, CPU x CPU, historia e torneio
 const COMBO_MIN := 3
 const SOM_ULT := {"seo": "TUM TUM TUM!", "yoon": "ZUUUUM!", "do": "DOOONG!", "park": "SOOOC!", "cheol": "CLAAANG!", "elia": "FUUUSH!",
 	"theo": "CABUUUM!", "nara": "ZÁÁÁS!", "gato": "MIAAAU!", "mae": "XIIIM!", "nano": "BZZZZT!", "rosa": "RAAASG!", "ryu": "CLIQUE!",
@@ -14,7 +14,7 @@ const SOM_ULT := {"seo": "TUM TUM TUM!", "yoon": "ZUUUUM!", "do": "DOOONG!", "pa
 const SOM_COMBO := ["PÁ! PÁ! PÁ!", "TUM! TÁ! PÁ!", "SOC! PÁ! TUM!", "PÁ! TUM! PÁ!"]
 const SOM_FINAL := ["CRAAAC!", "BUUUM!", "PÁÁÁÁ!", "POOOU!"]
 
-var m: Node
+var m: Jogo
 var vista := false          # a pagina desta luta ja foi mostrada
 var fotos := {}             # vaga -> {quem, n, chave, foco, golpe, ordem}
 var sorte := RandomNumberGenerator.new()  # sorteio proprio: nao mexe no da luta
@@ -32,7 +32,7 @@ var supremas := [0, 0]
 var ordem := 0
 
 
-func _init(jogo: Node) -> void:
+func _init(jogo: Jogo) -> void:
 	m = jogo
 	sorte.randomize()
 
@@ -153,7 +153,7 @@ func _process(_delta: float) -> void:
 
 
 func _nanquim() -> bool:
-	return is_instance_valid(m.quadro_fundo) and m.quadro_fundo.visible
+	return is_instance_valid(m.camera.quadro_fundo) and m.camera.quadro_fundo.visible
 
 
 ## Alguem ainda esta branco do golpe?
@@ -359,7 +359,7 @@ class Folha extends Tela:
 			return
 		if n.back or t >= fim and toque:
 			m.sfx("menu_ok")
-			if m.game_mode == 8:  # a chave nao cala a fala sozinha
+			if m.game_mode == Modo.TORNEIO:  # a chave nao cala a fala sozinha
 				m.vozes.cala()
 			m.go_results()
 		elif toque:  # primeiro toque: a pagina inteira de uma vez

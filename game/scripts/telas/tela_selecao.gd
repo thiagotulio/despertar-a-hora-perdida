@@ -48,12 +48,12 @@ func _arena(p: int) -> String:
 
 ## So um lutador para escolher (historia, desafios e Torre)?
 func _um() -> bool:
-	return m.game_mode in [3, 5, 6, 8]
+	return m.game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO]
 
 
 ## De quem e o cursor do comando geral agora.
 func _quem() -> int:
-	return 1 if m.game_mode in [0, 4] and m.sel_locked[0] else 0
+	return 1 if m.game_mode in [Modo.CPU, Modo.TREINO] and m.sel_locked[0] else 0
 
 
 func _grade() -> void:
@@ -71,10 +71,10 @@ func _grade() -> void:
 		if i < n:
 			c.cor = Roster.LIST[i].color
 			c.tex = SpriteBody.portrait(Roster.LIST[i].id)
-			if m.game_mode == 5:
+			if m.game_mode == Modo.DESAFIOS:
 				var f: int = m.trials_done.get(Roster.LIST[i].id, []).size()
 				c.nota = "%d/%d" % [f, Desafios.LIST.size()] if f > 0 else ""
-			elif m.game_mode == 6:
+			elif m.game_mode == Modo.TORRE:
 				var r: int = m.torre_rec.get(Roster.LIST[i].id, 0)
 				c.nota = Torre.rank(r)[1] if r > 0 else ""
 			if m.torneio:
@@ -94,8 +94,8 @@ func _marca() -> void:
 		var q := []
 		if cur[0] == i:
 			q.append("P1")
-		if cur[1] == i and not _um() and (m.game_mode == 1 or m.sel_locked[0]):
-			q.append("P2" if m.game_mode == 1 else "RIVAL")
+		if cur[1] == i and not _um() and (m.game_mode == Modo.DOIS or m.sel_locked[0]):
+			q.append("P2" if m.game_mode == Modo.DOIS else "RIVAL")
 		cartas[i].quem = q
 		cartas[i].pronto = cur[0] == i and m.sel_locked[0]
 		cartas[i].queue_redraw()
@@ -103,16 +103,16 @@ func _marca() -> void:
 		palco.remove_child(bio)
 		bio.queue_free()
 		bio = null
-	if m.game_mode != 1 and cur[_quem()] < n:
+	if m.game_mode != Modo.DOIS and cur[_quem()] < n:
 		bio = m.lbl(palco, _d(_quem()).desc, 22, Vector2(548, 606), Color(0.86, 0.91, 0.98), HORIZONTAL_ALIGNMENT_CENTER, 504)
 	if dica:
 		palco.remove_child(dica)
 		dica.queue_free()
 	var l := [["dir", "escolhe"], ["ok", "confirma"], ["aba", "cor da roupa"], ["back", "volta"]]
-	if m.game_mode == 1:
+	if m.game_mode == Modo.DOIS:
 		l[0][1] = "cada jogador escolhe o seu"
 	elif _quem() == 1:
-		l[0][1] = "agora escolha o rival" if m.game_mode == 0 else "agora escolha o boneco"
+		l[0][1] = "agora escolha o rival" if m.game_mode == Modo.CPU else "agora escolha o boneco"
 	dica = m.ctl.dicas(palco, l, 838)
 
 
@@ -132,13 +132,13 @@ func _lado(p: int) -> void:
 	if not sorte:
 		var a: TextureRect = m._art(no, d.id, m.zoom_ate(d.id, 480.0), p == 1, m.cor[p])
 		a.position = Vector2(roundf(cx - a.size.x * 0.5), 548 - a.size.y)
-		if p == 1 and m.game_mode in [0, 4] and not m.sel_locked[0]:
+		if p == 1 and m.game_mode in [Modo.CPU, Modo.TREINO] and not m.sel_locked[0]:
 			a.modulate = Color(0.4, 0.44, 0.56)
 	else:
 		m.lbl(no, "?", 300, Vector2(cx - 150, 110), cor, HORIZONTAL_ALIGNMENT_CENTER, 300, true)
 	var r := Rect2(X[p], 540, W, 284)
-	MenuPecas.painel(no, r, cor, 0.92, m.sel_locked[p] or p == _quem() or m.game_mode == 1)
-	var papel: String = "JOGADOR 1" if p == 0 else {1: "JOGADOR 2", 4: "BONECO"}.get(m.game_mode, "RIVAL")
+	MenuPecas.painel(no, r, cor, 0.92, m.sel_locked[p] or p == _quem() or m.game_mode == Modo.DOIS)
+	var papel: String = "JOGADOR 1" if p == 0 else {Modo.DOIS: "JOGADOR 2", Modo.TREINO: "BONECO"}.get(m.game_mode, "RIVAL")
 	if m.sel_locked[p]:
 		papel += "  •  PRONTO"
 	var pw: float = m.font_bold.get_string_size(papel, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 28.0
@@ -164,7 +164,7 @@ func _lado(p: int) -> void:
 	var acoes := ["special", "special2", "ult"]
 	for k in 3:
 		var y: float = r.position.y + 90 + k * 63
-		var ic: ControleIcone = m.ctl.icone(no, acoes[k], Vector2(0, y + 8), 30.0, p if m.game_mode == 1 else 0)
+		var ic: ControleIcone = m.ctl.icone(no, acoes[k], Vector2(0, y + 8), 30.0, p if m.game_mode == Modo.DOIS else 0)
 		ic.position.x = X[p] + 46 - ic.size.x * 0.5
 		m.lbl(no, d[acoes[k]], 20, Vector2(X[p] + 84, y - 2), cor.lerp(Color.WHITE, 0.45), HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
 		m.lbl(no, d[acoes[k] + "_desc"], 16, Vector2(X[p] + 84, y + 21), MenuPecas.TEXTO, HORIZONTAL_ALIGNMENT_LEFT, W - 92).add_theme_constant_override("line_spacing", -1)
@@ -198,18 +198,18 @@ func _missao(no: Control) -> void:
 	var tit := ""
 	var corpo := ""
 	match m.game_mode:
-		3:
+		Modo.HISTORIA:
 			tit = "HISTÓRIA"
 			corpo = Roster.PROLOGUE + ("" if sorte else "\n\n" + Roster.MOTIVE[d.id])
-		5:
+		Modo.DESAFIOS:
 			tit = "DESAFIOS"
 			corpo = "Oito combos com cada lutador, do mais fácil ao mais longo."
 			if not sorte:
 				corpo += "\n\nConcluídos: %d de %d" % [m.trials_done.get(d.id, []).size(), Desafios.LIST.size()]
-		6:
+		Modo.TORRE:
 			tit = "A TORRE"
 			corpo = "Um round por andar, e a vida não volta inteira. A cada vitória, escolha uma bênção e suba.\n\nA cada cinco andares há um guardião."
-		8:
+		Modo.TORNEIO:
 			tit = "TORNEIO"
 			corpo = "Quartas, semifinal e final. Os outros sete saem num sorteio, e a CPU fica mais forte a cada fase."
 			if not sorte:
@@ -220,7 +220,7 @@ func _missao(no: Control) -> void:
 	m.lbl(no, tit, 36, r.position + Vector2(26, 14), cor.lerp(Color.WHITE, 0.4), HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
 	MenuPecas.retangulo(no, Rect2(r.position + Vector2(26, 70), Vector2(W - 52, 2)), Color(cor, 0.45))
 	m.lbl(no, corpo, 25, r.position + Vector2(26, 84), MenuPecas.TEXTO, HORIZONTAL_ALIGNMENT_LEFT, W - 52)
-	if m.game_mode == 6 and not sorte:
+	if m.game_mode == Modo.TORRE and not sorte:
 		var rec: int = m.torre_rec.get(d.id, 0)
 		var rk := Torre.rank(rec)
 		m.lbl(no, "Recorde: andar %d   •   Rank %s" % [rec, rk[1]] if rec > 0 else "Sem recorde com este lutador.", 25, Vector2(r.position.x + 26, 524), rk[2] if rec > 0 else MenuPecas.FRACO, HORIZONTAL_ALIGNMENT_LEFT, W - 52, true)
@@ -241,7 +241,7 @@ func _vai(p: int, i: int) -> void:
 	if i < n:
 		m.sel[p] = i
 		m.cor[p] = m.cor_de(p)
-		if p == 0 or m.game_mode != 1:
+		if p == 0 or m.game_mode != Modo.DOIS:
 			fundo.troca(_arena(p), _d(p).color)
 	m.sfx("menu_move", -6.0)
 	_lado(p)
@@ -256,7 +256,7 @@ func _trava(p: int) -> void:
 		cur[p] = randi() % n
 		m.sel[p] = cur[p]
 		m.cor[p] = m.cor_de(p)
-		if p == 0 or m.game_mode != 1:
+		if p == 0 or m.game_mode != Modo.DOIS:
 			fundo.troca(_arena(p), _d(p).color)
 	m.sel_locked[p] = true
 	_separa()
@@ -282,7 +282,7 @@ func _veste(p: int, passo: int) -> void:
 	m.sfx("menu_move", -6.0)
 	_lado(p)
 	desl[p] = 0.0
-	if p == 0 and m.game_mode == 1:
+	if p == 0 and m.game_mode == Modo.DOIS:
 		_separa()
 
 
@@ -303,7 +303,7 @@ func tick(delta: float) -> void:
 					if not c.has_meta("x"):
 						c.set_meta("x", c.position.x)
 					c.position.x = roundf(c.get_meta("x") + desl[p] * (-1.0 if p == 0 else 1.0))
-	var n1: Dictionary = m.ctl.nav(0 if m.game_mode == 1 else -1)
+	var n1: Dictionary = m.ctl.nav(0 if m.game_mode == Modo.DOIS else -1)
 	var n2: Dictionary = m.ctl.nav(1)
 	if n1.back or n2.back:
 		if m.sel_locked[0] or m.sel_locked[1] and not _um():
@@ -328,7 +328,7 @@ func tick(delta: float) -> void:
 			return
 	if not m.sel_locked[p] and n1.aba != 0:
 		_veste(p, n1.aba)
-	if m.game_mode == 1 and not m.sel_locked[1] and n2.aba != 0:
+	if m.game_mode == Modo.DOIS and not m.sel_locked[1] and n2.aba != 0:
 		_veste(1, n2.aba)
 	if not m.sel_locked[p]:
 		if n1.dir != Vector2i.ZERO:
@@ -337,7 +337,7 @@ func tick(delta: float) -> void:
 			_trava(p)
 			if m.tela != self:
 				return
-	if m.game_mode == 1 and not m.sel_locked[1]:
+	if m.game_mode == Modo.DOIS and not m.sel_locked[1]:
 		if n2.dir != Vector2i.ZERO:
 			_vai(1, _anda(cur[1], n2.dir))
 		elif n2.ok:

@@ -13,13 +13,13 @@ var from_x := 0.0
 var grow := 1.0
 
 
-func reset(f, _g) -> void:
+func reset(f: Fighter, _g: Jogo) -> void:
 	ult_t = -1.0
 	last_hp = f.max_hp
 	_size(f, 1.0)
 
 
-func tick(f, g, dt: float) -> void:
+func tick(f: Fighter, g: Jogo, dt: float) -> void:
 	_shell(f, g, dt)
 	_meeting(f, g, dt)
 
@@ -27,7 +27,7 @@ func tick(f, g, dt: float) -> void:
 # ------------------------------------------------------------ Braco Comprido
 
 ## A mao sai do ombro, desce em diagonal e volta. Se pegar o rival, ele vem junto e leva um aperto no fim.
-func ev_braco(f, g) -> void:
+func ev_braco(f: Fighter, g: Jogo) -> void:
 	g.sfx("slash", 0.0, 0.0, 0.5)
 	g.sfx("casulo_casca", -5.0, 0.05, 1.3)
 	var n: Sprite3D = g.fx.prop("casulo_braco", 1.2, false)
@@ -44,7 +44,7 @@ func ev_braco(f, g) -> void:
 		if st.back < 0.0 and (int(h.get("count", 0)) > 0 or t >= OUT):
 			st.back = t
 			if int(h.count) > 0:
-				st.carry = foe.hp > 0.0 and foe.state in ["hitstun", "launched"]
+				st.carry = foe.hp > 0.0 and foe.state in [Estado.HITSTUN, Estado.LAUNCHED]
 				g.fx.dust(Vector3(foe.position.x, 0, 0), 1.0)
 		var k := 0.0
 		if st.back < 0.0:
@@ -52,12 +52,12 @@ func ev_braco(f, g) -> void:
 			st.top = k
 		else:
 			k = maxf(0.0, st.top - (t - st.back) / OUT)
-		if f.state != "attack" or f.move_name != "special":  # apanhou no meio: o braco solta
+		if f.state != Estado.ATTACK or f.move_name != "special":  # apanhou no meio: o braco solta
 			st.carry = false
 			h.life = 0.0
 		var x: float = f.position.x + face * (1.15 + k * LEN)
 		if st.carry:
-			if foe.hp <= 0.0 or not foe.state in ["hitstun", "launched"]:
+			if foe.hp <= 0.0 or not foe.state in [Estado.HITSTUN, Estado.LAUNCHED]:
 				st.carry = false
 			else:
 				foe.vel = Vector3.ZERO
@@ -75,7 +75,7 @@ func ev_braco(f, g) -> void:
 	g.add_hazard(h)
 
 
-func _aperto(f, g) -> void:
+func _aperto(f: Fighter, g: Jogo) -> void:
 	f.st_time = maxf(f.st_time, f.move.startup + f.move.active)  # mostra o braco recolhido
 	g.shake(0.15)
 	g.add_hazard(f.reforco.arremessa({"owner": f, "node": null, "pos": Vector3(f.opp.position.x, 1.0, 0), "half": Vector2(0.6, 1.4), "dmg": 32.0, "kb": 1.0, "stun": 0.55,
@@ -84,7 +84,7 @@ func _aperto(f, g) -> void:
 
 # ------------------------------------------------------------ Casca Grossa
 
-func ev_casca(f, g) -> void:
+func ev_casca(f: Fighter, g: Jogo) -> void:
 	last_hp = f.hp
 	shell_fx = 0.0
 	g.sfx("casulo_casca", 0.0, 0.03)
@@ -99,7 +99,7 @@ func ev_casca(f, g) -> void:
 			_espinho(f, g, f.position.x + d * (1.35 + i * 0.8), 0.24 + i * 0.12, 48.0 if i == 0 else 40.0, d)
 
 
-func _espinho(f, g, x: float, delay: float, dmg: float, d: int) -> void:
+func _espinho(f: Fighter, g: Jogo, x: float, delay: float, dmg: float, d: int) -> void:
 	if absf(x) > g.STAGE_HALF + 0.5:
 		return
 	g.add_hazard({"owner": f, "node": null, "pos": Vector3(x, 0.55, 0), "half": Vector2(0.42, 0.55), "dmg": dmg, "kb": 3.0, "launch": 5.5,
@@ -110,9 +110,9 @@ func _espinho(f, g, x: float, delay: float, dmg: float, d: int) -> void:
 
 
 ## Enquanto a casca esta fechada, cada golpe aguentado devolve parte do dano.
-func _shell(f, g, dt: float) -> void:
+func _shell(f: Fighter, g: Jogo, dt: float) -> void:
 	shell_fx = maxf(0.0, shell_fx - dt)
-	if f.state == "attack" and f.move_name == "special2" and f.st_time < f.move.startup + f.move.active:
+	if f.state == Estado.ATTACK and f.move_name == "special2" and f.st_time < f.move.startup + f.move.active:
 		if f.hp > 0.0 and f.hp < last_hp:
 			f.hp += (last_hp - f.hp) * 0.4
 			if shell_fx <= 0.0:
@@ -124,7 +124,7 @@ func _shell(f, g, dt: float) -> void:
 
 # ------------------------------------------------------------ Reuniao de Condominio
 
-func ev_reuniao(f, g) -> void:
+func ev_reuniao(f: Fighter, g: Jogo) -> void:
 	ult_t = 0.0
 	step = 0
 	f.invuln = maxf(f.invuln, 2.35)
@@ -135,8 +135,8 @@ func ev_reuniao(f, g) -> void:
 	g.fx.pillar(f.position, f.data.color)
 
 
-func _meeting(f, g, dt: float) -> void:
-	var on: bool = f.state == "attack" and f.move_name == "ult" and ult_t >= 0.0
+func _meeting(f: Fighter, g: Jogo, dt: float) -> void:
+	var on: bool = f.state == Estado.ATTACK and f.move_name == "ult" and ult_t >= 0.0
 	if not on:
 		ult_t = -1.0
 		if grow > 1.0:
@@ -145,7 +145,7 @@ func _meeting(f, g, dt: float) -> void:
 	ult_t += dt
 	_size(f, minf(BIG, 1.0 + ult_t * 1.6) if ult_t < 2.25 else maxf(1.0, grow - dt * 1.2))
 	var foe: Node3D = f.opp
-	if ult_t < 1.85 and foe.hurt_by_ult and foe.hp > 0.0 and foe.state == "launched":  # preso no ar ate a reuniao acabar
+	if ult_t < 1.85 and foe.hurt_by_ult and foe.hp > 0.0 and foe.state == Estado.LAUNCHED:  # preso no ar ate a reuniao acabar
 		foe.vel = Vector3(0, 0.5, 0)
 	match step:
 		0:
@@ -184,7 +184,7 @@ func _meeting(f, g, dt: float) -> void:
 
 
 ## Um pedaco do predio despenca em cima do rival e fica um instante no chao.
-func _cai(f, g, art: String, sc: float, fall: float, half: Vector2, dmg: float, lean: float) -> void:
+func _cai(f: Fighter, g: Jogo, art: String, sc: float, fall: float, half: Vector2, dmg: float, lean: float) -> void:
 	var n: Sprite3D = g.fx.prop(art, sc)
 	var foe: Node3D = f.opp
 	var st := {"x": foe.position.x, "hit": false}
@@ -207,7 +207,7 @@ func _cai(f, g, art: String, sc: float, fall: float, half: Vector2, dmg: float, 
 	g.add_hazard(h)
 
 
-func _pancada(f, g) -> void:
+func _pancada(f: Fighter, g: Jogo) -> void:
 	var x: float = f.position.x + f.facing * 1.4
 	g.flash(0.3, f.data.color)
 	g.sfx("boom", 2.0, 0.0, 0.7)
@@ -221,7 +221,7 @@ func _pancada(f, g) -> void:
 
 
 ## Cresce a partir dos pes. A malha e so deste lutador; place() repoe a posicao do plano a cada quadro.
-func _size(f, s: float) -> void:
+func _size(f: Fighter, s: float) -> void:
 	grow = s
 	var q: QuadMesh = f.model.quad.mesh
 	var c : Vector2 = Vector2(256, 224) * f.model.PX

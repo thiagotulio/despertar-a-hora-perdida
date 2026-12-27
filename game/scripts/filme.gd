@@ -3,7 +3,7 @@ extends RefCounted
 ## Teste: --filme --sel <heroi> --shots <pasta>. Executa cada golpe com entradas exatas, confere o resultado
 ## e grava uma folha com o golpe em sequencia (uma linha por golpe).
 
-class Ctl:
+class Ctl extends Comando:
 	var out := {}
 	func get_input(_f, _g, _dt) -> Dictionary:
 		var o := out.duplicate()
@@ -34,7 +34,7 @@ const STEPS := [
 	["suprema", 2.2, 4.0, [[0.0, 0, "ult", true, 0.01]]],
 ]
 
-var game
+var game: Jogo
 var step := -1
 var t := 0.0
 var shot := 0
@@ -48,7 +48,7 @@ var fails := 0
 var chao := 0.0  # tempo do rival caido
 
 
-func _init(g) -> void:
+func _init(g: Jogo) -> void:
 	game = g
 	for i in 2:
 		g.fighters[i].controller = Ctl.new()
@@ -78,9 +78,9 @@ func tick(dt: float) -> void:
 		game.hazards.clear()
 		for f in [a, b]:
 			f.reset_round(0.0, 1)
-			f.set_state("idle")
+			f.set_state(Estado.IDLE)
 			f.meter = 100.0 if f == a or STEPS[step][0] == "ruptura" else 0.0
-			f.controller.out = {}
+			(f.controller as Ctl).out = {}
 			f.guard_gap = 9.0
 		a.position.x = -STEPS[step][1] * 0.5
 		b.position.x = STEPS[step][1] * 0.5
@@ -126,11 +126,11 @@ func tick(dt: float) -> void:
 			if e[1] == i and t >= e[0] and (not fired.has(k) if once else t < e[0] + e[4]):
 				fired[k] = true
 				o[e[2]] = e[3]
-		game.fighters[i].controller.out = o
+		(game.fighters[i].controller as Ctl).out = o
 	for f in [a, b]:
 		seen["%d%s" % [f.pid, f.state]] = true
 	maxc = maxi(maxc, b.combo_taken)
-	chao += dt if b.state == "down" else 0.0
+	chao += dt if b.state == Estado.DOWN else 0.0
 	if game.auto_shots != "" and shot < COLS and t >= STEPS[step][2] * shot / COLS:
 		_grab(step, shot)
 		shot += 1

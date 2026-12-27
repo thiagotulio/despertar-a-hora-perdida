@@ -11,13 +11,13 @@ var copia := {}           # holograma de pe, ou vazio
 var t := 0.0
 
 
-func reset(f, _g) -> void:
+func reset(f: Fighter, _g: Jogo) -> void:
 	enxames.clear()
 	copia = {}
 	f.moves.special2.cost = 25.0
 
 
-func tick(f, g, dt: float) -> void:
+func tick(f: Fighter, g: Jogo, dt: float) -> void:
 	t += dt
 	for h in enxames.duplicate():
 		if h.life <= 0.0 or not is_instance_valid(h.node):
@@ -28,7 +28,7 @@ func tick(f, g, dt: float) -> void:
 		_esquece(f)
 	# a CPU volta quando o rival passa perto do holograma
 	if not copia.is_empty() and f.controller is FighterAI and copia.t > 0.8 and f.can_act() and g.round_state == "fight" \
-			and absf(f.opp.position.x - copia.pos.x) < 1.5 and absf(f.position.x - copia.pos.x) > 1.2 and randf() < f.controller.level * 0.05:
+			and absf(f.opp.position.x - copia.pos.x) < 1.5 and absf(f.position.x - copia.pos.x) > 1.2 and randf() < (f.controller as FighterAI).level * 0.05:
 		f.buffer = "special2"
 		f.buffer_t = 0.1
 
@@ -36,7 +36,7 @@ func tick(f, g, dt: float) -> void:
 # ------------------------------------------------------------ Enxame
 
 ## Nuvem de nanitos: vai atras do rival devagar; quando encosta, gruda nele e morde ate acabar.
-func ev_enxame(f, g) -> void:
+func ev_enxame(f: Fighter, g: Jogo) -> void:
 	g.sfx("nano_enxame", 0.0, 0.05)
 	var n := Node3D.new()
 	n.set_meta("fase", 0.0)
@@ -50,7 +50,7 @@ func ev_enxame(f, g) -> void:
 	_nuvem(h, f.facing)
 
 
-func _guia(f, g, h: Dictionary, dt: float) -> void:
+func _guia(f: Fighter, g: Jogo, h: Dictionary, dt: float) -> void:
 	var dono: Fighter = h.owner  # muda quando a Rosalind devolve o enxame
 	var alvo: Vector3 = dono.opp.position + Vector3(0, 0.95, 0.2)
 	if h.count > 0:
@@ -86,7 +86,7 @@ func _nuvem(h: Dictionary, lado: int) -> void:
 # ------------------------------------------------------------ Copia de Seguranca
 
 ## Primeira vez: deixa o holograma. Segunda: volta para ele num piscar e o mesmo golpe sai la, mais forte.
-func ev_copia(f, g) -> void:
+func ev_copia(f: Fighter, g: Jogo) -> void:
 	if g.round_state != "fight":
 		return
 	if copia.is_empty():
@@ -95,7 +95,7 @@ func ev_copia(f, g) -> void:
 		_restaura(f, g)
 
 
-func _grava(f, g) -> void:
+func _grava(f: Fighter, g: Jogo) -> void:
 	g.sfx("nano_copia", -2.0, 0.0)
 	var n := Node3D.new()
 	var corpo := SpriteBody.new()
@@ -119,7 +119,7 @@ func _grava(f, g) -> void:
 	f.moves.special2.cost = 0.0
 
 
-func _restaura(f, g) -> void:
+func _restaura(f: Fighter, g: Jogo) -> void:
 	var de: Vector3 = f.position
 	g.fx.afterimage(f)
 	g.fx.smoke(de + Vector3(0, 0.9, 0), f.data.color, 20)
@@ -135,14 +135,14 @@ func _restaura(f, g) -> void:
 	_esquece(f)
 
 
-func _esquece(f) -> void:
+func _esquece(f: Fighter) -> void:
 	copia = {}
 	f.moves.special2.cost = 25.0
 
 
 # ------------------------------------------------------------ Atualizacao Total
 
-func ev_atualizacao(f, g) -> void:
+func ev_atualizacao(f: Fighter, g: Jogo) -> void:
 	g.show_system("[ IA ]", FALAS.pick_random(), 1.8, f.data.color)
 	g.sfx("nano_metal", 0.0, 0.0, 0.6)
 	g.sfx("boom", -6.0, 0.0, 1.2)
@@ -164,7 +164,7 @@ func ev_atualizacao(f, g) -> void:
 	g.add_hazard(p)
 
 
-func _soco(f, g, h: Dictionary, lado: int) -> void:
+func _soco(f: Fighter, g: Jogo, h: Dictionary, lado: int) -> void:
 	var s: Sprite3D = g.fx.prop("nano_punho", 0.95, false)
 	g.fx.add_child(s)
 	s.rotation.z = lado * PI * 0.5  # o desenho aponta para baixo
@@ -179,7 +179,7 @@ func _soco(f, g, h: Dictionary, lado: int) -> void:
 	g.sfx("nano_metal", -4.0, 0.1, 0.9)
 
 
-func _aviso(f, g, h: Dictionary) -> void:
+func _aviso(f: Fighter, g: Jogo, h: Dictionary) -> void:
 	g.fx.mark(Vector3(h.pos.x, 0, 0), f.data.color, 1.3, 0.18)
 	g.sfx("slash", 0.0, 0.0, 0.4)
 

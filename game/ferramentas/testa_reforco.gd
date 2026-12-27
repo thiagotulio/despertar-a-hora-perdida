@@ -34,7 +34,7 @@ func usa(i: int, n: String, dist: float, ex: bool, defende := false, mana := 60.
 	b.controller.sempre = {"block": defende, "late": true}
 	a.controller.l[2] = {"special": true, "heavy": ex, "block": n == "special2"}
 	passa(2)
-	var r := {"a": a, "id": a.data.id, "b": b, "ex": a.state == "attack" and a.move.has("ex"), "nome": a.move_name, "gasto": mana - a.meter, "soltos": 0, "acertos": 0, "dano": 0.0, "estados": {}, "x0": b.position.x}
+	var r := {"a": a, "id": a.data.id, "b": b, "ex": a.state == Estado.ATTACK and a.move.has("ex"), "nome": a.move_name, "gasto": mana - a.meter, "soltos": 0, "acertos": 0, "dano": 0.0, "estados": {}, "x0": b.position.x}
 	var vistos := []
 	var hp := b.hp
 	for q in 260:
@@ -100,7 +100,7 @@ func t_comando() -> void:
 			l[0].controller.l[2] = c[0]
 			l[0].controller.l[2 + folga] = c[1]
 			passa(3 + folga)
-			var ex: bool = l[0].state == "attack" and l[0].move.has("ex")
+			var ex: bool = l[0].state == Estado.ATTACK and l[0].move.has("ex")
 			confere("%s, depois de %d quadros %s" % [c[0].keys()[0], folga, c[1].keys()[0]], ex == (folga <= 4) and (not ex or absf(l[0].meter - 10.0) < 1.5), "ex %s mana %d" % [ex, l[0].meter])
 	for c in [["defesa + forte", {"heavy": true, "block": true}, "low"], ["frente + forte", {"heavy": true, "x": 1.0}, "fwd"], ["habilidade", {"special": true}, "special"],
 			["defesa + habilidade", {"special": true, "block": true}, "special2"], ["agarrar", {"throw": true}, "throw"], ["suprema", {"ult": true}, "ult"], ["tras + habilidade", {"special": true, "x": -1.0}, "special"]]:
@@ -116,7 +116,7 @@ func t_comando() -> void:
 	var saiu := false
 	for i in 40:
 		passa()
-		saiu = saiu or l[0].state == "attack" and l[0].move.has("ex")
+		saiu = saiu or l[0].state == Estado.ATTACK and l[0].move.has("ex")
 	confere("emenda no golpe fraco", saiu, l[0].move_name)
 	l = luta(1, 3, 4.0)
 	l[0].hp = 100.0
@@ -196,7 +196,7 @@ func t_fim_de_round() -> void:
 					break
 			var b: Fighter = l[1]
 			passa(30)
-			confere("%s %s: round 2 limpo" % [l[0].data.id, n], m.round_num == 2 and m.hazards.is_empty() and l[0].reforco.passos.is_empty() and b.hp == b.max_hp and l[0].model.visible and l[0].state in ["idle", "walk"],
+			confere("%s %s: round 2 limpo" % [l[0].data.id, n], m.round_num == 2 and m.hazards.is_empty() and l[0].reforco.passos.is_empty() and b.hp == b.max_hp and l[0].model.visible and l[0].state in [Estado.IDLE, Estado.WALK],
 				"round %d %s soltos %d %s hp %d" % [m.round_num, m.round_state, m.hazards.size(), l[0].state, b.hp])
 
 
@@ -220,16 +220,16 @@ func t_sem_laco() -> void:
 					var preso := 0
 					var pode := true
 					for q in 900:
-						var at: String = l[0].move_name if l[0].state == "attack" else ""
+						var at: String = l[0].move_name if l[0].state == Estado.ATTACK else ""
 						if at == "light1":
 							pode = false
 						elif at in IDS and l[0].move.has("ex"):
 							pode = true
 						var d := {"x": signf(l[1].position.x - l[0].position.x)}
-						if l[0].meter >= 50.0 and (modo == "so ela" or l[0].state == "attack" and l[0].move_connected and l[0].move_name in ["light3", "heavy"]):
+						if l[0].meter >= 50.0 and (modo == "so ela" or l[0].state == Estado.ATTACK and l[0].move_connected and l[0].move_name in ["light3", "heavy"]):
 							d = ex
 						elif modo != "so ela" and q % 2 == 0 and (pode or at in ["light1", "light2"]):
-							d = {"heavy": true} if modo == "forte" and l[0].move_name == "light2" and l[0].state == "attack" else {"light": true}
+							d = {"heavy": true} if modo == "forte" and l[0].move_name == "light2" and l[0].state == Estado.ATTACK else {"light": true}
 						l[0].controller.sempre = d
 						passa()
 						if q % 10 == 0:
@@ -282,11 +282,11 @@ func infinito(s: int, vezes: int, so: int) -> void:
 					passa()
 					if q % 8 == 0:
 						await process_frame
-					if a.state == "attack" and (a.move_name != ant or a.st_time < 0.02):
+					if a.state == Estado.ATTACK and (a.move_name != ant or a.st_time < 0.02):
 						if a.st_time < 0.02:
 							seq.append(a.move_name + ("+" if a.move.has("ex") else ""))
 							usos += int(a.move.has("ex"))
-					ant = a.move_name if a.state == "attack" else ""
+					ant = a.move_name if a.state == Estado.ATTACK else ""
 					if b.combo_taken == 0:
 						seq = seq.slice(-1)
 						usos = 0

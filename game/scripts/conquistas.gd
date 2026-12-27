@@ -47,7 +47,7 @@ const PADRAO := {"lutas": 0, "vitorias": 0, "derrotas": 0, "duelos": 0, "perfeit
 	"golpes": 0, "horas": 0, "contras": 0, "supremas": 0, "agarroes": 0, "rupturas": 0, "paredes": 0, "torre": 0,
 	"lut": {}, "arenas": {}, "finais": [], "marcas": {}, "feitas": {}}
 
-var m: Node
+var m: Jogo
 var d := {}            # os numeros guardados, com as chaves de PADRAO
 var fila: Array = []   # avisos esperando a vez: [rank, linha, titulo]
 var caixa: Control
@@ -56,7 +56,7 @@ var aviso_t := 0.0
 var na_luta := false
 
 
-func _init(g: Node) -> void:
+func _init(g: Jogo) -> void:
 	m = g
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	carrega()
@@ -107,12 +107,12 @@ func _notification(q: int) -> void:
 
 ## Luta que entra no registro: gente no comando do lado 1, sem treino e sem modo automatico.
 func vale() -> bool:
-	return m.auto_mode == "" and m.game_mode in [0, 1, 3, 6, 8] and m.fighters.size() == 2 and m.fighters[0].controller == null
+	return m.auto_mode == "" and m.game_mode in [Modo.CPU, Modo.DOIS, Modo.HISTORIA, Modo.TORRE, Modo.TORNEIO] and m.fighters.size() == 2 and m.fighters[0].controller == null
 
 
 ## Gente dos dois lados: o modo de dois jogadores, ou os dois na final do torneio.
 func sofa() -> bool:
-	return m.game_mode == 1 or m.game_mode == 8 and m.fighters[1].controller == null
+	return m.game_mode == Modo.DOIS or m.game_mode == Modo.TORNEIO and m.fighters[1].controller == null
 
 
 func _process(delta: float) -> void:
@@ -172,7 +172,7 @@ func fim_luta() -> void:
 		d.vitorias += 1
 		d.seq += 1
 		d.seq_max = maxi(d.seq_max, d.seq)
-		if m.game_mode == 6:
+		if m.game_mode == Modo.TORRE:
 			d.torre = maxi(d.torre, m.torre.andar)
 		elif m.diff >= 2:
 			d.marcas["dificil"] = true
@@ -321,7 +321,7 @@ class Aviso extends Control:
 	var tom: Color
 	var fonte: Font
 
-	func prepara(m: Node, x: Array) -> void:
+	func prepara(m: Jogo, x: Array) -> void:
 		dados = x
 		tom = Conquistas.cor(x[0])
 		fonte = m.font_bold

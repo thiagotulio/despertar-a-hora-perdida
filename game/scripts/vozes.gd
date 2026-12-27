@@ -6,7 +6,7 @@ extends Node
 const TODAS := ["a1", "a2", "a3", "f1", "forte2", "d1", "d2", "d3", "ko", "desp", "sp1", "sp2", "ult"]
 const PESO := {"a": 1, "d": 2, "f": 3, "sp": 4, "ult": 5, "desp": 5, "ko": 6}
 
-var m: Node
+var m: Jogo
 var bocas: Array = []      # um canal por lutador
 var peso := [0, 0]
 var espera := [0.0, 0.0]   # descanso entre gritos comuns
@@ -18,7 +18,7 @@ var sorte := RandomNumberGenerator.new()  # separado, para nao mexer nas lutas c
 var conta := {}            # quantas vezes cada tipo tocou, para os testes
 
 
-func _init(g: Node) -> void:
+func _init(g: Jogo) -> void:
 	m = g
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for i in 3:

@@ -22,8 +22,8 @@ func abrir() -> void:
 	arte = m._art(palco, w.data.id, m.zoom_ate(w.data.id, 720.0), false, w.cor)
 	arte_x = 340 - arte.size.x * 0.5
 	arte.position = Vector2(arte_x - 90.0, 812 - arte.size.y)
-	var hist: bool = m.game_mode == 3
-	var perdeu: bool = m.game_mode in [0, 3] and w.pid == 1
+	var hist: bool = m.game_mode == Modo.HISTORIA
+	var perdeu: bool = m.game_mode in [Modo.CPU, Modo.HISTORIA] and w.pid == 1
 	m.lbl(palco, "DERROTA" if perdeu else "VITÓRIA", 84, Vector2(690, 18), Color(1.0, 0.45, 0.4) if perdeu else cor.lerp(Color.WHITE, 0.35), HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
 	var quem := "Jogador %d" % (w.pid + 1) if w.controller == null else "CPU"
 	m.lbl(palco, "%s vence  (%s)" % [w.data.name, quem], 30, Vector2(694, 134), Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
@@ -33,7 +33,7 @@ func abrir() -> void:
 	if hist:
 		var fim: bool = m.story_step == m.story_foes.size() - 1
 		ops[0] = "Tentar de novo" if perdeu else "Ver o final" if fim else "Continuar a história"
-	elif m.game_mode == 2:
+	elif m.game_mode == Modo.CPU_CPU:
 		ops[1] = "Outra dupla"
 	for i in ops.size():
 		var b := MenuPecas.botao(palco, m, ops[i], Rect2(694, 632 + i * 60, 620, 54), 31)
@@ -96,11 +96,11 @@ func tick(delta: float) -> void:
 		m.sfx("menu_ok")
 		match idx:
 			0:
-				if m.game_mode == 3:
+				if m.game_mode == Modo.HISTORIA:
 					m._story_continue()
 				else:
 					m.start_match()
-			1: m.escolhe_modo(2) if m.game_mode == 2 else m._back_to_select()
+			1: m.escolhe_modo(Modo.CPU_CPU) if m.game_mode == Modo.CPU_CPU else m._back_to_select()
 			2: m.go_mode()
 	elif n.back:
 		m.sfx("menu_ok")

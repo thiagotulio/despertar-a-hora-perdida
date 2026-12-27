@@ -57,7 +57,7 @@ func tick(_delta: float) -> void:
 			return
 		m.sai_da_luta(true)
 		if i == 0:
-			m.escolhe_modo(0)
+			m.escolhe_modo(Modo.CPU)
 	elif n.back:
 		m.sfx("menu_ok")
 		m.sai_da_luta(true)
