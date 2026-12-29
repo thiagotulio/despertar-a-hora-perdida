@@ -152,6 +152,8 @@ func atualiza(on: bool, resta: float, dt: float, mat: ShaderMaterial) -> void:
 		return
 	forca = alvo if not on else move_toward(forca, alvo, maxf(dt, 0.016) * 6.0)
 	mat.set_shader_parameter("desperto", forca)
+	if on:
+		part.layers = 1
 	part.emitting = on
 
 
@@ -159,6 +161,7 @@ func atualiza(on: bool, resta: float, dt: float, mat: ShaderMaterial) -> void:
 func apaga(mat: ShaderMaterial) -> void:
 	forca = 0.0
 	mat.set_shader_parameter("desperto", 0.0)
+	part.layers = 0  # restart() ainda solta uma particula: some com ela ate o proximo Despertar
 	part.emitting = false
 	part.restart()
 	part.emitting = false

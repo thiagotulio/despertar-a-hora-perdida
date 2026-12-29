@@ -208,6 +208,7 @@ func _ready() -> void:
 	add_child(replay)
 	pagina = Pagina.new(self)
 	add_child(pagina)
+	Aquece.liga(self)
 	auto.comeca(args)
 
 
@@ -777,6 +778,7 @@ func start_match() -> void:
 	round_num = 1
 	match_winner = null
 	build_hud()
+	Aquece.liga(self)
 	play_music("sori" if game_mode in [Modo.HISTORIA, Modo.TORRE] and sel[1] == Roster.BOSS else Roster.STAGES[stage_idx].get("music", Roster.STAGES[stage_idx].id))  # a chefe tem tema proprio na historia e na torre
 	start_round()
 	trial = Desafios.new(self) if game_mode == Modo.DESAFIOS else null

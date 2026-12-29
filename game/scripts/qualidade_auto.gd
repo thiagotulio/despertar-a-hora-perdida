@@ -43,7 +43,7 @@ func _process(delta: float) -> void:
 	if not mede:
 		return
 	if m.round_state != "fight":
-		if alvo >= 0:
+		if alvo >= 0 and m.round_state == "intro":  # no nocaute a troca travava o golpe final: refaz os desenhos de tudo
 			_troca(alvo)
 		return
 	if alvo >= 0 or not (aj.foco or falso.is_valid()):
