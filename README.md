@@ -1,6 +1,6 @@
 # Despertar: A Hora Perdida
 
-Jogo de luta 2.5D inspirado em manhwas, feito em Godot 4.7.2. São 16 lutadores e 17 arenas, com História, Torre, Fenda do Dia, Torneio, Equipe 3 contra 3, Desafios, Contratos, Treino e luta para dois jogadores. Funciona com teclado e com controle de Xbox ou PlayStation.
+Jogo de luta 2.5D inspirado em manhwas, feito em Godot 4.7.2. São 16 lutadores e 17 arenas, com História, Torre, Fenda do Dia, Torneio, Equipe 3 contra 3, Desafios, Contratos, Sua Sombra, Treino e luta para dois jogadores. Funciona com teclado e com controle de Xbox ou PlayStation.
 
 ## Como abrir
 
@@ -23,9 +23,10 @@ Roda tudo sem janela e sai com erro se algo falhar (no Windows, use o Git Bash).
 | `testa_luta` | Regras da luta, uma prova por defeito já corrigido |
 | `testa_luta --fuzz semente lutas` | Botões ao acaso, à procura de estados travados e lutas sem fim |
 | `testa_reforco` | Habilidades reforçadas dos 16 lutadores |
-| `testa_mistura` | Torneio, equipe, final verdadeiro, roupas, pausa e saída no meio dos golpes |
+| `testa_mistura` | Torneio, equipe, final verdadeiro, Sua Sombra, roupas, pausa e saída no meio dos golpes |
 | `testa_replay` | Replay do nocaute final |
 | `testa_contratos` | As 24 missões, estrelas e abertura dos ranks |
+| `testa_macaco` | Botões, controle e mouse ao acaso pelo jogo inteiro |
 | `testa_dados` | Saves estragados, opções erradas e memória |
 
 Ao reorganizar o código, rode `impressao_golpes.gd` antes e depois: se as duas saídas forem iguais, a luta não mudou.
@@ -39,7 +40,8 @@ Ao reorganizar o código, rode `impressao_golpes.gd` antes e depois: se as duas 
 | `fighter.gd`, `ai.gd`, `golpes.gd` | Lutador, CPU e tabela de golpes |
 | `lutadores/` | Habilidades de cada lutador |
 | `camera_luta.gd`, `letreiros.gd`, `sons.gd` | Câmera, avisos e som |
-| `historia.gd`, `torre.gd`, `fenda.gd`, `torneio.gd`, `equipe.gd`, `contratos.gd`, `treino.gd` | Modos de jogo |
+| `historia.gd`, `torre.gd`, `fenda.gd`, `torneio.gd`, `equipe.gd`, `contratos.gd`, `sombra.gd`, `treino.gd` | Modos de jogo |
+| `licao.gd` | Dica depois da derrota e treino contra o golpe que mais acertou |
 | `automacao.gd` | Capturas e testes pela linha de comando |
 | `telas/` | Menus |
 

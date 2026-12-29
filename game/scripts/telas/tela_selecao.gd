@@ -48,7 +48,7 @@ func _arena(p: int) -> String:
 
 ## So um lutador para escolher (historia, desafios e Torre)?
 func _um() -> bool:
-	return m.game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO, Modo.FENDA, Modo.CONTRATO]
+	return m.game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO, Modo.FENDA, Modo.CONTRATO, Modo.SOMBRA]
 
 
 ## De quem e o cursor do comando geral agora.
@@ -74,6 +74,8 @@ func _grade() -> void:
 			if m.game_mode == Modo.DESAFIOS:
 				var f: int = m.trials_done.get(Roster.LIST[i].id, []).size()
 				c.nota = "%d/%d" % [f, Desafios.LIST.size()] if f > 0 else ""
+			elif m.game_mode == Modo.SOMBRA:
+				c.nota = "" if m.sombra.pronta(Roster.LIST[i].id) else "%d/%d" % [Sombra.MINIMO - m.sombra.faltam(Roster.LIST[i].id), Sombra.MINIMO]
 			elif m.game_mode == Modo.TORRE:
 				var r: int = m.torre_rec.get(Roster.LIST[i].id, 0)
 				c.nota = Torre.rank(r)[1] if r > 0 else ""
@@ -213,6 +215,9 @@ func _missao(no: Control) -> void:
 		Modo.CONTRATO:
 			tit = "CONTRATO " + m.contrato.codigo()
 			corpo = m.contrato.c.nome + "\n\n" + ".\n".join(Contratos.metas(m.contrato.c)) + "."
+		Modo.SOMBRA:
+			tit = Sombra.NOME
+			corpo = "Escolha um lutador que ela já conhece." if sorte else m.sombra.ficha(d.id)
 		Modo.FENDA:
 			var hoje := Fenda.hoje()
 			var pts := Fenda.pontos_de(m.fenda_rec, hoje)
@@ -262,6 +267,9 @@ func _vai(p: int, i: int) -> void:
 
 
 func _trava(p: int) -> void:
+	if m.game_mode == Modo.SOMBRA and (cur[p] == n or not m.sombra.pronta(_d(p).id)):  # sem lutas bastantes, a ficha ao lado diz quantas faltam
+		m.sfx("menu_move", -6.0, 0.0, 0.6)
+		return
 	if cur[p] == n:  # sorteia agora, e a carta mostra quem saiu
 		cur[p] = randi() % n
 		m.sel[p] = cur[p]
@@ -325,7 +333,7 @@ func tick(delta: float) -> void:
 			_marca()
 		elif m.contrato:
 			m.contrato.abre_lista()
-		elif m.game_mode == Modo.DESAFIOS:
+		elif m.game_mode in [Modo.DESAFIOS, Modo.SOMBRA]:
 			m.escolhe_modo(Modo.DESAFIOS)
 		else:
 			m.go_mode()

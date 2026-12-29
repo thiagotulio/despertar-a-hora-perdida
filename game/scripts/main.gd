@@ -109,7 +109,9 @@ var soltos := GolpesSoltos.new(self)
 var regras := Regras.new(self)
 var camera := CameraLuta.new(self)
 var letreiros := Letreiros.new(self)
+var licao := Licao.new(self)  # o que derrubou o jogador, e o treino contra isso
 var historia := Historia.new(self)
+var sombra := Sombra.new(self)  # habitos da pessoa, e a luta contra eles
 var auto := Automacao.new(self)
 var avisou_save := false
 
@@ -254,7 +256,7 @@ func make_fighter(idx: int, p: int) -> Fighter:
 	if p == 1 and sel[0] == sel[1] and c == cor[0]:  # iguais: o segundo troca de roupa, so nesta luta
 		c = (cor[0] + 1) % Cores.TOTAL
 	f.cor = c if mode != "title" else 0
-	if mode != "title" and game_mode == Modo.HISTORIA and historia.secreto():  # o reflexo veste a quinta cor, e o heroi nunca a mesma
+	if mode != "title" and (game_mode == Modo.HISTORIA and historia.secreto() or game_mode == Modo.SOMBRA):  # o reflexo veste a quinta cor, e o heroi nunca a mesma
 		f.cor = Cores.REFLEXO if p == 1 else f.cor % Cores.REFLEXO
 	f.setup(self, Roster.LIST[idx], p)
 	return f
@@ -476,11 +478,12 @@ func training() -> bool:
 
 func go_select() -> void:
 	play_music("menu")
+	licao.esquece()
 	torre = null
 	fenda = null
 	if torneio:
 		torneio.na_selecao()
-	sel_locked = [false, game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO, Modo.FENDA, Modo.CONTRATO]]
+	sel_locked = [false, game_mode in [Modo.HISTORIA, Modo.DESAFIOS, Modo.TORRE, Modo.TORNEIO, Modo.FENDA, Modo.CONTRATO, Modo.SOMBRA]]
 	sel = [sel[0] % n_play(), sel[1] % n_play()]
 	cor = [cor_de(0), 0]
 	clear_fighters()
@@ -531,6 +534,7 @@ func _load_progress() -> void:
 	fenda_rec = Fenda.le(cf.get_value("jogo", "fenda", {}))
 	torneio_rec = Torneio.le(cf.get_value("jogo", "torneios", {}))
 	cor_pref = Torneio.le_numeros(cf.get_value("jogo", "cores", {}), Cores.REFLEXO)
+	sombra.rec = Sombra.le(cf.get_value("jogo", "sombra", {}))
 	historia.vistos = FinalVerdadeiro.le(cf.get_value("jogo", "verdadeiro", {}))
 
 
@@ -547,6 +551,7 @@ func _save_progress() -> void:
 	cf.set_value("jogo", "contratos", contratos_rec)
 	cf.set_value("jogo", "torneios", torneio_rec)
 	cf.set_value("jogo", "cores", cor_pref)
+	cf.set_value("jogo", "sombra", sombra.rec)
 	cf.set_value("jogo", "verdadeiro", historia.vistos)
 	conq.grava(cf)
 	if not Arquivo.grava(cf, "user://%sprogresso.cfg" % perfil) and not avisou_save:
@@ -678,7 +683,7 @@ func selecao_ok() -> void:
 		Modo.TORRE: comeca_torre()
 		Modo.FENDA: comeca_fenda()
 		Modo.CONTRATO: contrato.lutar()
-		Modo.CPU, Modo.HISTORIA: go_diff()
+		Modo.CPU, Modo.HISTORIA, Modo.SOMBRA: go_diff()
 		_: go_stage()
 
 
@@ -722,6 +727,10 @@ func start_match() -> void:
 	if game_mode != Modo.CONTRATO:
 		contrato = null
 	Engine.time_scale = base_speed
+	licao.zera()
+	sombra.zera()
+	if game_mode == Modo.SOMBRA:
+		sel[1] = sel[0]
 	clear_menu()
 	clear_fighters()
 	load_stage(stage_idx)
@@ -734,11 +743,13 @@ func start_match() -> void:
 	elif auto_mode in ["--historia", "--torre", "--fenda", "--contratos"]:
 		a.controller = FighterAI.new(1.0)
 	if game_mode != Modo.DOIS:
-		b.controller = FighterAI.new(Roster.DIFFS[diff].level if game_mode in [Modo.CPU, Modo.HISTORIA] else torre.nivel() if game_mode == Modo.TORRE else fenda.nivel() if fenda else 0.7)
+		b.controller = FighterAI.new(Roster.DIFFS[diff].level if game_mode in [Modo.CPU, Modo.HISTORIA, Modo.SOMBRA] else torre.nivel() if game_mode == Modo.TORRE else fenda.nivel() if fenda else 0.7)
 	if game_mode == Modo.TORNEIO:
 		torneio.arma(a, b)
 	elif equipe:
 		equipe.arma(a, b)
+	elif game_mode == Modo.SOMBRA:
+		sombra.arma(b)
 	if training():
 		dummy_mode = 0
 		b.dummy = true
@@ -800,6 +811,8 @@ func start_round() -> void:
 		equipe.aviso()
 	elif contrato:
 		contrato.aviso()
+	elif game_mode == Modo.SOMBRA:
+		sombra.aviso()
 	elif not game_mode in [Modo.DESAFIOS, Modo.TUTORIAL]:  # no desafio ja ha a janela do combo
 		show_system("[ MISSÃO ]  Round %d" % round_num, "Derrote %s." % opp_name if game_mode in [Modo.CPU, Modo.HISTORIA] else "Complete a sequência" if game_mode == Modo.DESAFIOS else "Treino livre" if game_mode == Modo.TREINO else "%s  vs  %s" % [fighters[0].data.name, opp_name])
 	sfx("system")
@@ -954,6 +967,7 @@ func _physics_process(delta: float) -> void:
 	for f in fighters:
 		f.animate(delta)
 	if round_state == "fight":
+		sombra.tique(delta)
 		for f in fighters:
 			if f.hp <= 0.0:
 				_on_ko(f)
@@ -1069,6 +1083,7 @@ func _back_to_select() -> void:
 
 
 func go_results() -> void:
+	sombra.fim_luta()
 	if pagina.mostra():  # volta por aqui quando a pagina fecha
 		return
 	if equipe:

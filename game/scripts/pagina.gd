@@ -6,7 +6,7 @@ extends Node
 
 const TAM := Vector2i(960, 540)
 const VAGAS := ["combo0", "combo1", "ult0", "ult1", "choque", "final", "vence"]
-const MODOS := [Modo.CPU, Modo.DOIS, Modo.CPU_CPU, Modo.HISTORIA, Modo.TORNEIO]  # contra a CPU, dois jogadores, CPU x CPU, historia e torneio
+const MODOS := [Modo.CPU, Modo.DOIS, Modo.CPU_CPU, Modo.HISTORIA, Modo.TORNEIO, Modo.SOMBRA]  # contra a CPU, dois jogadores, CPU x CPU, historia e torneio
 const COMBO_MIN := 3
 const SOM_ULT := {"seo": "TUM TUM TUM!", "yoon": "ZUUUUM!", "do": "DOOONG!", "park": "SOOOC!", "cheol": "CLAAANG!", "elia": "FUUUSH!",
 	"theo": "CABUUUM!", "nara": "ZÁÁÁS!", "gato": "MIAAAU!", "mae": "XIIIM!", "nano": "BZZZZT!", "rosa": "RAAASG!", "ryu": "CLIQUE!",

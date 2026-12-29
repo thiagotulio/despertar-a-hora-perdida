@@ -34,7 +34,8 @@ func _ajusta() -> void:
 
 func tick(delta: float) -> void:
 	var n: Dictionary = m.ctl.nav()
-	if n.ok or m.ctl.pausa() >= 0 or m.ctl.estranho_apertou():
+	# delta 0 e o desenho de abrir(): o aperto que trouxe ate aqui (ESC no menu) nao vale de novo
+	if delta > 0.0 and (n.ok or m.ctl.pausa() >= 0 or m.ctl.estranho_apertou()):
 		ja_viu = true
 		m.sfx("menu_ok")
 		m.go_mode()

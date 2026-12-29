@@ -41,7 +41,7 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 		return ""
 	var dmg: float = mv.get("last_dmg", mv.dmg) if last else mv.dmg
 	dmg *= att.data.power * (1.25 if att.boost > 0.0 else 1.0) * (1.2 if att.desperto_t > 0.0 else 1.0)
-	if att.controller != null and not att.dummy and m.game_mode in [Modo.CPU, Modo.HISTORIA]:
+	if att.controller != null and not att.dummy and m.game_mode in [Modo.CPU, Modo.HISTORIA, Modo.SOMBRA]:
 		dmg *= Roster.DIFFS[m.diff].dmg if att.pid == 1 else 1.0
 	if m.game_mode == Modo.TORNEIO:
 		dmg *= m.torneio.dano(att)
@@ -99,6 +99,7 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 	var e: Dictionary = m.est[att.pid]
 	e.neste = dmg if def.combo_taken == 0 else e.neste + dmg
 	e.dano += minf(dmg, def.hp)
+	m.licao.levou(att, def, mv, minf(dmg, def.hp))
 	def.hp = maxf(0.0, def.hp - dmg)
 	def.combo_taken += 1
 	e.golpes += 1

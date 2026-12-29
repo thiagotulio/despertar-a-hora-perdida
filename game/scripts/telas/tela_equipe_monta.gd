@@ -224,7 +224,8 @@ func tick(_delta: float) -> void:
 				m.sfx("menu_ok")
 				m.escolhe_modo(Modo.EQUIPE)
 				return
-			_tira(p)
+			# o P2 no teclado nao tem botao de voltar: sem nada seu para tirar, o P1 tira o dele, senao ninguem sai
+			_tira(1 if p == 0 and e.times[0].is_empty() and m.ctl.controle_de(1) == Controle.TECLADO else p)
 		elif cheia(p):
 			continue
 		elif ns[p].aba != 0:

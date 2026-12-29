@@ -47,9 +47,17 @@ func _initialize() -> void:
 		await fuzz(int(a[i + 1]), int(a[i + 2]))
 	else:
 		var so: String = a[a.find("--so") + 1] if "--so" in a else ""
+		var parte := a.find("--parte")  # --parte k n: so uma prova em cada n, para dividir entre processos
+		var k := -1
 		for t in get_script().get_script_method_list():
-			if t.name.begins_with("t_") and (so == "" or t.name == "t_" + so):
-				await call(t.name)
+			if not t.name.begins_with("t_"):
+				continue
+			k += 1
+			if so != "" and t.name != "t_" + so or parte >= 0 and k % int(a[parte + 2]) != int(a[parte + 1]):
+				continue
+			var t0 := Time.get_ticks_msec()
+			await call(t.name)
+			print("TEMPO  %s  %.1f s" % [t.name, (Time.get_ticks_msec() - t0) / 1000.0])
 	print("TESTES FIM falhas=%d" % falhas)
 	quit(falhas)
 

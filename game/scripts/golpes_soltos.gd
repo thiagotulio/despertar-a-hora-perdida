@@ -18,6 +18,7 @@ func add_hazard(h: Dictionary) -> void:
 			h[k] = defaults[k]
 	if not h.has("src"):
 		h.src = h.owner.move_name if h.owner.state == Estado.ATTACK else "special"
+	m.licao.marca(h)
 	if h.node:
 		m.world.add_child(h.node)
 		h.node.global_position = h.pos

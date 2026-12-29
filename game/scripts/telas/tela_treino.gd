@@ -70,12 +70,13 @@ func _monta() -> void:
 func _aba_boneco() -> Array:
 	var ops := []
 	for i in Treino.ORDEM:
-		if i != 5 or not Treino.gravacao.is_empty():
-			ops.append([i, {4: "Após o 1º golpe", 5: "Repete gravação", 1: "Defende tudo", 0: "Parado", 2: "Pula", 3: "Luta (CPU)"}[i]])
+		if t.tem(i):
+			ops.append([i, {4: "Após o 1º golpe", 5: "Repete gravação", 1: "Defende tudo", 0: "Parado", 2: "Pula", 3: "Luta (CPU)", Treino.LICAO: "Repete o golpe"}[i]])
 	var r := [
 		_lista("O que o boneco faz", "boneco", ops, {0: "Fica parado e apanha.", 1: "Defende dos dois lados. Agarrão e suprema que não se defende ainda passam.",
 			4: "Leva o primeiro golpe e defende o resto: se o combo falhar, ele defende.", 2: "Pula sem parar, para treinar golpes contra quem está no ar.",
-			3: "Luta de verdade, com a força escolhida abaixo.", 5: "Repete em laço o que você gravou, virado para o seu lado."}[t.op.boneco]),
+			3: "Luta de verdade, com a força escolhida abaixo.", 5: "Repete em laço o que você gravou, virado para o seu lado.",
+			Treino.LICAO: "Repete o golpe que mais tirou sua vida, para você treinar a resposta."}[t.op.boneco]),
 		_lista("Força da CPU", "cpu", [[0, "Fácil"], [1, "Normal"], [2, "Difícil"], [3, "Pesadelo"]], "Vale quando o boneco luta."),
 		_acao("Gravar o boneco", _grava, "Volta para a luta com você no comando do boneco, por até 20 segundos.\n\nPara terminar: segure %s e aperte %s. Ele começa a repetir na hora." % [m.ctl.texto("extra"), m.ctl.texto("light")]),
 	]

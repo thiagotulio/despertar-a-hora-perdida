@@ -26,11 +26,13 @@ roda() {  # nome, roteiro, opcoes
 pids=()
 roda luta testa_luta & pids+=($!)
 roda reforco testa_reforco & pids+=($!)
-roda mistura testa_mistura & pids+=($!)
+for k in 0 1 2 3; do roda "mistura$k" testa_mistura --parte $k 4 & pids+=($!); done
+roda estilos testa_mistura --so sombra_estilos & pids+=($!)
 roda contratos testa_contratos & pids+=($!)
 roda replay testa_replay & pids+=($!)
 roda dados testa_dados & pids+=($!)
 roda fuzz testa_luta --fuzz "${SEMENTE:-500}" "${LUTAS:-8}" & pids+=($!)
+for k in 1 2; do roda "macaco$k" testa_macaco --semente "$k" --gestos 4000 & pids+=($!); done
 falhou=0
 for p in "${pids[@]}"; do wait "$p" || falhou=1; done
 exit $falhou

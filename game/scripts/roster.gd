@@ -87,7 +87,7 @@ const LIST0 := [
 	},
 	{
 		"id": "gato", "name": "MESTRE BOLOTA", "title": "O Trovão de Estimação", "rank": "GATO DE RUA",
-		"style": "claws", "color": Color(0.7, 0.87, 1.0), "hp": 1080.0, "speed": 4.7, "power": 0.97,
+		"style": "claws", "color": Color(0.7, 0.87, 1.0), "hp": 1125.0, "speed": 4.7, "power": 1.0,
 		"special": "Bola de Pelo", "special2": "Soneca Estática", "ult": "Forma Verdadeira", "stats": [4, 3, 3],
 		"desc": "Foi o guerreiro mais temido do trovão. Hoje é um gato, está gordo, e a culpa é do atum. Nega as três coisas.",
 		"special_desc": "Quica pelo chão e chama um raio onde estoura.",

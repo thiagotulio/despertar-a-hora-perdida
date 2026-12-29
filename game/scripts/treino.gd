@@ -4,8 +4,9 @@ extends Control
 ## (dados do golpe, regua de quadros, historico de comandos e caixas). Nasce com o HUD da luta e some com ele.
 ## Opcoes na pausa (scripts/telas/tela_treino.gd) e nos atalhos: segurar ENTER / SELECT + um comando de luta.
 
-const BONECO := ["parado", "defende tudo", "pula", "luta (CPU)", "defende após o 1º golpe", "repete a gravação"]
-const ORDEM := [0, 1, 4, 2, 3, 5]  # como aparece no menu e no toque rapido
+const BONECO := ["parado", "defende tudo", "pula", "luta (CPU)", "defende após o 1º golpe", "repete a gravação", "repete o golpe"]
+const ORDEM := [6, 0, 1, 4, 2, 3, 5]  # como aparece no menu e no toque rapido
+const LICAO := 6                   # so existe no treino aberto pelo resultado (scripts/licao.gd)
 const VEL := [1.0, 0.5, 0.25]
 const CPU := [0.35, 0.6, 0.85, 1.0]  # os mesmos niveis de Roster.DIFFS
 const PADRAO := {"boneco": 0, "cpu": 1, "vida": 0, "mana": 0, "vel": 0, "pos": 0, "dados": true, "regua": true, "historico": false, "caixas": false}
@@ -27,6 +28,7 @@ static var gravacao: Array = []    # um comando por quadro; frente = 1, para val
 
 var m: Jogo
 var op := PADRAO.duplicate()
+var salvo := 0                     # o boneco escolhido antes da licao: e ele que fica no arquivo
 var gravando := false
 var toca := 0                      # quadro da gravacao que o boneco repete
 var folga := 0.0
@@ -63,6 +65,9 @@ func prepara(jogo: Jogo) -> void:
 	size = Vector2(1600, 900)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_le()
+	salvo = op.boneco
+	if m.licao.golpe != "":
+		op.boneco = LICAO
 	caixas = Control.new()
 	caixas.mouse_filter = MOUSE_FILTER_IGNORE
 	caixas.show_behind_parent = true
@@ -88,12 +93,14 @@ func _le() -> void:
 	for k in {"boneco": BONECO.size(), "cpu": CPU.size(), "vida": 3, "mana": 3, "vel": VEL.size()}:
 		op[k] = clampi(op[k], 0, {"boneco": BONECO.size(), "cpu": CPU.size(), "vida": 3, "mana": 3, "vel": VEL.size()}[k] - 1)
 	op.pos = clampi(op.pos, -1, 1)
-	if op.boneco == 5 and gravacao.is_empty():
+	if op.boneco == LICAO or op.boneco == 5 and gravacao.is_empty():
 		op.boneco = 0
 
 
 func muda(k: String, v: Variant) -> void:
 	op[k] = v
+	if k == "boneco" and v != LICAO:
+		salvo = v
 	aplica()
 	salva()
 
@@ -103,7 +110,7 @@ func salva() -> void:
 		return
 	var cf := ConfigFile.new()
 	for k in op:
-		cf.set_value("treino", k, op[k])
+		cf.set_value("treino", k, salvo if k == "boneco" else op[k])
 	Arquivo.grava(cf, _arquivo())
 
 
@@ -119,6 +126,7 @@ func aplica() -> void:
 
 func restaura() -> void:
 	op = PADRAO.duplicate()
+	salvo = 0
 	congelado = false
 	aplica()
 	salva()
@@ -127,9 +135,14 @@ func restaura() -> void:
 func proximo_boneco() -> void:
 	var i: int = ORDEM.find(m.dummy_mode)
 	i = (i + 1) % ORDEM.size()
-	if ORDEM[i] == 5 and gravacao.is_empty():
-		i = 0
+	while not tem(ORDEM[i]):
+		i = (i + 1) % ORDEM.size()
 	muda("boneco", ORDEM[i])
+
+
+## Este boneco esta disponivel agora?
+func tem(b: int) -> bool:
+	return m.licao.golpe != "" if b == LICAO else b != 5 or not gravacao.is_empty()
 
 
 # ================================================================== ganchos do main
@@ -189,6 +202,8 @@ func boneco(f: Fighter, dt: float) -> Dictionary:
 			return {"block": true, "late": true} if guarda_t > 0.0 else {}
 		5:
 			return _repete(f, dt)
+		LICAO:
+			return m.licao.boneco(f, dt)
 	return {}
 
 
@@ -261,6 +276,11 @@ func _fase(f: Fighter, t: float) -> int:
 	return 1 if t < mv.startup + mv.active else 2
 
 
+## O nome que o jogo mostra para um golpe.
+static func nome(f: Fighter, id: String) -> String:
+	return f.data.get(id, "Suprema") if id in ["special", "special2", "ult"] else NOMES.get(id, id)
+
+
 func _mede() -> void:
 	var f: Fighter = m.fighters[0]
 	if f.state != Estado.ATTACK:
@@ -276,7 +296,7 @@ func _mede() -> void:
 		while t < f.move.startup + f.move.active + f.move.recovery and t < 10.0:
 			q[_fase(f, t)] += 1
 			t += 1.0 / 60.0
-		golpe = {"id": f.move_name, "nome": f.data.get(f.move_name, "Suprema") + ("+" if f.move.has("ex") else "") if f.move_name in ["special", "special2", "ult"] else NOMES.get(f.move_name, f.move_name), "q": q, "dano": 0.0}
+		golpe = {"id": f.move_name, "nome": nome(f, f.move_name) + ("+" if f.move.has("ex") else ""), "q": q, "dano": 0.0}
 	medi_t = f.st_time
 	conta[_fase(f, f.st_time)] += 1
 
@@ -523,7 +543,7 @@ func _draw() -> void:
 
 
 func _faixa() -> void:
-	var t := "Boneco: %s" % BONECO[m.dummy_mode]
+	var t := "Boneco: %s" % (BONECO[m.dummy_mode] if m.dummy_mode != LICAO else "repete %s" % nome(m.fighters[1], m.licao.golpe))
 	var cor := MenuPecas.TEXTO
 	if gravando:
 		t = ("● GRAVANDO  %.1f de 20 s   •   você comanda o boneco" % (gravacao.size() / 60.0)).replace(".", ",")
@@ -538,6 +558,10 @@ func _faixa() -> void:
 	var w: float = m.font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 44.0
 	draw_rect(Rect2(800 - w * 0.5, 134, w, 36), Color(MenuPecas.TINTA, 0.8))
 	_txt(Vector2(800 - w * 0.5, 160), t, 22, cor, HORIZONTAL_ALIGNMENT_CENTER, w)
+	if m.dummy_mode == LICAO and not gravando:
+		var wd: float = m.font.get_string_size(m.licao.dica, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x + 44.0
+		draw_rect(Rect2(800 - wd * 0.5, 170, wd, 36), Color(MenuPecas.TINTA, 0.8))
+		_txt(Vector2(200, 196), m.licao.dica, 22, AMARELO, HORIZONTAL_ALIGNMENT_CENTER, 1200)
 
 
 func _desenha_dados() -> void:

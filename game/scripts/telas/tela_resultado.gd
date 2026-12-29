@@ -9,6 +9,8 @@ var clique := -1
 var arte: TextureRect
 var arte_x := 0.0
 var t := 0.0
+var licao := {}  # o golpe que mais tirou vida de quem perdeu para a CPU (scripts/licao.gd)
+var treina := false  # ha o botao de treinar contra ele, o segundo
 
 
 func abrir() -> void:
@@ -23,7 +25,7 @@ func abrir() -> void:
 	arte_x = 340 - arte.size.x * 0.5
 	arte.position = Vector2(arte_x - 90.0, 812 - arte.size.y)
 	var hist: bool = m.game_mode == Modo.HISTORIA
-	var perdeu: bool = m.game_mode in [Modo.CPU, Modo.HISTORIA] and w.pid == 1
+	var perdeu: bool = m.game_mode in [Modo.CPU, Modo.HISTORIA, Modo.SOMBRA] and w.pid == 1
 	m.lbl(palco, "DERROTA" if perdeu else "VITÓRIA", 84, Vector2(690, 18), Color(1.0, 0.45, 0.4) if perdeu else cor.lerp(Color.WHITE, 0.35), HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
 	var quem := "Jogador %d" % (w.pid + 1) if w.controller == null else "CPU"
 	m.lbl(palco, "%s vence  (%s)" % [w.data.name, quem], 30, Vector2(694, 134), Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
@@ -35,8 +37,16 @@ func abrir() -> void:
 		ops[0] = "Tentar de novo" if perdeu else "Ver o final" if fim else "Continuar a história"
 	elif m.game_mode == Modo.CPU_CPU:
 		ops[1] = "Outra dupla"
+	if m.licao.perdeu():
+		licao = m.licao.pior()
+	if not licao.is_empty():
+		_derrubou(palco)
+		treina = m.game_mode == Modo.CPU
+		if treina:
+			ops.insert(1, "Treinar contra isso")
+	var passo := 50 if treina else 60
 	for i in ops.size():
-		var b := MenuPecas.botao(palco, m, ops[i], Rect2(694, 632 + i * 60, 620, 54), 31)
+		var b := MenuPecas.botao(palco, m, ops[i], Rect2(694, 626 + i * passo if treina else 632 + i * passo, 620 if licao.is_empty() else 390, passo - 6), 28 if treina else 31)
 		b.apontou.connect(_vai.bind(i))
 		b.clicou.connect(func() -> void: clique = i)
 		b.escolhido = i == 0
@@ -47,6 +57,20 @@ func abrir() -> void:
 func fechar() -> void:
 	m.hud.visible = true
 	m.overlay.visible = true
+
+
+## Ao lado dos botoes: o golpe, quantas vezes entrou e a resposta.
+func _derrubou(palco: Control) -> void:
+	var r := Rect2(1104, 626, 426, 194)
+	var cor := Color(1.0, 0.55, 0.45)
+	MenuPecas.painel(palco, r, cor, 0.9, false)
+	var nome := Treino.nome(m.fighters[1], licao.id)
+	var tam := 26
+	while tam > 18 and m.font_bold.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x > r.size.x - 36:
+		tam -= 1
+	m.lbl(palco, nome, tam, r.position + Vector2(18, 10), cor.lerp(Color.WHITE, 0.45), HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 36, true)
+	m.lbl(palco, "Entrou %d vezes e tirou %d de vida." % [licao.vezes, roundi(licao.dano)], 21, r.position + Vector2(18, 48), MenuPecas.TEXTO, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 36)
+	m.lbl(palco, m.licao.resposta(licao), 23, r.position + Vector2(18, 82), Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 36)
 
 
 func _numeros(palco: Control) -> void:
@@ -94,7 +118,10 @@ func tick(delta: float) -> void:
 		if clique >= 0:
 			_vai(clique)
 		m.sfx("menu_ok")
-		match idx:
+		if treina and idx == 1:
+			m.licao.treina(licao)
+			return
+		match idx - int(treina and idx > 1):
 			0:
 				if m.game_mode == Modo.HISTORIA:
 					m._story_continue()

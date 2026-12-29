@@ -126,6 +126,8 @@ func _proxima() -> void:
 	if is_instance_valid(box):
 		box.queue_free()
 	game.conq.marca("tutorial")
+	game.round_state = "over"  # a ultima licao pode acabar no meio de um K.O.: a camera lenta nao segue para o menu
+	Engine.time_scale = game.base_speed
 	game.abre(TelaTutorialFim.new(), "results")
 
 

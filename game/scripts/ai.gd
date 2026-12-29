@@ -16,6 +16,7 @@ var chased := false
 var queda := -1  # como levantar: 0 na hora, 1 rola para a frente, 2 rola para tras, 3 fica no chao
 
 var jeito: Dictionary = JeitoCPU.COMUM
+var proprio := {}          # jeito que vale no lugar do da tabela (scripts/sombra.gd)
 var est: Array = [0.5, 0.4, 0.4, 0.4]  # [ataque, distancia, defesa, manha]
 var visao: Array = []      # o rival nos ultimos instantes: a CPU so ve com atraso
 var visto := {}            # o que ela enxerga agora
@@ -127,7 +128,7 @@ func get_input(me: Fighter, game: Jogo, dt: float) -> Dictionary:
 	var dx := opp.position.x - me.position.x
 	var dist := absf(dx)
 	var toward := signf(dx)
-	jeito = JeitoCPU.de(me.data.id)
+	jeito = JeitoCPU.de(me.data.id) if proprio.is_empty() else proprio
 	est = jeito.est
 	_observa(me, opp, dist, dt)
 	think_t -= dt
@@ -600,7 +601,7 @@ func _antecipa(opp: Fighter, dist: float) -> bool:
 		for k in vicio:
 			vicio[k] *= 0.8
 		vicio[opp.move_name] = vicio.get(opp.move_name, 0.0) + 1.0
-	if level < 0.4 or vicio[opp.move_name] < 2.6 or absf(inicio - vicio_julgado) < 0.05 or dist > opp.move.reach + float(opp.move.get("lunge", 0.0)) + 0.4 or opp.st_time < atraso() * 0.65:
+	if level < 0.4 or vicio.get(opp.move_name, 0.0) < 2.6 or absf(inicio - vicio_julgado) < 0.05 or dist > opp.move.reach + float(opp.move.get("lunge", 0.0)) + 0.4 or opp.st_time < atraso() * 0.65:
 		return false
 	vicio_julgado = inicio
 	return randf() < level * 0.7

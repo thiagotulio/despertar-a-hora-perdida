@@ -167,6 +167,7 @@ func start_move(n: String) -> bool:
 	events_done = {}
 	set_state(Estado.ATTACK)
 	model.visible = true
+	game.licao.saiu(self, n)
 	game.vozes.golpe(self, n)
 	if n == "ult":
 		if opp and opp.combo_taken > 0:  # emendada num combo: o rival fica preso ate a suprema chegar

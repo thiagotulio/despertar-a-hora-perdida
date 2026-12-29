@@ -2,7 +2,7 @@ extends RefCounted
 ## DADOS (so constantes; nao cite Fighter, Golpes nem Roster aqui).
 const DATA := {
 	"id": "dami", "name": "OH DA-MI", "title": "A Ladra de Relíquias", "rank": "ARQUEÓLOGA",
-	"style": "whip", "color": Color(0.1, 0.9, 0.7), "hp": 1105.0, "speed": 5.3, "power": 1.05, "throw_back": false,
+	"style": "whip", "color": Color(0.1, 0.9, 0.7), "hp": 1135.0, "speed": 5.3, "power": 1.05, "throw_back": false,
 	"special": "Relíquia Surpresa", "special2": "Gancho", "ult": "Maldição do Faraó", "stats": [3, 4, 5],
 	"desc": "Jura que não rouba: resgata. Depois vende tudo e troca de país. Doze museus têm a foto dela na entrada, sorrindo.",
 	"special_desc": "Ídolo que rola, máscara que volta ou ânfora de areia, nessa ordem.",
