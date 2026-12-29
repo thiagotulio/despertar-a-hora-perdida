@@ -71,6 +71,7 @@ func _initialize() -> void:
 	await quadros(20)
 	await volta_ao_titulo()
 	await provas()
+	await saidas()
 	var t0 := Time.get_ticks_msec()
 	while gesto < total and Time.get_ticks_msec() - t0 < segundos * 1000:
 		gesto += 1
@@ -428,6 +429,133 @@ func provas() -> void:
 	var cpu := FighterAI.new(1.0)
 	cpu.vicio_visto = cpu.relogio - rival.st_time
 	confere("CPU aguenta golpe sem contagem de vicio", cpu._antecipa(rival, 1.0) == false)
+	await volta_ao_titulo()
+
+	# Sua Sombra: o rival da selecao volta, e a derrota ensina o golpe que mais doeu
+	m.game_mode = Modo.SOMBRA
+	m.sel = [0, 3]
+	m.start_match()
+	var sombra: Fighter = m.fighters[1]
+	sombra.move_name = "special"
+	for i in 2:
+		m.licao.saiu(sombra, "special")
+		m.licao.levou(sombra, m.fighters[0], sombra.moves.special, 50.0)
+	m.match_winner = sombra
+	m.abre(TelaResultado.new(), "results")
+	await quadros(3)
+	confere("perder para a sombra mostra a licao com treino", m.tela.treina and m.tela.licao.id == "special")
+	m.licao.treina(m.tela.licao)
+	await quadros(3)
+	confere("treinar contra a sombra: mesmo lutador, golpe marcado", m.game_mode == Modo.TREINO and m.licao.golpe == "special" and m.sel == [0, 0])
+	m.go_select()
+	confere("depois da sombra o cursor do rival volta para onde estava", m.sel == [0, 3])
+	await volta_ao_titulo()
+
+
+## Toda tela de menu volta para onde deve, com ESC e com o B do controle, e nunca com o destaque perdido.
+func saidas() -> void:
+	var sel := func(g: int) -> void:
+		m.game_mode = g
+		m.go_select()
+	var luta := func(g: int) -> void:
+		m.game_mode = g
+		m.sel = [0, 3]
+		m.start_match()
+	var pausa := func(volta_de: String) -> void:
+		luta.call(Modo.TREINO if volta_de == "go_treino" else Modo.CPU)
+		m.go_pause()
+		if volta_de == "go_treino":
+			m.abre(TelaTreino.new(m.go_pause))
+		else:
+			m.call(volta_de, m.go_pause)
+	var fim := func(tela: Callable) -> void:
+		luta.call(Modo.CPU)
+		m.match_winner = m.fighters[0]
+		m.abre(tela.call(), "results")
+	# [nome, como chegar, onde o voltar tem que deixar]
+	var telas := [
+		["como jogar", func() -> void: m.go_help(), "TelaMenu"],
+		["configuracoes", func() -> void: m.go_options(), "TelaMenu"],
+		["controles", func() -> void: m.go_controls(), "TelaMenu"],
+		["tipo de controle", func() -> void: m.go_tipo(), "TelaMenu"],
+		["registro", func() -> void: m.abre(TelaRegistro.new(), "options"), "TelaMenu"],
+		["desafios", func() -> void: m.escolhe_modo(Modo.DESAFIOS), "TelaMenu"],
+		["torneio", func() -> void: m.escolhe_modo(Modo.TORNEIO), "TelaMenu"],
+		["equipe", func() -> void: m.escolhe_modo(Modo.EQUIPE), "TelaMenu"],
+		["montar equipe", func() -> void:
+			m.escolhe_modo(Modo.EQUIPE)
+			m.equipe = Equipe.new(m, 1)
+			m.go_select(), "TelaEquipe"],
+		["selecao", sel.bind(Modo.CPU), "TelaMenu"],
+		["selecao da sombra", sel.bind(Modo.SOMBRA), "TelaDesafios"],
+		["dificuldade", func() -> void:
+			sel.call(Modo.CPU)
+			m.go_diff(), "TelaSelecao"],
+		["arena", func() -> void:
+			sel.call(Modo.CPU)
+			m.go_stage(), "TelaSelecao"],
+		["contratos", func() -> void:
+			m.contrato = Contratos.new(m)
+			m.contrato.abre_lista(), "TelaDesafios"],
+		["fenda", func() -> void:
+			sel.call(Modo.FENDA)
+			m.comeca_fenda(), "TelaSelecao"],
+		["pausa", func() -> void:
+			luta.call(Modo.CPU)
+			m.go_pause(), "luta.0"],
+		["pausa, configuracoes", pausa.bind("go_options"), "TelaPausa"],
+		["pausa, como jogar", pausa.bind("go_help"), "TelaPausa"],
+		["pausa, controles", pausa.bind("go_controls"), "TelaPausa"],
+		["pausa, treino", pausa.bind("go_treino"), "TelaPausa"],
+		["resultado", fim.bind(func() -> Tela: return TelaResultado.new()), "TelaSelecao"],
+		["torre vencida", func() -> void:
+			sel.call(Modo.TORRE)
+			m.comeca_torre()
+			m.abre(TelaTorre.new(true, 0.0), "torre"), "TelaTorre.pergunta"],
+		["torre perdida", func() -> void:
+			sel.call(Modo.TORRE)
+			m.comeca_torre()
+			m.abre(TelaTorre.new(false), "torre"), "TelaSelecao"],
+		["fim do tutorial", func() -> void:
+			m.escolhe_modo(Modo.TUTORIAL)
+			m.abre(TelaTutorialFim.new(), "results"), "TelaMenu"],
+		["chave do torneio", func() -> void:
+			m.torneio = Torneio.new(m, 1)
+			m.go_select()
+			m.go_diff()
+			m.dificuldade_ok(), "TelaChave.pergunta"],
+		["fim de contrato", func() -> void:
+			m.contrato = Contratos.new(m)
+			m.contrato.escolhe(0)
+			m.abre(TelaContratoFim.new(), "results"), "TelaContratos"],
+		["fala da historia", func() -> void:
+			sel.call(Modo.HISTORIA)
+			m.go_diff()
+			m.dificuldade_ok(), "TelaTitulo"],
+	]
+	m.ctl.perguntados[m.ctl.chave(0)] = true  # controle ja conhecido: o menu nao abre "qual e o seu controle?"
+	for com_pad in [false, true]:
+		for t in telas:
+			await volta_ao_titulo()
+			m.go_mode()
+			await quadros(3)
+			t[1].call()
+			await quadros(90)
+			var bts: Variant = m.tela.get("bts") if m.tela else null
+			if bts is Array and not bts.is_empty() and not m.tela is TelaTipo \
+					and "escolhido" in bts[0]:
+				var acesos: int = bts.filter(func(b): return b.escolhido).size()
+				if acesos != 1:
+					confere("%s: um botao em destaque (%d)" % [t[0], acesos], false)
+			if com_pad:
+				botao(0, JOY_BUTTON_B, true)
+				await quadros(3)
+				botao(0, JOY_BUTTON_B, false)
+			else:
+				await aperta_tecla(KEY_ESCAPE)
+			await quadros(60)
+			var deu := nome_tela() + (".pergunta" if (m.tela is TelaTorre or m.tela is TelaChave) and m.tela.perg else "")
+			confere("%s: %s volta para %s (deu %s)" % [t[0], "B" if com_pad else "ESC", t[2], deu], deu == t[2])
 	await volta_ao_titulo()
 
 

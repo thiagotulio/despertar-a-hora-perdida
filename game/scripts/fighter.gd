@@ -42,6 +42,7 @@ var forma: DespertoVisual  # visual do Despertar
 var controller: Comando = null  # null: gente no controle
 var mod = null            # habilidades: scripts/lutadores/<id>_efeitos.gd, com um metodo ev_x para cada evento
 var reforco: Reforco      # habilidades reforcadas (scripts/reforco.gd)
+var assina: Assinatura    # golpe de assinatura, tras + forte (scripts/assinatura.gd)
 var rounds_won := 0
 var dummy := false
 var guard_t := 9.0        # ha quanto tempo a defesa foi apertada (Hora Perdida)
@@ -77,6 +78,7 @@ func setup(g: Jogo, d: Dictionary, p: int) -> void:
 	hp = max_hp
 	moves = Golpes.moves_for(d.id)
 	reforco = Reforco.new(self)
+	assina = Assinatura.new(self)
 	var efeitos := "res://scripts/lutadores/%s_efeitos.gd" % d.id
 	if ResourceLoader.exists(efeitos):
 		mod = load(efeitos).new()
@@ -85,6 +87,7 @@ func setup(g: Jogo, d: Dictionary, p: int) -> void:
 	model.setup(d.id, d.color, false, cor)
 	for n in moves:
 		_fit(n, moves[n])
+	assina.prepara()
 	var lt: Array = game.sprite_light
 	model.set_light(lt[0], lt[1], lt[2], lt[3])
 	aura = game.fx.make_aura(d.color)
@@ -135,6 +138,7 @@ func reset_round(x: float, f: int) -> void:
 	forma.apaga(model.mat)
 	rola = 0
 	reforco.reset()
+	assina.reset()
 	if mod and mod.has_method("reset"):
 		mod.reset(self, game)
 	set_state(Estado.INTRO)
@@ -154,7 +158,7 @@ func start_move(n: String) -> bool:
 	var cost: float = m.get("cost", 0.0)
 	if meter < cost:
 		return false
-	m = reforco.golpe(n, m)
+	m = assina.golpe(n, reforco.golpe(n, m))
 	meter -= m.get("cost", 0.0)
 	move = m
 	move_name = n
@@ -239,6 +243,8 @@ func feed() -> void:
 					buffer = "low"
 				elif b == "heavy" and inp.get("x", 0.0) * facing > 0.3:
 					buffer = "fwd"
+				elif b == "heavy" and inp.get("x", 0.0) * facing < -0.3:
+					buffer = "back"
 				elif b == "ult" and inp.get("block", false) and pode_despertar():
 					buffer = "desperta"
 			buffer_t = 0.2
@@ -262,6 +268,7 @@ func start_dash(dir: int) -> void:
 func tick(dt: float) -> void:
 	_contagens(dt)
 	reforco.tick(dt)
+	assina.tick(dt)
 	if mod and mod.has_method("tick"):
 		mod.tick(self, game, dt)
 	if buffer_t > 0.0:
@@ -445,6 +452,10 @@ func on_land() -> void:
 			if move_name.begins_with("air") or move.has("rise") and st_time > move.startup + 0.1:
 				set_state(Estado.IDLE)
 				game.golpe_som.toca("aterrissa", -2.0)
+			elif move.has("salto") and st_time > move.startup + 0.1:  # cai de barriga: ainda se levanta
+				st_time = maxf(st_time, move.startup + move.active)
+				game.fx.dust(position, 1.0)
+				game.golpe_som.toca("aterrissa", 0.0)
 		Estado.LAUNCHED:
 			wall_ok = false
 			set_state(Estado.KO if hp <= 0.0 else Estado.DOWN)
@@ -454,6 +465,8 @@ func on_land() -> void:
 
 
 func tick_move(dt: float) -> void:
+	if assina.passo(dt):
+		return
 	var m := move
 	var s: float = m.startup
 	var a: float = m.active
@@ -472,6 +485,8 @@ func tick_move(dt: float) -> void:
 			vel.x = facing * clampf((gap - 0.9) * 10.0, -4.0, 6.0)
 		else:
 			vel.x = 0.0
+	elif m.has("passos"):
+		vel.x = assina.anda(m, t)
 	elif m.has("lunge") and t < s + a * 0.5:
 		# chega junto sem atravessar o rival
 		vel.x = facing * float(m.lunge) / (s + a * 0.5)
@@ -506,7 +521,7 @@ func tick_move(dt: float) -> void:
 			st_time = s + a
 			t = st_time
 			last_hit_t = -10.0
-		if ready and live(t) and strike_hit():
+		if ready and live(t) and not (m.get("chao", false) and opp.position.y > 0.05) and strike_hit():
 			var troca := pid == 0 and opp.acerta_junto(dt)
 			var res: String = game.apply_hit(self, opp, m, hits_in_move == max_h - 1, facing)
 			if troca and opp.state != Estado.ATTACK:
@@ -518,6 +533,7 @@ func tick_move(dt: float) -> void:
 				hits_in_move += 1
 				last_hit_t = t
 				move_connected = true
+				assina.acertou(res)
 				if opp.hp <= 0.0:  # acabou o round: o que estava guardado nao gasta mana a toa
 					buffer = ""
 	if buffer == "jump" and move_connected and t >= s and move_name == "heavy" and opp.state == Estado.LAUNCHED:
@@ -547,7 +563,7 @@ func tick_move(dt: float) -> void:
 
 ## O golpe dele tambem encosta neste quadro? O lado 1 anda primeiro: sem isto, ele ganharia todo empate.
 func acerta_junto(dt: float) -> bool:
-	if state != Estado.ATTACK or move.dmg <= 0.0 or move.get("throw", false) or move.get("armor", false):
+	if state != Estado.ATTACK or move.dmg <= 0.0 or move.get("throw", false) or move.get("armor", false) or move.get("chao", false) and opp.position.y > 0.05:
 		return false
 	var t := st_time + dt
 	if t < move.startup or hits_in_move >= move.get("hits", 1) or hits_in_move > 0 and t - last_hit_t < move.get("rehit", 99.0) or not live(t):
@@ -700,7 +716,7 @@ func animate(dt: float) -> void:
 	model.position = Vector3(sway * facing, 0, 0.06 if state == Estado.ATTACK else 0.01 * pid)
 	model.place(facing, game.cam)
 	# pisca enquanto nao pode ser atingido, para o golpe que atravessa nao parecer erro
-	var ghosted := state == Estado.GETUP or invuln > 0.0 and state in [Estado.IDLE, Estado.WALK, Estado.JUMP, Estado.BACK]
+	var ghosted := state == Estado.GETUP or invuln > 0.0 and state in [Estado.IDLE, Estado.WALK, Estado.JUMP, Estado.BACK] or invuln > 0.0 and state == Estado.ATTACK and move.has("esquiva")
 	model.mat.set_shader_parameter("flash", 0.2 if flash_t > 0.0 else 0.16 if ghosted and fmod(clock, 0.1) < 0.05 else 0.0)
 	model.mat.set_shader_parameter("frozen", 1.0 if state == Estado.FROZEN else 0.0)
 	var full := meter >= 100.0 or boost > 0.0 or desperto_t > 0.0 or (state == Estado.ATTACK and move_name == "ult")

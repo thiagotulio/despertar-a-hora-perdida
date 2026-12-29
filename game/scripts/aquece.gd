@@ -39,6 +39,8 @@ func _monta(m: Jogo) -> void:
 	l.light_energy = 0.001
 	l.omni_range = 0.01
 	add_child(l)
+	_letras("AO VIVO 0123456789.", m.font_bold, 40, 12, true)         # plateia do Ryu (lutadores/ryu_efeitos.gd)
+	_letras("Z", null, 72, 18, false)                               # o cochilo do Bolota (fx.nap_dome)
 	tela = Control.new()
 	tela.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	m.quadro.get_parent().add_child(tela)
@@ -61,6 +63,18 @@ func _malha(malha: Mesh, mat: Material) -> void:
 	mi.material_override = mat
 	mi.scale = Vector3.ONE * MIUDO
 	add_child(mi)
+
+
+## Texto no mundo: o desenho dele e as letras, no mesmo tamanho e contorno, ficam prontos.
+func _letras(texto: String, fonte: Font, tam: int, contorno: int, por_cima: bool) -> void:
+	var l := Label3D.new()
+	l.text = texto
+	l.font = fonte
+	l.font_size = tam
+	l.outline_size = contorno
+	l.no_depth_test = por_cima
+	l.pixel_size = MIUDO * 0.01
+	add_child(l)
 
 
 func _liso(sem_nevoa: bool, dois_lados: bool) -> StandardMaterial3D:

@@ -19,6 +19,7 @@ const LISTA := [
 	["contra", "D", "Interrompi Seu Monólogo", "Acerte 25 contragolpes: bata no meio do golpe do rival.", "contras", 25],
 	["parede", "D", "Reforma Sem Alvará", "Jogue o rival na parede 20 vezes.", "paredes", 20],
 	["desafios", "C", "Decorou, Mas com Estilo", "Complete sete desafios de combo de um lutador.", "desafios", 7],
+	["proprios", "C", "Isso é Só Meu", "Complete os quatro desafios próprios de um lutador.", "proprios", 4],
 	["ruptura", "C", "Me Solta, Sou o Protagonista", "Use a Ruptura 10 vezes para sair de combos.", "rupturas", 10],
 	["desperto", "C", "Segundo Despertar", "Vença uma luta em que você usou o Despertar. O terceiro sai na próxima temporada.", "desperto", 1],
 	["supremas", "C", "Gritar o Golpe Ajuda", "Use a suprema 30 vezes.", "supremas", 30],
@@ -263,10 +264,10 @@ func medida(k: String) -> int:
 			return Torneio.total(m)
 		"tacas":
 			return m.torneio_rec.size()
-		"desafios":
+		"desafios", "proprios":
 			var n := 0
 			for id in m.trials_done:
-				n = maxi(n, m.trials_done[id].size())
+				n = maxi(n, Desafios.feitos(m.trials_done[id], k == "proprios"))
 			return n
 	if not d.has(k):
 		return int(d.marcas.has(k))
@@ -321,7 +322,11 @@ static func cor(rank: String) -> Color:
 
 # ------------------------------------------------------------------ aviso na tela
 
-## Na luta, a caixa fica no chao entre as barras de mana; nos menus, no canto do rodape.
+## Na luta, a caixa fica no chao entre as barras de mana; nos menus, num canto sem texto, longe das dicas do rodape.
+const CANTO := {"fenda": Vector2(800, 6), "contratos": Vector2(800, 6), "torre": Vector2(1084, 768),
+	"results": Vector2(6, 6), "campeao": Vector2(6, 6)}  # o resto: canto de cima, a direita
+
+
 func _avisos(dt: float) -> void:
 	if aviso == null:
 		if fila.is_empty() or m.mode == "title":
@@ -335,9 +340,11 @@ func _avisos(dt: float) -> void:
 	aviso_t += dt
 	var vida := 3.4 if fila.is_empty() else 2.0
 	var e := clampf(minf(aviso_t / 0.18, (vida - aviso_t) / 0.25), 0.0, 1.0)
-	var alto := caixa.size.y - 900.0  # telas 16:10
-	aviso.position = Vector2(545, 814) if m.mode == "fight" and not m.paused else Vector2(1070, 833 + alto * 0.5)
-	aviso.position.y += roundf((1.0 - e) * 20.0)
+	var luta: bool = m.mode == "fight" and not m.paused
+	aviso.position = Vector2(545, 814) if luta else CANTO.get(m.mode, Vector2(1084, 6))
+	if not luta and aviso.position.y > 450.0:  # telas 16:10: o palco desce junto
+		aviso.position.y += (caixa.size.y - 900.0) * 0.5
+	aviso.position.y += roundf((1.0 - e) * (20.0 if luta else -20.0))
 	aviso.modulate.a = e
 	if aviso_t >= vida:
 		aviso.queue_free()

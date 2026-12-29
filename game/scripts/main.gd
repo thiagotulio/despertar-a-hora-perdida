@@ -480,6 +480,7 @@ func training() -> bool:
 func go_select() -> void:
 	play_music("menu")
 	licao.esquece()
+	sombra.devolve()
 	torre = null
 	fenda = null
 	if torneio:
@@ -578,6 +579,8 @@ func dificuldade_ok() -> void:
 func _dummy_input(f: Fighter, dt: float) -> Dictionary:
 	if aula:
 		return aula.boneco(dt)
+	if trial:
+		return trial.boneco(f)
 	return treino.boneco(f, dt) if treino else {}
 
 
@@ -731,7 +734,7 @@ func start_match() -> void:
 	licao.zera()
 	sombra.zera()
 	if game_mode == Modo.SOMBRA:
-		sel[1] = sel[0]
+		sombra.espelha()
 	clear_menu()
 	clear_fighters()
 	load_stage(stage_idx)

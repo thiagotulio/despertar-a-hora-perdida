@@ -8,6 +8,7 @@ const GOLPES := [
 	["heavy", "Golpe forte", "No fim do combo, joga o rival para cima."],
 	["fwd", "Golpe longo", "Frente + forte. Alcança de longe."],
 	["low", "Rasteira", "Baixo + forte. Derruba."],
+	["tras", "Golpe de assinatura", "Trás + forte. Cada lutador tem o seu."],
 	["special", "Habilidade", "1 barra de mana."],
 	["special2", "Segunda habilidade", "1 barra. Também sai com defesa + habilidade."],
 	["ex1", "Habilidade reforçada", "Habilidade + forte, juntos. 2 barras."],
@@ -118,19 +119,22 @@ func _golpes() -> void:
 		dados = m.fighters[_quem()].data
 	for i in GOLPES.size():
 		var g: Array = GOLPES[i]
-		var p := _cartao(Vector2(80 + i % 2 * 730, 168 + i / 2 * 94), Vector2(710, 86))
-		var ic: ControleIcone = m.ctl.icone(p, g[0], Vector2(0, 23), 40.0, _quem())
+		var p := _cartao(Vector2(80 + i % 2 * 730, 166 + i / 2 * 83), Vector2(710, 77))
+		var ic: ControleIcone = m.ctl.icone(p, g[0], Vector2(0, 18), 40.0, _quem())
 		ic.position.x = 110 - ic.size.x * 0.5
 		var nome: String = g[1]
 		if g[0] in ["special", "special2", "ult"] and dados.has(g[0]):
 			nome += ":  " + str(dados[g[0]])
 		var texto: String = g[2]
+		if g[0] == "tras" and not dados.is_empty():
+			nome = "Assinatura:  " + Assinatura.nome(dados.id)
+			texto = Assinatura.DADOS[dados.id].frase
 		if g[0] in ["ex1", "ex2"] and not dados.is_empty():  # na pausa: a do lutador, com o que ela faz
 			var k := int(g[0] == "ex2")
 			nome = "Reforçada:  %s+" % dados[["special", "special2"][k]]
 			texto = Reforco.TEXTOS[dados.id][k]
-		m.lbl(p, nome, 23, Vector2(222, 7), m.CYAN, HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
-		m.lbl(p, texto, 20, Vector2(222, 43), Color(0.92, 0.95, 1.0))
+		m.lbl(p, nome, 23, Vector2(222, 4), m.CYAN, HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
+		m.lbl(p, texto, 20, Vector2(222, 38), Color(0.92, 0.95, 1.0))
 
 
 func _dicas() -> void:

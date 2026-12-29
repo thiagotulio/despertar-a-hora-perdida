@@ -131,6 +131,7 @@ func get_input(me: Fighter, game: Jogo, dt: float) -> Dictionary:
 	jeito = JeitoCPU.de(me.data.id) if proprio.is_empty() else proprio
 	est = jeito.est
 	_observa(me, opp, dist, dt)
+	me.assina.cpu(out, self)
 	think_t -= dt
 	if _sem_controle(me, out, toward) or _atenta(me, opp, out, dist, toward, dt) or _reage(me, opp, out, dist, toward, dt, game):
 		return out
@@ -252,6 +253,12 @@ func _reage(me: Fighter, opp: Fighter, out: Dictionary, dist: float, toward: flo
 				return true
 			ve_golpe = false
 	var bala := _projetil(me, game, dt)
+	var tipo: String = Assinatura.DADOS[me.data.id].tipo
+	if queue.is_empty() and me.can_act() and (bala > 0.0 and tipo == "rebate" and randf() < 0.2 + level * 0.5 or ve_golpe and perto and tipo == "para" and randf() < level * 0.3):
+		queue = [["back", 0.4]]  # devolve o projetil, ou apara o golpe
+		wait_t = maxf(0.0, bala - 0.25)
+		block_t = 0.0
+		return false
 	if bala > 0.0 and queue.is_empty() and randf() < jeito.pulo * 2.0 * level:  # passa por cima e ja chega batendo
 		out.jump = true
 		out.x = toward
@@ -326,6 +333,9 @@ func _segue_o_plano(me: Fighter, out: Dictionary, toward: float, dt: float) -> b
 				"fwd":
 					out.heavy = true
 					out.x = toward
+				"back":
+					out.heavy = true
+					out.x = -toward
 				"low":
 					out.heavy = true
 					out.block = true
@@ -398,6 +408,8 @@ func _escolhe(me: Fighter, opp: Fighter, out: Dictionary, dist: float, toward: f
 		queue = [["special", 0.1]]
 	elif me.meter >= 25.0 and r < hab * 1.9 and dist > far[1].x and dist < far[1].y and me.boost <= 0.0:
 		queue = [["special2", 0.1]]
+	elif randf() < me.assina.vontade(self, dist) * _peso("back") * (0.4 + level * 0.6) * (1.0 - espera * 0.5):
+		_abre("back", me)
 	elif dist > near and dist < long_hit.reach + long_hit.lunge * 0.8 and r < (0.2 + est[0] * 0.18) * _peso("fwd") * (1.0 - espera * 0.5):
 		_abre("fwd", me)
 	elif game.wall_ahead(me):

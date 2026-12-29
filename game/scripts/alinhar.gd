@@ -3,7 +3,7 @@ extends RefCounted
 ## Teste: --alinhar --sel <heroi>. Executa cada golpe em varias distancias e compara, pixel a pixel, o desenho
 ## dos dois lutadores com o acerto contado. Aponta golpe que conta sem encostar e golpe que atravessa sem contar.
 
-const MOVES := ["light1", "light2", "light3", "heavy", "fwd", "low", "air", "air3", "special", "special2"]
+const MOVES := ["light1", "light2", "light3", "heavy", "fwd", "low", "back", "air", "air3", "special", "special2"]
 
 var game: Jogo
 var jobs := []

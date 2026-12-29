@@ -5,7 +5,7 @@ extends RefCounted
 
 const GRUPOS := {"soco_leve": 4, "soco_forte": 3, "vento_soco": 3, "chute_leve": 3, "chute_forte": 3, "vento_chute": 3,
 	"queda": 3, "queda_forte": 2, "parede": 2, "aterrissa": 3, "defesa": 4, "defesa_forte": 2, "defesa_arma": 3, "agarra": 2, "escapa": 2, "slash": 3, "slash_hit": 3}
-const FORTES := ["light3", "heavy", "fwd", "air3", "throw"]
+const FORTES := ["light3", "heavy", "fwd", "back", "air3", "throw"]
 const COMUNS := ["hit_light", "hit_heavy", "slash_hit"]  # os outros sons (choque, metal...) sao proprios do lutador e continuam por cima
 const TIPOS := {
 	"seo": {"light1": "lamina", "light2": "lamina", "light3": "lamina", "heavy": "lamina", "fwd": "lamina", "low": "chute", "air": "lamina", "air2": "lamina", "air3": "lamina", "special": "lamina", "special2": "lamina", "ult": "lamina", "throw": "soco"},
@@ -46,6 +46,8 @@ static func tipo(att: Fighter, mv: Dictionary) -> String:
 	if mv.has("som"):  # golpe de um companheiro (scripts/ajuda.gd)
 		return mv.som
 	var golpe: String = att.move_name if mv.has("startup") else str(mv.get("src", ""))
+	if golpe == "back":  # o som e o do desenho emprestado
+		golpe = {"airh": "air3"}.get(mv.get("clip", ""), mv.get("clip", ""))
 	return TIPOS.get(att.data.id, {}).get(golpe, "magia")
 
 

@@ -92,7 +92,7 @@ func _placar(palco: Control) -> void:
 		baixo = "sem relógio"
 	elif m.game_mode == Modo.DESAFIOS:
 		cima = "Desafio"
-		meio = "%d/%d" % [m.trial.idx + 1, Desafios.LIST.size()] if m.trial else "–"
+		meio = "%d/%d" % [m.trial.idx + 1, Desafios.TOTAL] if m.trial else "–"
 		baixo = "combo"
 	elif m.game_mode == Modo.TUTORIAL:
 		cima = "Lição"

@@ -41,7 +41,7 @@ func abrir() -> void:
 		licao = m.licao.pior()
 	if not licao.is_empty():
 		_derrubou(palco)
-		treina = m.game_mode == Modo.CPU
+		treina = m.game_mode in [Modo.CPU, Modo.SOMBRA]
 		if treina:
 			ops.insert(1, "Treinar contra isso")
 	var passo := 50 if treina else 60

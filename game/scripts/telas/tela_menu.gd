@@ -181,9 +181,9 @@ func _dados(cod: int) -> Dictionary:
 			var feitos := 0
 			for l in Roster.LIST:
 				for i in m.trials_done.get(l.id, []):
-					if i >= 0 and i < Desafios.LIST.size():
+					if i >= 0 and i < Desafios.TOTAL:
 						feitos += 1
-			var total := Desafios.LIST.size() * Roster.LIST.size()
+			var total := Desafios.TOTAL * Roster.LIST.size()
 			frac = feitos / float(total)
 			t = "%d de %d combos   •   %d de %d estrelas" % [feitos, total, Contratos.total(m.contratos_rec), ContratosLista.LISTA.size() * 3]
 		-4:

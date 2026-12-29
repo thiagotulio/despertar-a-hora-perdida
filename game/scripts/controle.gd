@@ -781,6 +781,8 @@ func pecas(acao: String, p := 0, fam := "", metade := -1) -> Array:
 			return pecas("down", p, fam, metade) + [{"k": "mais"}] + pecas("ult", p, fam, metade)
 		"fwd":
 			return pecas("right", p, fam, metade) + [{"k": "mais"}] + pecas("heavy", p, fam, metade)
+		"tras":  # golpe de assinatura ("back" ja e o voltar dos menus)
+			return pecas("left", p, fam, metade) + [{"k": "mais"}] + pecas("heavy", p, fam, metade)
 		"dash":
 			return pecas("right", p, fam, metade) + pecas("right", p, fam, metade)
 		"air":

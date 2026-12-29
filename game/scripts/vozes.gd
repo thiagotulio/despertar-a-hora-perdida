@@ -84,7 +84,7 @@ func golpe(f: Fighter, n: String) -> void:
 		"special": _diz(f, "sp1", "sp")
 		"special2": _diz(f, "sp2", "sp")
 		"ult": _diz(f, "ult", "ult", 2.0)
-		"heavy", "fwd", "air3", "throw":
+		"heavy", "fwd", "back", "air3", "throw":
 			if espera[f.pid] <= 0.0 or n == "throw":
 				# a palavra e tempero: aparece menos que o grito
 				_diz(f, "forte2" if sorte.randf() < 0.3 else _um(f.pid, ["f1", "a2", "a3"]), "f")

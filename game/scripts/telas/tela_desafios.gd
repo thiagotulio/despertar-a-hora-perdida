@@ -17,7 +17,7 @@ func abrir() -> void:
 	for d in Roster.LIST:
 		feitos += m.trials_done.get(d.id, []).size()
 	var txt := [
-		["COMBOS", "Oito combos com cada lutador, do mais fácil ao mais longo. O jogo mostra como se faz.", ["mae", "park", "seo"], "%d de %d concluídos" % [feitos, Desafios.LIST.size() * Roster.LIST.size()], feitos / float(Desafios.LIST.size() * Roster.LIST.size())],
+		["COMBOS", "Oito combos comuns e quatro desafios só de cada lutador. O jogo mostra como se faz.", ["mae", "park", "seo"], "%d de %d concluídos" % [feitos, Desafios.TOTAL * Roster.LIST.size()], feitos / float(Desafios.TOTAL * Roster.LIST.size())],
 		["CONTRATOS", "Vinte e quatro serviços da guilda, em quatro ranks. Cada um tem uma condição e três estrelas.", ["nara", "cheol", "gato"], "%d de %d estrelas" % [Contratos.total(m.contratos_rec), ContratosLista.LISTA.size() * 3], Contratos.total(m.contratos_rec) / float(ContratosLista.LISTA.size() * 3)],
 	]
 	var sb: Array = m.sombra.cartao()
@@ -43,8 +43,15 @@ func abrir() -> void:
 		MenuPecas.barra(no, Rect2(534, 164, 420, 12), txt[i][4], cor)
 		m.lbl(no, txt[i][3], 25, Vector2(976, 150), cor.lerp(Color.WHITE, 0.45), HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
 		cartas.append([no, pn])
-	m.ctl.dicas(palco, [["dir", "escolhe"], ["ok", "confirma"], ["back", "volta"]], 838)
+	var ver := MenuPecas.botao(palco, m, "LISTA DE DESAFIOS", Rect2(1140, 112, 380, 56), 26, true)
+	ver.clicou.connect(func(): _ver_lista.call_deferred())
+	m.ctl.dicas(palco, [["dir", "escolhe"], ["ok", "confirma"], ["aba", "lista de desafios"], ["back", "volta"]], 838)
 	_marca()
+
+
+func _ver_lista() -> void:
+	m.sfx("menu_ok")
+	m.abre(TelaListaDesafios.new(), "desafios")
 
 
 func _marca() -> void:
@@ -75,5 +82,7 @@ func tick(_delta: float) -> void:
 			m.contrato.abre_lista()
 	elif n.dir != Vector2i.ZERO:
 		_vai(posmod(idx + n.dir.x + n.dir.y, 3))
+	elif n.aba != 0:
+		_ver_lista()
 	elif n.back:
 		m.go_mode()

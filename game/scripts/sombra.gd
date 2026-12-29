@@ -14,9 +14,9 @@ const MODOS := [Modo.CPU, Modo.HISTORIA, Modo.TORRE, Modo.TORNEIO, Modo.FENDA, M
 ## Tudo o que se conta. peso: quantas lutas valem na soma; t, livre, frente, tras, guarda, canto e colado em segundos; dist somada no tempo livre.
 ## a_*: com que golpe abriu o ataque; longe: habilidade de longe; bloq e leva: golpes defendidos e sofridos; chance e puniu: rival aberto.
 const CAMPOS := ["peso", "t", "livre", "dist", "frente", "tras", "guarda", "avanco", "esquiva", "pulo", "bloq", "leva", "longe", "ult",
-	"chance", "puniu", "canto", "colado", "queda", "graca", "a_light", "a_heavy", "a_low", "a_fwd", "a_throw", "a_ar"]
-const ABERTURAS := {"a_light": "o golpe fraco", "a_heavy": "o golpe forte", "a_low": "rasteira", "a_fwd": "o golpe longo", "a_throw": "agarrão", "a_ar": "golpe no ar"}
-const GOLPES := {"light1": "a_light", "heavy": "a_heavy", "low": "a_low", "fwd": "a_fwd", "throw": "a_throw", "air": "a_ar", "air3": "a_ar"}
+	"chance", "puniu", "canto", "colado", "queda", "graca", "a_light", "a_heavy", "a_low", "a_fwd", "a_throw", "a_ar", "a_back"]
+const ABERTURAS := {"a_light": "o golpe fraco", "a_heavy": "o golpe forte", "a_low": "rasteira", "a_fwd": "o golpe longo", "a_throw": "agarrão", "a_ar": "golpe no ar", "a_back": "o golpe de assinatura"}
+const GOLPES := {"light1": "a_light", "heavy": "a_heavy", "low": "a_low", "fwd": "a_fwd", "back": "a_back", "throw": "a_throw", "air": "a_ar", "air3": "a_ar"}
 const APANHA := [Estado.HITSTUN, Estado.BLOCKSTUN, Estado.LAUNCHED, Estado.HELD, Estado.DOWN, Estado.GETUP, Estado.FROZEN, Estado.KO]
 
 var m: Jogo
@@ -26,6 +26,7 @@ var quem := ""          # lutador da pessoa nela
 var antes := [["", 0.0], ["", 0.0]]  # estado e tempo de estado de cada um no passo anterior: [pessoa, rival]
 var chance := 0         # o golpe do rival em curso: 0 nada, 1 deu para punir, 2 puniu
 var graca := false
+var rival_antes := -1   # o rival que estava na selecao antes de o espelho tomar o lugar
 
 
 func _init(jogo: Jogo) -> void:
@@ -216,6 +217,7 @@ static func jeito(r: Dictionary) -> Dictionary:
 			"low": clampf(_parte(r.a_low, chao, 0.08) / 0.08, 0.3, 6.0),
 			"throw": clampf(agarra / 0.08, 0.3, 5.0),
 			"fwd": clampf(_parte(r.a_fwd, ataques, 0.3) / 0.3, 0.3, 2.0),
+			"back": clampf(_parte(r.a_back, ataques, 0.1) / 0.1, 0.3, 3.0),
 			"dash": clampf(_parte(r.avanco, r.avanco + ataques, 0.2) / 0.2, 0.4, 2.0),
 			"finta": clampf(foge / 0.12, 0.3, 3.0),
 			"sai": clampf((1.0 - frente) / 0.4, 0.3, 2.0),
@@ -269,6 +271,20 @@ static func frases(r: Dictionary) -> Array:
 
 
 # ================================================================== a luta
+
+## A luta e contra o proprio lutador: guarda o rival que havia na selecao.
+func espelha() -> void:
+	if m.sel[1] != m.sel[0]:
+		rival_antes = m.sel[1]
+	m.sel[1] = m.sel[0]
+
+
+## De volta a selecao: o cursor do rival volta para onde estava.
+func devolve() -> void:
+	if rival_antes >= 0:
+		m.sel[1] = rival_antes
+		rival_antes = -1
+
 
 ## Chamado por start_match: o rival vira a pessoa.
 func arma(b: Fighter) -> void:

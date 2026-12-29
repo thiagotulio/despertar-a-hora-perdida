@@ -1083,7 +1083,7 @@ func _licao(p: int, q: int, golpe: String, modo: String, n := 1, combo := false)
 	return [m.licao.usos[1].get(golpe, 0), m.est[1].golpes, m.est[0].golpes, punido]
 
 
-const GOLPES := ["light1", "light2", "light3", "heavy", "fwd", "low", "air", "air2", "air3", "throw", "special", "special2", "ult"]
+const GOLPES := ["light1", "light2", "light3", "heavy", "fwd", "low", "back", "air", "air2", "air3", "throw", "special", "special2", "ult"]
 const NAO_BATEM := ["cheol special2", "mae special2", "gato special2"]  # tempera, gole e soneca
 
 
@@ -1107,7 +1107,8 @@ func t_licao_boneco() -> void:
 ## A resposta escrita na tela funciona na luta: defesa para quem se defende, e a saida de cada teimoso.
 func t_licao_respostas() -> void:
 	var saida := {"seo special": "depois", "nara special2": "pula_frente", "rosa special": "seta", "seo ult": "pula_tras", "dami ult": "sarcofago",
-		"theo ult": "interrompe", "gato ult": "interrompe", "nano ult": "interrompe", "gato special2": "agarra"}
+		"theo ult": "interrompe", "gato ult": "interrompe", "nano ult": "interrompe", "gato special2": "agarra",
+		"casulo back": "pula_tras", "mae back": "depois", "sori back": "interrompe"}
 	confere("licao: cada teimoso tem prova", Licao.TEIMOSOS.keys().all(func(k): return saida.has(k)))
 	var ruim := ""
 	var punidos := 0

@@ -357,10 +357,10 @@ func _auto_modes(delta: float) -> void:
 			return
 		if not m.trial.demo and m.trial.won_t < 0.0:
 			if am_shot:
-				print("DESAFIO %s %d %s: %s" % [m.fighters[0].data.id, m.trial.idx + 1, Desafios.LIST[m.trial.idx].name, "ok" if m.trial.fails == 0 else "FALHA"])
+				print("DESAFIO %s %d %s: %s" % [m.fighters[0].data.id, m.trial.idx + 1, m.trial.lista[m.trial.idx].name, "ok" if m.trial.fails == 0 else "FALHA"])
 				m.trial.fails = 0
 				m.trial.idx += 1
-				if m.trial.idx >= Desafios.LIST.size():
+				if m.trial.idx >= m.trial.lista.size():
 					m.get_tree().quit()
 					return
 			am_shot = true

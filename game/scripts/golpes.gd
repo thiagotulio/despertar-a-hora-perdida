@@ -4,9 +4,9 @@ class_name Golpes
 ## clip: outro desenho; lunge: quanto anda; hits/rehit: varios acertos; launch: joga para cima;
 ## fin: o ultimo acerto usa o desenho da volta; wall: quica na parede; events: chama ev_* em scripts/lutadores/<id>_efeitos.gd.
 
-const C1 := ["light2", "heavy", "fwd", "low", "special", "special2", "ult"]
-const C2 := ["light3", "heavy", "fwd", "low", "special", "special2", "ult"]
-const C3 := ["heavy", "fwd", "low", "special", "special2", "ult"]
+const C1 := ["light2", "heavy", "fwd", "low", "back", "special", "special2", "ult"]
+const C2 := ["light3", "heavy", "fwd", "low", "back", "special", "special2", "ult"]
+const C3 := ["heavy", "fwd", "low", "back", "special", "special2", "ult"]
 const CH := ["special", "special2", "ult"]
 const CS := ["ult"]
 
@@ -155,6 +155,8 @@ static func make(row: Array) -> Dictionary:
 static func moves_for(id: String) -> Dictionary:
 	var mv := {}
 	var rows: Dictionary = LIST[id] if LIST.has(id) else Roster.MODS[id].MOVES
+	rows = rows.duplicate()
+	rows.back = Assinatura.DADOS[id].golpe
 	for n in rows:
 		mv[n] = make(rows[n])
 		if mv[n].cancel is String:  # nos arquivos de lutador: "C1", "C2", "C3", "CH" ou "CS"

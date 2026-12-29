@@ -278,6 +278,8 @@ func _fase(f: Fighter, t: float) -> int:
 
 ## O nome que o jogo mostra para um golpe.
 static func nome(f: Fighter, id: String) -> String:
+	if id == "back":
+		return Assinatura.nome(f.data.id)
 	return f.data.get(id, "Suprema") if id in ["special", "special2", "ult"] else NOMES.get(id, id)
 
 

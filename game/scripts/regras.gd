@@ -26,6 +26,8 @@ func _push_apart() -> void:
 		return
 	if a.state == Estado.GETUP and a.rola != 0 or b.state == Estado.GETUP and b.rola != 0:
 		return  # quem rola passa por tras
+	if a.assina.passa_t > 0.0 or b.assina.passa_t > 0.0:
+		return  # trocando de lado
 	var dx := b.position.x - a.position.x
 	if absf(dx) < 0.7 and absf(a.position.y - b.position.y) < 1.4:
 		var push := (0.7 - absf(dx)) * 0.5
@@ -58,6 +60,8 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 	if def.napping() and not mv.get("throw", false) and mv.get("cost", 0.0) < 100.0:
 		_nap_shock(att, def, mv, spark_pos)
 		return "block"
+	if def.assina.aparou(att, mv, spark_pos, dir):
+		return "block"
 	var blocking: bool = def.state in [Estado.BLOCK, Estado.BLOCKSTUN] and def.position.y <= 0.01 and dir == -def.facing
 	if blocking and not mv.get("unblockable", false):
 		if def.guard_t <= Fighter.PERFECT:
@@ -65,7 +69,7 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 			return "block"
 		var chip: float = mv.get("chip", 0.12 if mv.get("cost", 0.0) > 0.0 else 0.04)
 		def.hp = maxf(1.0, def.hp - dmg * chip)
-		if _desgasta(def, dmg * (0.5 if mv.get("cost", 0.0) >= 100.0 else 1.0)):  # a suprema tem muitos golpes
+		if mv.get("quebra", false) or _desgasta(def, dmg * (0.5 if mv.get("cost", 0.0) >= 100.0 else 1.0)):  # a suprema tem muitos golpes
 			_quebra_defesa(att, def, spark_pos, dir)
 			return "block"
 		def.stun = maxf(0.15, mv.stun * 0.6)
@@ -114,7 +118,7 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 	if m.aula and att.pid == 0:
 		m.aula.on_hit(att.move_name if mv.has("startup") else "", def.combo_taken)
 	if m.trial and att.pid == 0:
-		m.trial.on_hit(att.move_name if mv.has("startup") else mv.src, def.combo_taken == 1)
+		m.trial.on_hit(att.move_name if mv.has("startup") else mv.src, def.combo_taken == 1, not mv.has("startup"))
 	if m.training():
 		def.hp = maxf(1.0, def.hp)
 		if att.pid == 0:
@@ -142,6 +146,7 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 		m.hitstop = 0.07
 		m.fx.spark(spark_pos, Color(1, 0.9, 0.6), dir, true)
 		m.golpe_som.toca("defesa_forte", 1.5)
+		def.assina.aguentou()
 		def.combo_taken = 0  # ninguem ficou preso: o proximo golpe abre outro combo
 		return "hit"
 	if def.hp <= 0.0:

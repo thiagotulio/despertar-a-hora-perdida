@@ -268,10 +268,11 @@ func infinito(s: int, vezes: int, so: int) -> void:
 				for q in 600:
 					var d := {}
 					if randf() < 0.3:
-						var j: String = ["light", "light", "heavy", "heavy", "low", "fwd", "special", "special2", "jump", "dash", "ex", "ex2", "ult"].pick_random()
+						var j: String = ["light", "light", "heavy", "heavy", "low", "fwd", "back", "special", "special2", "jump", "dash", "ex", "ex2", "ult"].pick_random()
 						match j:
 							"low": d = {"heavy": true, "block": true}
 							"fwd": d = {"heavy": true, "x": a.facing}
+							"back": d = {"heavy": true, "x": -a.facing}
 							"special2": d = {"special": true, "block": true}
 							"ex", "ex2": d = {"special": true, "heavy": ex, "block": j == "ex2"}
 							"dash": d = {"dash": a.facing}

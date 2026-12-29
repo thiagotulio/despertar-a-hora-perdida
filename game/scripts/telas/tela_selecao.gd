@@ -73,7 +73,7 @@ func _grade() -> void:
 			c.tex = SpriteBody.portrait(Roster.LIST[i].id)
 			if m.game_mode == Modo.DESAFIOS:
 				var f: int = m.trials_done.get(Roster.LIST[i].id, []).size()
-				c.nota = "%d/%d" % [f, Desafios.LIST.size()] if f > 0 else ""
+				c.nota = "%d/%d" % [f, Desafios.TOTAL] if f > 0 else ""
 			elif m.game_mode == Modo.SOMBRA:
 				c.nota = "" if m.sombra.pronta(Roster.LIST[i].id) else "%d/%d" % [Sombra.MINIMO - m.sombra.faltam(Roster.LIST[i].id), Sombra.MINIMO]
 			elif m.game_mode == Modo.TORRE:
@@ -206,9 +206,9 @@ func _missao(no: Control) -> void:
 			corpo = Roster.PROLOGUE + ("" if sorte else "\n\n" + Roster.MOTIVE[d.id])
 		Modo.DESAFIOS:
 			tit = "DESAFIOS"
-			corpo = "Oito combos com cada lutador, do mais fácil ao mais longo."
+			corpo = "Oito combos comuns e quatro desafios só de cada lutador."
 			if not sorte:
-				corpo += "\n\nConcluídos: %d de %d" % [m.trials_done.get(d.id, []).size(), Desafios.LIST.size()]
+				corpo += "\n\nConcluídos: %d de %d" % [m.trials_done.get(d.id, []).size(), Desafios.TOTAL]
 		Modo.TORRE:
 			tit = "A TORRE"
 			corpo = "Um round por andar, e a vida não volta inteira. A cada vitória, escolha uma bênção e suba.\n\nA cada cinco andares há um guardião."

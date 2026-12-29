@@ -13,6 +13,9 @@ const TEIMOSOS := {
 	"nara special2": "Vem pelas costas e passa pela defesa: pule para a frente ou para trás assim que a marca surgir.",
 	"rosa special": "Defenda a ida e pule para trás quando a seta voltar.",
 	"seo ult": "Os ecos vêm dos dois lados: pule para trás assim que a suprema começar.",
+	"casulo back": "Passa pela defesa: pule para trás assim que o braço recuar.",
+	"mae back": "Vem pelas costas: solte a defesa e defenda de novo depois que o rival passar.",
+	"sori back": "Carregada, quebra a defesa: acerte o rival enquanto o malho está erguido.",
 	"dami ult": "Defenda e saia do sarcófago com um avanço antes que ele exploda.",
 	"theo ult": "A defesa não segura a volta: acerte o rival antes que a suprema saia.",
 	"gato ult": "A defesa não segura quase nada: acerte o rival antes que a suprema saia.",
@@ -63,7 +66,7 @@ func marca(h: Dictionary) -> void:
 
 ## Um golpe entrou sem defesa. Varios acertos do mesmo uso (rajada, projeteis da suprema) valem uma vez so.
 func levou(att: Fighter, def: Fighter, mv: Dictionary, dano: float) -> void:
-	if att.pid != 1 or not m.game_mode in [Modo.CPU, Modo.HISTORIA]:
+	if att.pid != 1 or not m.game_mode in [Modo.CPU, Modo.HISTORIA, Modo.SOMBRA]:
 		return
 	if mv.has("uso") and mv.uso[0] != att.pid:
 		return
@@ -111,13 +114,13 @@ func resposta(r: Dictionary) -> String:
 
 ## Defendido, sobra tempo para o golpe fraco do jogador? So golpe de corpo: do projetil, quem atirou ja se recompos.
 static func pune(mv: Dictionary, quem: Fighter) -> bool:
-	return mv.dmg > 0.0 and mv.get("hits", 1) == 1 and mv.get("cost", 0.0) == 0.0 \
+	return mv.dmg > 0.0 and not mv.get("longe", false) and mv.get("hits", 1) == 1 and mv.get("cost", 0.0) == 0.0 \
 			and mv.active + mv.recovery - maxf(0.15, mv.stun * 0.6) >= quem.moves.light1.startup + FOLGA
 
 
 ## Perdeu para a CPU?
 func perdeu() -> bool:
-	return m.game_mode in [Modo.CPU, Modo.HISTORIA] and m.match_winner != null and m.match_winner.pid == 1
+	return m.game_mode in [Modo.CPU, Modo.HISTORIA, Modo.SOMBRA] and m.match_winner != null and m.match_winner.pid == 1
 
 
 # ================================================================== treino
@@ -136,6 +139,10 @@ func treina(r: Dictionary) -> void:
 func boneco(f: Fighter, dt: float) -> Dictionary:
 	f.meter = 100.0
 	var o := f.opp
+	if golpe == "back" and f.assina.no_golpe():  # segura a carga ate o fim
+		tenta = -1.0
+		t = 0.0
+		return {"x": -float(f.facing)} if f.move.has("carga") else {}
 	var livre: bool = not o.state in [Estado.HITSTUN, Estado.BLOCKSTUN, Estado.LAUNCHED, Estado.DOWN, Estado.GETUP, Estado.HELD, Estado.FROZEN]
 	if tenta >= 0.0:
 		tenta += dt
@@ -176,6 +183,8 @@ func _comando(f: Fighter) -> Dictionary:
 			return {"light": true}
 		"fwd":
 			return {"heavy": true, "x": float(f.facing)}
+		"back":
+			return {"heavy": true, "x": -float(f.facing)}
 		"low":
 			return {"heavy": true, "block": true}
 		"special2":

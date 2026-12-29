@@ -88,7 +88,7 @@ func ouve() -> bool:
 			if not f.move.has("ex"):
 				_vira()
 			return true
-		if f.move_name in ["heavy", "fwd", "low"] and f.meter >= f.moves[qual].cost:  # o forte saiu antes: da lugar a ela
+		if f.move_name in ["heavy", "fwd", "low", "back"] and f.meter >= f.moves[qual].cost:  # o forte saiu antes: da lugar a ela
 			pede_t = 0.1
 			f.buffer = ""
 			return f.start_move(qual)
