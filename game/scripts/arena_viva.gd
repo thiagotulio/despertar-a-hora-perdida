@@ -135,7 +135,7 @@ var frio := 0.0          # intervalo entre poeiras do teto
 
 func monta(arena: Arena, id: String) -> void:
 	a = arena
-	m = a.get_parent().get_parent()
+	m = a.get_parent().get_parent() as Jogo
 	if not (m and "fighters" in m):  # fora do jogo (testes) nao ha luta para ler
 		m = null
 	v = VIDA.get(id, {})

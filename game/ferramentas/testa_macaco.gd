@@ -494,6 +494,10 @@ func saidas() -> void:
 		["arena", func() -> void:
 			sel.call(Modo.CPU)
 			m.go_stage(), "TelaSelecao"],
+		["regras da casa", func() -> void:
+			sel.call(Modo.CPU)
+			m.go_stage()
+			m.casa.abre(), "stage"],
 		["contratos", func() -> void:
 			m.contrato = Contratos.new(m)
 			m.contrato.abre_lista(), "TelaDesafios"],
@@ -516,6 +520,7 @@ func saidas() -> void:
 			sel.call(Modo.TORRE)
 			m.comeca_torre()
 			m.abre(TelaTorre.new(false), "torre"), "TelaSelecao"],
+		["escolha do tutorial", func() -> void: m.abre(TelaTutorialEscolha.new(), "options"), "TelaMenu"],
 		["fim do tutorial", func() -> void:
 			m.escolhe_modo(Modo.TUTORIAL)
 			m.abre(TelaTutorialFim.new(), "results"), "TelaMenu"],

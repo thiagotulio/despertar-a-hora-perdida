@@ -117,7 +117,7 @@ func _notification(q: int) -> void:
 
 ## Luta que entra no registro: gente no comando do lado 1, sem treino e sem modo automatico.
 func vale() -> bool:
-	return m.auto_mode == "" and m.game_mode in [Modo.CPU, Modo.DOIS, Modo.HISTORIA, Modo.TORRE, Modo.TORNEIO, Modo.FENDA, Modo.EQUIPE] and m.fighters.size() == 2 and m.fighters[0].controller == null
+	return m.auto_mode == "" and m.game_mode in [Modo.CPU, Modo.DOIS, Modo.HISTORIA, Modo.TORRE, Modo.TORNEIO, Modo.FENDA, Modo.EQUIPE] and m.fighters.size() == 2 and m.fighters[0].controller == null and not m.casa.facilita()
 
 
 ## Gente dos dois lados: o modo de dois jogadores, os dois na final do torneio, ou duas equipes.

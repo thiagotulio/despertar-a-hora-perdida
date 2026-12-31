@@ -129,8 +129,10 @@ func _vida(p: int, f: Fighter) -> void:
 	draw_colored_polygon(_fita(p, VX - 40, VX + 350, 90, 25), Color(TINTA, 0.82))
 	_txt(p, VX + 6, 109, f.data.rank, 19, cor.lerp(Color.WHITE, 0.6), null, 0)
 	_txt(p, VX + 338, 109, "HP %d" % ceili(f.hp), 19, SANGUE.lerp(Color.WHITE, 0.35) if perigo else Color(0.75, 0.86, 0.98), null, 0, true)
+	if m.casa.vida(p) < 100:  # vantagem: so quando nao e a vida inteira
+		_txt(p, VX + 6, 134, "VIDA %d%%" % m.casa.vida(p), 17, OURO, null, 5)
 	for k in m.alvo():
-		var c := Vector2(_x(p, VF - 18 - k * 36), 104)
+		var c := Vector2(_x(p, VF - 18 - k * (28 if m.alvo() > 2 else 36)), 104)
 		var on: bool = f.rounds_won > k
 		var lo := func(t: float) -> PackedVector2Array: return PackedVector2Array([c + Vector2(0, -t), c + Vector2(t, 0), c + Vector2(0, t), c + Vector2(-t, 0)])
 		draw_colored_polygon(lo.call(14.0), Color(TINTA, 0.95))
@@ -143,15 +145,16 @@ func _vida(p: int, f: Fighter) -> void:
 func _guarda(p: int, f: Fighter) -> void:
 	if f.guarda <= 0.5:
 		return
+	var fim := VX + (460.0 if m.alvo() > 2 else 496.0)  # com 3 marcas de round, a faixa encurta
 	var r := clampf(1.0 - f.guarda / Fighter.GUARDA_MAX, 0.0, 1.0)
 	var pulso: float = 0.5 + 0.5 * sin(m.clock * 16.0)
 	var cor := SANGUE.lerp(OURO, pulso) if r < 0.4 else Color(0.55, 0.85, 1.0)
 	var some := clampf(f.guarda / 12.0, 0.0, 1.0)
-	draw_colored_polygon(_fita(p, VX + 356, VX + 496, 90, 25), Color(TINTA, 0.82 * some))
+	draw_colored_polygon(_fita(p, VX + 356, fim, 90, 25), Color(TINTA, 0.82 * some))
 	_txt(p, VX + 368, 104, "DEFESA", 14, Color(cor.lerp(Color.WHITE, 0.4), some), null, 0)
-	draw_colored_polygon(_fita(p, VX + 364, VX + 488, 107, 5), Color(0.1, 0.17, 0.32, some))
+	draw_colored_polygon(_fita(p, VX + 364, fim - 8, 107, 5), Color(0.1, 0.17, 0.32, some))
 	if r > 0.02:
-		draw_colored_polygon(_fita(p, VX + 364, VX + 364 + 124 * r, 107, 5), Color(cor, some))
+		draw_colored_polygon(_fita(p, VX + 364, VX + 364 + (fim - VX - 372) * r, 107, 5), Color(cor, some))
 
 
 func _retrato(p: int, f: Fighter) -> void:
@@ -227,8 +230,8 @@ func _desperta(p: int, f: Fighter) -> void:
 
 func _relogio() -> void:
 	var c := Vector2(800, 64)
-	var infinito: bool = m.training()
-	var resta := 1.0 if infinito else clampf(m.timer / (m.fenda.limite() if m.fenda else m.contrato.limite() if m.contrato else m.historia.limite() if m.game_mode == Modo.HISTORIA else m.ROUND_TIME), 0.0, 1.0)
+	var infinito: bool = m.training() or m.casa.sem_limite()
+	var resta := 1.0 if infinito else clampf(m.timer / (m.fenda.limite() if m.fenda else m.contrato.limite() if m.contrato else m.historia.limite() if m.game_mode == Modo.HISTORIA else m.casa.tempo()), 0.0, 1.0)
 	var aperto: bool = not infinito and m.timer <= 10.0
 	var cor: Color = SANGUE.lerp(OURO, 0.5 + 0.5 * sin(m.clock * 9.0)) if aperto else m.CYAN
 	var hexa := func(r: float) -> PackedVector2Array:

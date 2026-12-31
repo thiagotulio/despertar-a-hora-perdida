@@ -31,6 +31,7 @@ func abrir() -> void:
 	m.lbl(palco, "%s vence  (%s)" % [w.data.name, quem], 30, Vector2(694, 134), Color.WHITE, HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
 	m.lbl(palco, "“%s”" % Roster.VITORIA[w.data.id], 27, Vector2(694, 180), cor.lerp(Color.WHITE, 0.55), HORIZONTAL_ALIGNMENT_LEFT, 836)
 	_numeros(palco)
+	m.casa.mostra_placar(palco, Vector2(1170, 22))
 	ops = ["Revanche", "Trocar lutador", "Menu principal"]
 	if hist:
 		var fim: bool = m.story_step == m.story_foes.size() - 1

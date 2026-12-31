@@ -111,8 +111,10 @@ var camera := CameraLuta.new(self)
 var letreiros := Letreiros.new(self)
 var licao := Licao.new(self)  # o que derrubou o jogador, e o treino contra isso
 var historia := Historia.new(self)
+var casa := RegrasCasa.new(self)  # regras da casa e placar de 2 jogadores
 var sombra := Sombra.new(self)  # habitos da pessoa, e a luta contra eles
 var auto := Automacao.new(self)
+var travessia := Travessia.new(self)  # a hora racha e a luta muda de arena
 var avisou_save := false
 
 # testes automáticos
@@ -206,6 +208,7 @@ func _ready() -> void:
 	add_child(conq)
 	replay = Replay.new(self)
 	add_child(replay)
+	add_child(travessia)
 	pagina = Pagina.new(self)
 	add_child(pagina)
 	Aquece.liga(self)
@@ -231,6 +234,7 @@ func load_stage(idx: int) -> void:
 
 
 func clear_fighters() -> void:
+	travessia.limpa()
 	replay.limpa()
 	for f in fighters:
 		f.queue_free()
@@ -412,6 +416,7 @@ func go_title() -> void:
 
 
 func go_mode() -> void:
+	casa.zera_placar()
 	torneio = null
 	equipe = null
 	contrato = null
@@ -538,6 +543,8 @@ func _load_progress() -> void:
 	cor_pref = Torneio.le_numeros(cf.get_value("jogo", "cores", {}), Cores.REFLEXO)
 	sombra.rec = Sombra.le(cf.get_value("jogo", "sombra", {}))
 	historia.vistos = FinalVerdadeiro.le(cf.get_value("jogo", "verdadeiro", {}))
+	casa.le(cf.get_value("jogo", "regras", {}))
+	TutorialAvancado.feitas = TutorialAvancado.le(cf.get_value("jogo", "tutorial", {}))
 
 
 func _save_progress() -> void:
@@ -555,6 +562,8 @@ func _save_progress() -> void:
 	cf.set_value("jogo", "cores", cor_pref)
 	cf.set_value("jogo", "sombra", sombra.rec)
 	cf.set_value("jogo", "verdadeiro", historia.vistos)
+	cf.set_value("jogo", "regras", casa.rec)
+	cf.set_value("jogo", "tutorial", TutorialAvancado.feitas)
 	conq.grava(cf)
 	if not Arquivo.grava(cf, "user://%sprogresso.cfg" % perfil) and not avisou_save:
 		avisou_save = true  # uma vez por sessao
@@ -608,7 +617,8 @@ func _draw_stage() -> void:
 	var rows := ceili(Roster.STAGES.size() / float(cols))
 	lbl(menu_ui, "ESCOLHA A ARENA", 46, Vector2(0, 40), Color.WHITE, HORIZONTAL_ALIGNMENT_CENTER, 1600, true)
 	sys_window(menu_ui, "[ SISTEMA ] Portal detectado", "◀   " + st.name + "   ▶\n" + st.desc, Vector2(500, 600.0 - (rows - 1) * 86.0), 600)
-	ctl.dicas(menu_ui, [["dir", "escolhe"], ["ok", "entrar"], ["back", "volta"]], 862)
+	ctl.dicas(menu_ui, [["dir", "escolhe"], ["ok", "entrar"]] + casa.dica() + [["back", "volta"]], 862)
+	casa.na_arena()
 	for i in Roster.STAGES.size():
 		var on := i == stage_idx
 		var fr := Panel.new()
@@ -617,6 +627,7 @@ func _draw_stage() -> void:
 		var in_row: int = mini(cols, Roster.STAGES.size() - i / cols * cols)
 		fr.position = Vector2(804 - in_row * gap * 0.5 + i % cols * gap, 862 - (rows - i / cols) * 86)
 		fr.size = Vector2(gap - 8.0, 78)
+		fr.gui_input.connect(_clica_arena.bind(i))
 		menu_ui.add_child(fr)
 		var th := TextureRect.new()
 		th.texture = Arena.picture(Roster.STAGES[i].id)
@@ -625,7 +636,21 @@ func _draw_stage() -> void:
 		th.position = fr.position + Vector2(5, 5)
 		th.size = fr.size - Vector2(10, 10)
 		th.modulate = Color.WHITE if on else Color(0.5, 0.5, 0.55)
+		th.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		menu_ui.add_child(th)
+
+
+## Mouse: o primeiro clique escolhe a arena, o clique na escolhida entra.
+func _clica_arena(ev: InputEvent, i: int) -> void:
+	if mode != "stage" or not (ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if i == stage_idx:
+		sfx("system")
+		start_match.call_deferred()
+	else:
+		stage_idx = i
+		sfx("menu_move", -6.0)
+		_draw_stage.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -656,6 +681,8 @@ func _process(delta: float) -> void:
 					start_match()
 				elif n.back:
 					_back_to_select()
+				elif n.aba != 0 and casa.vale():
+					casa.abre()
 			"fight":
 				if not replay.tocando:
 					_fight_menu_input()
@@ -714,7 +741,7 @@ func comeca_fenda() -> void:
 
 ## Rounds para vencer a luta.
 func alvo() -> int:
-	return 1 if game_mode in [Modo.TORRE, Modo.FENDA, Modo.EQUIPE, Modo.CONTRATO] else 2
+	return 1 if game_mode in [Modo.TORRE, Modo.FENDA, Modo.EQUIPE, Modo.CONTRATO] else casa.alvo()
 
 
 # ================================================================== partida
@@ -773,6 +800,7 @@ func start_match() -> void:
 		fenda.arma(a, b)
 	elif contrato:
 		contrato.arma(a, b)
+	casa.arma(a, b)
 	for p in 2:
 		est[p] = {"dano": 0.0, "golpes": 0, "combo": 0, "perfeitas": 0, "supremas": 0, "contras": 0, "neste": 0.0}
 	hitstop = 0.0
@@ -781,17 +809,18 @@ func start_match() -> void:
 	round_num = 1
 	match_winner = null
 	build_hud()
+	travessia.comeca()
 	Aquece.liga(self)
 	play_music("sori" if game_mode in [Modo.HISTORIA, Modo.TORRE] and sel[1] == Roster.BOSS else Roster.STAGES[stage_idx].get("music", Roster.STAGES[stage_idx].id))  # a chefe tem tema proprio na historia e na torre
 	start_round()
 	trial = Desafios.new(self) if game_mode == Modo.DESAFIOS else null
-	aula = Tutorial.new(self) if game_mode == Modo.TUTORIAL else null
+	aula = TutorialAvancado.cria(self) if game_mode == Modo.TUTORIAL else null
 
 
 func start_round() -> void:
 	round_state = "intro"
 	round_t = 0.0
-	timer = ROUND_TIME
+	timer = casa.tempo()
 	Engine.time_scale = base_speed
 	fighters[0].reset_round(-2.4, 1)
 	fighters[1].reset_round(2.4, -1)
@@ -884,6 +913,8 @@ func _physics_process(delta: float) -> void:
 	_relogio()
 	if (mode != "fight" and mode != "results") or paused or replay.tocando or treino and treino.segura():
 		return
+	if travessia.passo(delta):
+		return
 	replay.grava(delta)
 	for i in fighters.size():
 		var f: Fighter = fighters[i]
@@ -926,7 +957,7 @@ func _physics_process(delta: float) -> void:
 				for f in fighters:
 					f.set_state(Estado.IDLE)
 		"fight":
-			if not training():
+			if not training() and not casa.sem_limite():
 				timer -= delta
 			if fenda:
 				fenda.tick(delta)
@@ -977,6 +1008,7 @@ func _physics_process(delta: float) -> void:
 			if f.hp <= 0.0:
 				_on_ko(f)
 				break
+		travessia.depois()
 
 
 ## Vibra o controle de quem joga este lutador (CPU nao vibra).
@@ -1099,6 +1131,7 @@ func go_results() -> void:
 		return
 	play_music("vitoria")
 	conq.fim_luta()
+	casa.conta()
 	if game_mode == Modo.TORNEIO:
 		torneio.terminou()
 		return

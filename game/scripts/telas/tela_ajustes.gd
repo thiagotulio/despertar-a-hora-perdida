@@ -235,6 +235,7 @@ func _aba_jogo() -> Array:
 		_liga("Contador de golpes", "contador", "Mostra os golpes seguidos do combo e avisos curtos, como RUPTURA."),
 		_liga("Avisos do SISTEMA na luta", "avisos", "Janelas azuis com a missão do round e o nome das habilidades. No treino e nos desafios elas sempre aparecem."),
 		_liga("Replay do golpe final", "replay", "Quando a luta acaba em K.O., mostra o golpe final de novo em câmera lenta. Qualquer botão pula."),
+		_liga("Travessia de arena", "travessia", "Uma vez por luta, um golpe forte que joga na parede o rival com pouca vida racha a hora: a luta segue em outra arena."),
 		_acao("Restaurar padrões", _pergunta.bind("padroes"), "Devolve tela, vídeo, áudio e jogo ao original. Os botões do controle não mudam."),
 	]
 

@@ -437,6 +437,8 @@ func _anda(dt: float) -> void:
 	if wall_ok and state == Estado.LAUNCHED and absf(vel.x) > 2.0 and (absf(position.x) >= ARENA - 0.05 or game.at_edge(self)):
 		wall_ok = false
 		game.wall_bounce(self)
+	elif state == Estado.LAUNCHED and absf(position.x) >= ARENA - 0.05:  # sem quicar, a parede ainda pode rachar
+		game.travessia.encosta(self)
 	position.x = clampf(position.x, -ARENA, ARENA)
 	position.z = 0.0
 

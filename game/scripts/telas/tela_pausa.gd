@@ -96,7 +96,7 @@ func _placar(palco: Control) -> void:
 		baixo = "combo"
 	elif m.game_mode == Modo.TUTORIAL:
 		cima = "Lição"
-		meio = "%d/%d" % [m.aula.idx + 1, Tutorial.LIST.size()] if m.aula else "–"
+		meio = "%d/%d" % [m.aula.idx + 1, m.aula.lista.size()] if m.aula else "–"
 		baixo = "tutorial"
 	elif m.game_mode == Modo.TORRE:
 		cima = "Andar"

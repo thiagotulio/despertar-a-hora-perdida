@@ -36,6 +36,7 @@ func abrir() -> void:
 	for p in 2:
 		_lado(p)
 	_marca()
+	m.casa.mostra_placar(palco, Vector2(620, 640))
 
 
 func _d(p: int) -> Dictionary:

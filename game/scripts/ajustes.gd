@@ -40,7 +40,7 @@ var padroes := {
 	# jogo
 	"tremor": 1.0,     # 0 a 1
 	"claroes": 2,      # 0 desligados, 1 reduzidos, 2 normais
-	"contador": true, "avisos": true, "replay": true,
+	"contador": true, "avisos": true, "replay": true, "travessia": true,
 }
 var meus: Array = []       # chaves deste arquivo (o resto e de outros modulos)
 var validos := {           # listas ou faixas [minimo, maximo] aceitas

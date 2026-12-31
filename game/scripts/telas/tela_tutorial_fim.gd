@@ -5,6 +5,7 @@ extends Tela
 var idx := 0
 var bts: Array = []
 var clique := -1
+var ops: Array = []
 
 
 func abrir() -> void:
@@ -16,9 +17,12 @@ func abrir() -> void:
 	var palco := MenuPecas.palco(raiz)
 	var arte: TextureRect = m._art(palco, d.id, m.zoom_ate(d.id, 700.0), false)
 	arte.position = Vector2(340 - arte.size.x * 0.5, 812 - arte.size.y)
-	m.lbl(palco, "TUTORIAL COMPLETO", 76, Vector2(690, 90), d.color.lerp(Color.WHITE, 0.35), HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
-	m.lbl(palco, "Você já sabe o que importa: combo, defesa, agarrão, queda e Despertar. O resto está em Como Jogar, e os Desafios ensinam combos de cada lutador.", 28, Vector2(694, 206), MenuPecas.TEXTO, HORIZONTAL_ALIGNMENT_LEFT, 820)
-	var ops := ["Lutar contra a CPU", "Repetir o tutorial", "Menu principal"]
+	var avancado := m.aula is TutorialAvancado
+	m.lbl(palco, "AVANÇADO COMPLETO" if avancado else "TUTORIAL COMPLETO", 70 if avancado else 76, Vector2(690, 90), d.color.lerp(Color.WHITE, 0.35), HORIZONTAL_ALIGNMENT_LEFT, 0.0, true)
+	m.lbl(palco, "Agora você conhece as regras do meio da luta: escape, contragolpe, assinatura, defesa quebrada, Ruptura e parede. Os Desafios ensinam combos de cada lutador." if avancado else "Você já sabe o que importa: combo, defesa, agarrão, queda e Despertar. O resto está em Como Jogar, e a parte avançada ensina as regras do meio da luta.", 28, Vector2(694, 206), MenuPecas.TEXTO, HORIZONTAL_ALIGNMENT_LEFT, 820)
+	ops = ["Lutar contra a CPU", "Repetir o tutorial", "Menu principal"]
+	if not avancado:
+		ops.push_front("Tutorial avançado")
 	for i in ops.size():
 		var b := MenuPecas.botao(palco, m, ops[i], Rect2(694, 420 + i * 70, 620, 60), 33)
 		b.apontou.connect(_vai.bind(i))
@@ -52,11 +56,14 @@ func tick(_delta: float) -> void:
 			_vai(clique)
 		m.sfx("menu_ok")
 		var i := idx
-		if i == 1:
+		var op: String = ops[i]
+		if op in ["Tutorial avançado", "Repetir o tutorial"]:
+			if op == "Tutorial avançado":
+				TutorialAvancado.avancado = true
 			m.start_match()
 			return
 		m.sai_da_luta(true)
-		if i == 0:
+		if op == "Lutar contra a CPU":
 			m.escolhe_modo(Modo.CPU)
 	elif n.back:
 		m.sfx("menu_ok")

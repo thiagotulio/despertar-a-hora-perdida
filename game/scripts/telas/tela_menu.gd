@@ -15,7 +15,7 @@ const ITENS := [
 	["TREINO", Modo.TREINO, ["cheol"], "forja", "Sem relógio. O boneco defende, luta ou repete o que você grava, com os dados de cada golpe."],
 	["CPU VS CPU", Modo.CPU_CPU, ["ryu"], "estudio", "Sente e assista: a máquina controla os dois, sorteados na hora."],
 	["REGISTRO", -4, ["dami"], "tumba", "Conquistas, seus números e o dossiê de cada lutador. O SISTEMA anota tudo, até as derrotas."],
-	["TUTORIAL", Modo.TUTORIAL, ["seo"], "rooftop", "Oito lições curtas, uma regra de cada vez. O jogo mostra o botão e espera você acertar."],
+	["TUTORIAL", Modo.TUTORIAL, ["seo"], "rooftop", "Lições curtas, uma regra de cada vez: o básico e o avançado. O jogo mostra o botão e espera você acertar."],
 	["CONFIGURAÇÕES", -2, ["theo"], "obra", "Deixe tela, som e controles do seu jeito."],
 	["COMO JOGAR", -1, ["elia"], "coroas", "Os botões, a defesa, a mana e os golpes de cada lutador."],
 	["SAIR", -3, ["gato"], "telhado", "Bolota fica cuidando do campanário. Seu progresso é salvo ao sair."],
@@ -238,4 +238,5 @@ func _entra() -> void:
 		-4: m.abre(TelaRegistro.new(), "options")
 		-2: m.go_options()
 		-1: m.go_help()
+		Modo.TUTORIAL: m.abre(TelaTutorialEscolha.new(), "options")
 		_: m.escolhe_modo(ITENS[idx][1])

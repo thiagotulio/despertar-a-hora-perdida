@@ -16,6 +16,8 @@ const LIST := [
 const TEMPO := 1.7   # segundos de aviso ate o golpe do boneco encostar
 
 var game: Jogo
+var lista: Array       # as licoes desta parte (TutorialAvancado troca)
+var largura := 700.0   # da janela da licao
 var idx := 0
 var feito := 0
 var partes := {}       # licao de andar: o que ja foi feito
@@ -31,8 +33,18 @@ var conta: Label
 
 func _init(g) -> void:
 	game = g
+	lista = _licoes()
 	comeca(0)
 	game.ctl.mudou_aparelho.connect(_outro_aparelho)
+
+
+func _licoes() -> Array:
+	return LIST
+
+
+## A defesa do boneco pode quebrar nesta licao? (regras._desgasta)
+func quebravel() -> bool:
+	return false
 
 
 func _outro_aparelho() -> void:
@@ -56,7 +68,7 @@ func comeca(i: int) -> void:
 		f.desperto_t = 0.0
 		if game.round_state == "fight":
 			f.set_state(Estado.IDLE)
-	var perto: bool = LIST[idx].id != "andar"
+	var perto: bool = lista[idx].id != "andar"
 	a.position = Vector3(-0.5 if perto else -2.0, 0, 0)
 	b.position = Vector3(0.5 if perto else 2.0, 0, 0)
 	a.facing = 1
@@ -68,7 +80,7 @@ func comeca(i: int) -> void:
 func boneco(dt: float) -> Dictionary:
 	var a: Fighter = game.fighters[0]
 	var b: Fighter = game.fighters[1]
-	var modo: String = LIST[idx].boneco
+	var modo: String = lista[idx].boneco
 	if won_t >= 0.0 or fim:
 		return {}
 	if modo == "defende":
@@ -93,7 +105,7 @@ func boneco(dt: float) -> Dictionary:
 func on_hit(n: String, combo: int) -> void:
 	if won_t >= 0.0 or fim:
 		return
-	match LIST[idx].id:
+	match lista[idx].id:
 		"combo":
 			if n == "heavy" and combo >= 4:
 				_mais()
@@ -105,7 +117,7 @@ func on_hit(n: String, combo: int) -> void:
 func _mais() -> void:
 	feito += 1
 	game.sfx("meter_full", -6.0, 0.0)
-	if feito >= int(LIST[idx].meta):
+	if feito >= int(lista[idx].meta):
 		won_t = 0.0
 		game.announce("MUITO BEM!", game.fighters[0].data.color.lerp(Color.WHITE, 0.3), 668.0, 0.8)
 	draw()
@@ -119,16 +131,21 @@ func pula() -> void:
 
 
 func _proxima() -> void:
-	if idx + 1 < LIST.size():
+	if idx + 1 < lista.size():
 		comeca(idx + 1)
 		return
 	fim = true
 	if is_instance_valid(box):
 		box.queue_free()
-	game.conq.marca("tutorial")
+	_concluiu()
 	game.round_state = "over"  # a ultima licao pode acabar no meio de um K.O.: a camera lenta nao segue para o menu
 	Engine.time_scale = game.base_speed
 	game.abre(TelaTutorialFim.new(), "results")
+
+
+func _concluiu() -> void:
+	TutorialAvancado.anota(game, "basico")
+	game.conq.marca("tutorial")
 
 
 func tick(dt: float) -> void:
@@ -141,7 +158,7 @@ func tick(dt: float) -> void:
 		if won_t > 1.6 and a.can_act() and b.can_act() or won_t > 4.0:
 			_proxima()
 		return
-	var id: String = LIST[idx].id
+	var id: String = lista[idx].id
 	if b.state == Estado.ATTACK and b.move_name in ["heavy", "throw"]:
 		ritmo += dt
 	if is_instance_valid(barra):
@@ -177,7 +194,13 @@ func tick(dt: float) -> void:
 			if game.despertares > antes.d:
 				_mais()
 	estado = a.state
-	if a.can_act() and b.can_act() and (absf(a.position.x) > 8.0 or absf(b.position.x) > 8.0):
+	if a.can_act() and b.can_act():
+		_recentra(a, b)
+
+
+## Ninguem fica preso no canto.
+func _recentra(a: Fighter, b: Fighter) -> void:
+	if absf(a.position.x) > 8.0 or absf(b.position.x) > 8.0:
 		a.position.x = -0.9
 		b.position.x = 0.9
 		a.face_opp()
@@ -189,9 +212,9 @@ func draw() -> void:
 		box.queue_free()
 	box = Control.new()
 	game.hud.add_child(box)
-	var d: Dictionary = LIST[idx]
+	var d: Dictionary = lista[idx]
 	var col: Color = game.fighters[0].data.color
-	game.sys_window(box, "[ LIÇÃO %d/%d ]  %s" % [idx + 1, LIST.size(), d.nome], d.texto, Vector2(450, 122), 700, col)
+	game.sys_window(box, "[ LIÇÃO %d/%d ]  %s" % [idx + 1, lista.size(), d.nome], d.texto, Vector2(800.0 - largura * 0.5, 122), largura, col)
 	var ok := won_t >= 0.0
 	var x := 0.0
 	var linha := Control.new()
@@ -207,7 +230,7 @@ func draw() -> void:
 	linha.move_child(linha.get_child(-1), 0)
 	linha.position = Vector2(800.0 - x * 0.5, 268)
 	barra = null
-	if d.boneco in ["bate", "agarra"] and not ok:
+	if (d.boneco in ["bate", "agarra"] or d.get("barra", false)) and not ok:
 		MenuPecas.retangulo(box, Rect2(598, 326, 404, 18), Color(HudLuta.TINTA, 0.9))
 		barra = ColorRect.new()
 		barra.position = Vector2(602, 330)

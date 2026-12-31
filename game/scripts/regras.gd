@@ -104,6 +104,7 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 	e.neste = dmg if def.combo_taken == 0 else e.neste + dmg
 	e.dano += minf(dmg, def.hp)
 	m.licao.levou(att, def, mv, minf(dmg, def.hp))
+	m.travessia.levou(def, mv)
 	def.hp = maxf(0.0, def.hp - dmg)
 	def.combo_taken += 1
 	e.golpes += 1
@@ -191,9 +192,9 @@ func apply_hit(att: Fighter, def: Fighter, mv: Dictionary, last: bool, dir: int)
 	return "hit"
 
 
-## Gasta a defesa e diz se ela acabou. Nas licoes e nos desafios ela nao quebra.
+## Gasta a defesa e diz se ela acabou. Nos desafios e nas licoes (fora a de quebrar) ela nao quebra.
 func _desgasta(def: Fighter, forca: float) -> bool:
-	if m.game_mode in [Modo.DESAFIOS, Modo.TUTORIAL]:
+	if m.game_mode == Modo.DESAFIOS or m.game_mode == Modo.TUTORIAL and not (m.aula and m.aula.quebravel()):
 		return false
 	def.guarda += forca * DESGASTE * (m.fenda.desgaste() if m.fenda else m.contrato.desgaste() if m.contrato else 1.0)
 	def.guarda_t = 1.1
@@ -303,6 +304,7 @@ func at_edge(f: Fighter) -> bool:
 
 func wall_bounce(f: Fighter) -> void:
 	m.walls += 1
+	m.travessia.encosta(f)
 	m.conq.conta("paredes", f.opp)
 	var side := signf(f.vel.x)
 	f.vel = Vector3(-side * 3.4, 8.0, 0)
